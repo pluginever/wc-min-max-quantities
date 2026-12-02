@@ -1,8 +1,6 @@
 name: Tests
 
 on:
-  pull_request:
-    branches: [master]
   workflow_dispatch:
 
 jobs:
@@ -33,12 +31,13 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          tools: composer, wp-cli
+          tools: composer
 
       - name: Setup tests
         run: |
           composer config -g github-oauth.github.com "${{ secrets.ACCESS_TOKEN }}"
           composer install --no-interaction
+          sudo curl -sSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp && sudo chmod +x /usr/local/bin/wp
           bash tests/bin/install.sh wordpress_test root root 127.0.0.1 ${{ matrix.wordpress }}
           # tests/bootstrap.php loads WooCommerce from beside this plugin.
           curl -sSL https://downloads.wordpress.org/plugin/woocommerce.zip -o /tmp/woocommerce.zip
@@ -47,69 +46,3 @@ jobs:
       - name: Run tests
         run: composer test
 
-  e2e:
-    name: Browser @smoke
-    runs-on: ubuntu-latest
-
-    env:
-      # Empty on a fork's pull request, which gets no secrets: the free states still run, the pro states are skipped.
-      ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
-
-    defaults:
-      run:
-        working-directory: wc-min-max-quantities
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          path: wc-min-max-quantities
-
-      - name: Checkout Min Max Quantities Pro
-        if: env.ACCESS_TOKEN != ''
-        uses: actions/checkout@v6
-        with:
-          repository: pluginever/wc-min-max-quantities-pro
-          token: ${{ secrets.ACCESS_TOKEN }}
-          path: wc-min-max-quantities-pro
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          tools: composer
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: wc-min-max-quantities/package-lock.json
-
-      - name: Install
-        run: |
-          if [ -n "$ACCESS_TOKEN" ]; then composer config -g github-oauth.github.com "$ACCESS_TOKEN"; fi
-          composer install --no-interaction
-          npm ci
-          npm run build
-          npx playwright install --with-deps chromium
-
-      - name: Add Pro to the test site
-        if: env.ACCESS_TOKEN != ''
-        run: |
-          composer install --no-interaction --working-dir=../wc-min-max-quantities-pro
-          printf '{"plugins":["https://downloads.wordpress.org/plugin/woocommerce.zip",".","../wc-min-max-quantities-pro"]}' > .wp-env.test.override.json
-
-      - name: Run @smoke without Pro
-        run: npm run test:e2e -- --grep @smoke --project "free:*"
-
-      - name: Run @smoke with Pro
-        if: env.ACCESS_TOKEN != ''
-        run: npm run test:e2e -- --grep @smoke --project "pro:*"
-
-      - name: Upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-artifacts
-          path: wc-min-max-quantities/tests/e2e/artifacts

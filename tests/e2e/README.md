@@ -42,7 +42,7 @@ One folder per area in `specs/`, matching the sections of `journeys.md`. A scree
 
 | Tag | Means |
 |---|---|
-| `@smoke` | In the short run on every pull request |
+| `@smoke` | In the short run, `npm run test:e2e -- --grep @smoke` |
 | `@pro` | Needs Pro; skipped in free states |
 | `@free-only` | Runs without Pro; skipped in pro states |
 
