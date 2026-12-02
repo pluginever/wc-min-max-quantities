@@ -1,0 +1,11 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"core": "WordPress/WordPress",
+	"port": 8931,
+	"testsEnvironment": false,
+	"plugins": [ ".", "https://downloads.wordpress.org/plugin/woocommerce.zip" ],
+	"config": {
+		"WP_DEBUG": true,
+		"SCRIPT_DEBUG": true
+	}
+}

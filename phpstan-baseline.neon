@@ -1,0 +1,271 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot call method save\(\) on WC_Product\|false\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/Admin/Actions.php
+
+		-
+			message: '#^Cannot call method update_meta_data\(\) on WC_Product\|false\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: includes/Admin/Actions.php
+
+		-
+			message: '#^Access to an undefined property PluginEver\\MinMaxQuantities\\B8\\App\:\:\$review_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/Admin/Admin.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Admin\\Admin\:\:screen_ids\(\) has parameter \$ids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Admin/Admin.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Admin\\Admin\:\:screen_ids\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Admin/Admin.php
+
+		-
+			message: '#^Call to an undefined method WooCommerce\:\:add_inline_js\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/Admin/MetaBoxes.php
+
+		-
+			message: '#^Call to an undefined method PluginEver\\MinMaxQuantities\\B8\\App\:\:is_pro_active\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: includes/Admin/Notices.php
+
+		-
+			message: '#^Access to an undefined property PluginEver\\MinMaxQuantities\\B8\\App\:\:\$docs_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/Admin/Settings.php
+
+		-
+			message: '#^Call to an undefined method PluginEver\\MinMaxQuantities\\B8\\App\:\:is_pro_active\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: includes/Admin/Settings.php
+
+		-
+			message: '#^Access to an undefined property WC_Cart\:\:\$cart_contents_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot access offset ''max_qty'' on array\|bool\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot access offset ''min_qty'' on array\|bool\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot access offset ''step'' on array\|bool\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot call method get_formatted_name\(\) on WC_Product\|false\|null\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot call method get_title\(\) on WC_Product\|false\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:add_to_cart_link\(\) should return string but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:available_variation\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:available_variation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:filter_cart_item_quantity_maximum\(\) has parameter \$cart_item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:filter_cart_item_quantity_minimum\(\) has parameter \$cart_item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:filter_cart_item_quantity_multiple_of\(\) has parameter \$cart_item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:get_cart_item_quantity_limit\(\) has parameter \$cart_item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:get_initial_quantity\(\) has parameter \$limits with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:maybe_show_backorder_message\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:maybe_show_backorder_message\(\) has parameter \$args with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:set_quantity_args\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Cart\:\:set_quantity_args\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#1 \$message of function wc_kses_notice expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#2 \$cart_item of method PluginEver\\MinMaxQuantities\\Cart\:\:get_cart_item_quantity_limit\(\) expects array, array\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#2 \$limits of static method PluginEver\\MinMaxQuantities\\Cart\:\:get_initial_quantity\(\) expects array, array\|bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#2 \$variation_id of function wcmmq_get_product_limits expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Parameter \#2 \$variation_id of function wcmmq_is_product_excluded expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Cart.php
+
+		-
+			message: '#^Cannot call method get_type\(\) on WC_Product\|false\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/Installer.php
+
+		-
+			message: '#^Found usage of constant DOING_AJAX\. Use wp_doing_ajax\(\) instead\.$#'
+			identifier: phpstanWP.wpConstant.fetch
+			count: 1
+			path: includes/Installer.php
+
+		-
+			message: '#^Parameter \#1 \$function of function call_user_func expects callable\(\)\: mixed, array\{\$this\(PluginEver\\MinMaxQuantities\\Installer\), string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Installer.php
+
+		-
+			message: '#^Parameter \#2 \$version2 of function version_compare expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Installer.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Plugin\:\:plugin_action_links\(\) has parameter \$links with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Plugin.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Plugin\:\:plugin_action_links\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Plugin.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Plugin\:\:plugin_row_meta\(\) has parameter \$links with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Plugin.php
+
+		-
+			message: '#^Method PluginEver\\MinMaxQuantities\\Plugin\:\:plugin_row_meta\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/Plugin.php
+
+		-
+			message: '#^Function wcmmq_get_cart_limits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/functions.php
+
+		-
+			message: '#^Function wcmmq_get_product_categories\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/functions.php
+
+		-
+			message: '#^Function wcmmq_get_product_limits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: includes/functions.php

@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"testsEnvironment": false,
+	"port": 8951,
+	"plugins": [ "https://downloads.wordpress.org/plugin/woocommerce.zip", "." ],
+	"themes": [ "https://downloads.wordpress.org/theme/storefront.zip" ],
+	"mappings": {
+		"wp-content/mu-plugins/e2e-licence.php": "./tests/e2e/support/mu-plugins/licence.php",
+		"wp-content/mu-plugins/e2e-cache-probe.php": "./tests/e2e/support/mu-plugins/cache-probe.php",
+		"wp-content/plugins/redis-cache": "https://downloads.wordpress.org/plugin/redis-cache.zip"
+	},
+	"config": {
+		"FS_METHOD": "direct",
+		"WP_DEBUG": true,
+		"WP_DEBUG_LOG": "/var/www/html/wp-content/plugins/wc-min-max-quantities/tests/e2e/artifacts/debug.log",
+		"WP_DEBUG_DISPLAY": false,
+		"WP_REDIS_HOST": "wcmmq-e2e-redis"
+	}
+}

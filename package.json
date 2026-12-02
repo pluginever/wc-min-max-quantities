@@ -5,9 +5,24 @@
 		"css": "sass assets/src:assets/build",
 		"start": "npm run css -- --watch",
 		"build": "npm run css -- --style=compressed --no-source-map",
-		"update": "npx npm-check-updates -u && npm i"
+		"update": "npx npm-check-updates -u && npm i",
+		"env:start": "wp-env start",
+		"env:stop": "wp-env stop",
+		"wp-env": "wp-env",
+		"wp-env:test": "wp-env --config=.wp-env.test.json",
+		"test:e2e": "byteever-scripts test-playwright --config tests/e2e/playwright.config.js --wp-env-config=.wp-env.test.json",
+		"test:e2e:free": "npm run test:e2e -- --project \"free:*\" && npm run test:e2e -- --project \"free-blocks:*\"",
+		"test:e2e:pro": "npm run test:e2e -- --project \"pro:*\" && npm run test:e2e -- --project \"pro-blocks:*\"",
+		"test:smoke": "npm run test:e2e -- --grep @smoke --project \"free:*\" && npm run test:e2e -- --grep @smoke --project \"pro:*\"",
+		"lint:js": "byteever-scripts lint-js",
+		"format": "byteever-scripts format"
 	},
 	"devDependencies": {
+		"@byteever/scripts": "^4.1.0",
+		"@playwright/test": "^1.65.1",
+		"@wordpress/e2e-test-utils-playwright": "^3.3.0",
+		"@wordpress/env": "^12.2.0",
+		"@wordpress/scripts": "^37.2.0",
 		"sass": "^1.100.0"
 	}
 }
