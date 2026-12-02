@@ -1,59 +1,45 @@
 <?php
-/**
- * Main plugin class.
- *
- * @since   1.1.4
- * @package PluginEver\MinMaxQuantities
- */
 
 namespace PluginEver\MinMaxQuantities;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Class Plugin.
+ * Main plugin class.
  *
- * @since 1.1.4
+ * @since   1.0.0
  * @package PluginEver\MinMaxQuantities
  *
- * @property-read string $settings_url Settings page URL.
- * @property-read string $docs_url     Documentation URL.
- * @property-read string $support_url  Support page URL.
- * @property-read string $review_url   Review URL.
- * @property-read string $upgrade_url  Upgrade URL.
+ * @property string $settings_url Settings screen URL.
+ * @property string $upgrade_url  Pro landing page URL.
+ * @property string $docs_url     Documentation home URL.
+ * @property string $support_url  Support URL.
+ * @property string $review_url   Review URL.
  */
 final class Plugin extends B8\App {
 
 	/**
-	 * Components to boot.
+	 * Components to register.
 	 *
-	 * @since 2.3.2
+	 * @since 1.0.0
 	 * @var array<int, class-string>
 	 */
 	protected array $components = array(
 		Installer::class,
 		Cart::class,
-		Admin\Admin::class,
 	);
 
 	/**
-	 * Bootstraps the plugin.
+	 * Register hooks.
 	 *
-	 * @since 2.2.4
+	 * @since 1.0.0
 	 * @return void
 	 */
 	public function bootstrap(): void {
 		define( 'WCMMQ_FILE', $this->file );
 		define( 'WCMMQ_VERSION', $this->version );
-		define( 'WCMMQ_PLUGIN_PATH', $this->plugin_path() );
-		define( 'WCMMQ_PLUGIN_URL', $this->plugin_url() );
-		define( 'WCMMQ_ASSETS_PATH', $this->assets_path() );
-		define( 'WCMMQ_ASSETS_URL', $this->assets_url() );
 
-		// Keep our caches request-scoped. The cached product limits pass through
-		// filters whose output can depend on the current user (e.g. role-based
-		// overrides from the Pro add-on), so persisting them across requests in
-		// Redis/Memcached/etc. would leak one user's limits to another.
+		// Limits pass through filters that can depend on the current user, so they must not outlive the request.
 		wp_cache_add_non_persistent_groups( array( 'wc-min-max-quantities' ) );
 
 		add_action( 'woocommerce_loaded', array( $this, 'woocommerce_loaded' ), 0 );
@@ -62,88 +48,94 @@ final class Plugin extends B8\App {
 	}
 
 	/**
-	 * Initialize the plugin.
+	 * Install the plugin on activation.
 	 *
-	 * Boots every component and fires the legacy loaded action.
+	 * @since 2.5.0
+	 * @return void
+	 */
+	public function activate(): void {
+		$this->make( Installer::class )->install();
+	}
+
+	/**
+	 * Boot the components once WooCommerce is loaded.
 	 *
-	 * @since 2.3.2
+	 * @since 2.0.0
 	 * @return void
 	 */
 	public function woocommerce_loaded(): void {
 		$this->boot( $this->components );
 
 		/**
-		 * Fires after the plugin has registered its services.
+		 * Fires after the plugin has booted its components.
 		 *
 		 * @since 2.0.0
 		 */
-		do_action( 'wc_min_max_quantities_loaded' );
-
 		$this->do_action( 'loaded' );
 	}
 
 	/**
 	 * Add plugin action links.
 	 *
-	 * @param array $links The plugin action links.
-	 *
-	 * @since 2.0.3
-	 * @return array
+	 * @since 1.0.0
+	 * @param array<string, string> $links Plugin action links.
+	 * @return array<string, string>
 	 */
-	public function plugin_action_links( $links ) {
-		$plugin_links = array(
-			'settings' => sprintf(
-				'<a href="%s">%s</a>',
-				esc_url( $this->settings_url ),
-				esc_html__( 'Settings', 'wc-min-max-quantities' )
-			),
+	public function plugin_action_links( array $links ): array {
+		$settings = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( $this->settings_url ),
+			esc_html__( 'Settings', 'wc-min-max-quantities' )
 		);
 
+		$plugin_links = array( 'settings' => $settings );
+
 		if ( ! $this->is_pro_active() ) {
-			$plugin_links['go_pro'] = '<a href="https://pluginever.com/plugins/woocommerce-min-max-quantities-pro/" target="_blank" style="color: #39b54a; font-weight: bold;">' . esc_html__( 'Go Pro', 'wc-min-max-quantities' ) . '</a>';
+			$plugin_links['go_pro'] = sprintf(
+				'<a href="%s" target="_blank" rel="noopener noreferrer"><strong>%s</strong></a>',
+				esc_url( $this->upgrade_url ),
+				esc_html__( 'Go Pro', 'wc-min-max-quantities' )
+			);
 		}
 
 		return array_merge( $plugin_links, $links );
 	}
 
 	/**
-	 * Add plugin row meta links.
+	 * Add the plugin row meta links.
 	 *
-	 * @param array  $links Plugin row meta links.
-	 * @param string $file  Plugin file.
-	 *
-	 * @since 2.2.4
-	 * @return array
+	 * @since 1.0.0
+	 * @param array<int|string, string> $links Plugin row meta links.
+	 * @param string                    $file  Plugin file path relative to the plugins directory.
+	 * @return array<int|string, string>
 	 */
-	public function plugin_row_meta( $links, $file ) {
-		if ( $this->basename() !== $file ) {
+	public function plugin_row_meta( array $links, string $file ): array {
+		if ( $file !== $this->basename() ) {
 			return $links;
 		}
 
-		$row_meta = array(
-			'docs'    => sprintf(
-				'<a href="%s" target="_blank">%s</a>',
-				esc_url( $this->docs_url ),
-				esc_html__( 'Documentation', 'wc-min-max-quantities' )
-			),
-			'support' => sprintf(
-				'<a href="%s" target="_blank">%s</a>',
-				esc_url( $this->support_url ),
-				esc_html__( 'Support', 'wc-min-max-quantities' )
-			),
+		$links['docs'] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( $this->docs_url ),
+			esc_html__( 'Documentation', 'wc-min-max-quantities' )
 		);
 
-		return array_merge( $links, $row_meta );
+		$links['support'] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( $this->support_url ),
+			esc_html__( 'Support', 'wc-min-max-quantities' )
+		);
+
+		return $links;
 	}
 
 	/**
-	 * Whether the Pro add-on is active.
+	 * Whether Pro is active.
 	 *
-	 * @since 2.3.2
-	 * @return bool True when the Pro add-on is active.
+	 * @since 1.0.0
+	 * @return bool True when Pro is active.
 	 */
 	public function is_pro_active(): bool {
-		$pro_basename = $this->get( 'pro_basename', '' );
-		return ! empty( $pro_basename ) && $this->plugin_active( (string) $pro_basename );
+		return $this->plugin_active( 'wc-min-max-quantities-pro' );
 	}
 }

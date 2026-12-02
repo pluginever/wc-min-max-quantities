@@ -10,7 +10,7 @@
 	],
 	"require": {
 		"php": ">=7.4",
-		"byteever/plugin": "^1.0"
+		"byteever/plugin": "dev-trunk"
 	},
 	"require-dev": {
 		"byteever/byteever-sniffs": "^1.1.3",
@@ -44,13 +44,14 @@
 		"post-update-cmd": "@strauss",
 		"post-autoload-dump": "test -f /tmp/strauss.phar && php /tmp/strauss.phar include-autoloader || true",
 		"makepot": "wp --allow-root i18n make-pot . --include=*.php,assets,includes,templates --domain=wc-min-max-quantities",
-		"phpcs": "php ./vendor/bin/phpcs --standard=phpcs.xml -s -v",
-		"phpcbf": "php ./vendor/bin/phpcbf --standard=phpcs.xml -v",
+		"phpcs": "phpcs -s",
+		"phpcbf": "phpcbf",
 		"phpstan": "phpstan analyse --memory-limit=1G",
 		"test:setup": "bash ./tests/bin/install.sh wordpress_test_wcmmq root root localhost latest",
 		"test": "phpunit",
 		"strauss": [
 			"test -f /tmp/strauss.phar || curl -o /tmp/strauss.phar -L https://github.com/BrianHenryIE/strauss/releases/download/0.24.1/strauss.phar",
+			"echo '05c2bd5fd3aa86c16e240d6982b93fd021c21df389875ed7788cc3e81cbf0bde  /tmp/strauss.phar' | shasum -a 256 -c - || (rm -f /tmp/strauss.phar && exit 1)",
 			"@php /tmp/strauss.phar",
 			"@composer dump-autoload --no-scripts"
 		]

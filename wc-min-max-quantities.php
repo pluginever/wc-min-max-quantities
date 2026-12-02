@@ -4,7 +4,7 @@
  * Plugin URI:           https://pluginever.com/woocommerce-min-max-quantities-pro/
  * Description:          The plugin allows you to Set minimum and maximum allowable product quantities and price per product and order.
  * Version:              2.4.4
- * Requires at least:    5.2
+ * Requires at least:    6.4
  * Tested up to:         7.1
  * Requires PHP:         7.4
  * Author:               PluginEver
@@ -13,63 +13,69 @@
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          wc-min-max-quantities
  * Domain Path:          /languages
- * WC requires at least: 5.0.0
+ * WC requires at least: 8.9
  * WC tested up to:      11.2
  * Requires Plugins:     woocommerce
+ * Upgrade URL:          https://pluginever.com/plugins/woocommerce-min-max-quantities-pro/
+ * Docs URL:             https://pluginever.com/docs/min-max-quantities-for-woocommerce/
+ * Support URL:          https://pluginever.com/support/
+ * Review URL:           https://wordpress.org/support/plugin/wc-min-max-quantities/reviews/#new-post
  *
- * @link                 https://pluginever.com
+ * @package              PluginEver\MinMaxQuantities
+ * @author               PluginEver <support@pluginever.com>
+ * @copyright            2026 ByteEver
+ * @license              GPL-2.0-or-later
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 2 of the License or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
- * @author              Sultan Nasir Uddin <manikdrmc@gmail.com>
- * @copyright           2026 ByteEver
- * @license             GPL-2.0+
- * @package             PluginEver\MinMaxQuantities
  */
 
-use PluginEver\MinMaxQuantities\Installer;
 use PluginEver\MinMaxQuantities\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-// Autoloader.
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$data = array(
-	'version'       => '2.4.4',
-	'name'          => 'Min Max Quantities',
-	'option_prefix' => 'wcmmq',
-	'hook_prefix'   => 'wc_min_max_quantities',
-	'settings_url'  => admin_url( 'admin.php?page=wc-min-max-quantities' ),
-	'support_url'   => 'https://pluginever.com/support/',
-	'docs_url'      => 'https://pluginever.com/docs/min-max-quantities-for-woocommerce/',
-	'upgrade_url'   => 'https://pluginever.com/plugins/woocommerce-min-max-quantities-pro/',
-	'pro_basename'  => 'wc-min-max-quantities-pro/wc-min-max-quantities-pro.php',
-	'review_url'    => 'https://wordpress.org/support/plugin/wc-min-max-quantities/reviews/#new-post',
+Plugin::create(
+	__FILE__,
+	array(
+		'base_prefix'  => 'wcmmq',
+		'hook_prefix'  => 'wc_min_max_quantities',
+		'rest_version' => 'v1',
+		'settings_url' => admin_url( 'admin.php?page=wc-min-max-quantities' ),
+	)
 );
 
-Plugin::create( __FILE__, $data );
+/**
+ * Main instance of the plugin.
+ *
+ * @since  1.0.0
+ * @return Plugin
+ */
+function wc_min_max_quantities(): Plugin {
+	return Plugin::instance();
+}
 
-// Register the plugin activation and deactivation hooks.
-wc_min_max_quantities()->on_activation( array( Installer::class, 'install' ) );
-wc_min_max_quantities()->on_deactivation( array( Installer::class, 'deactivate' ) );
+// Releases before the rebuild kept the version under the hook prefix.
+if ( ! wc_min_max_quantities()->options->has( 'db_version' ) ) {
+	$wcmmq_legacy_version = get_option( 'wc_min_max_quantities_version' );
 
-// Declare WooCommerce feature compatibility.
+	if ( $wcmmq_legacy_version ) {
+		wc_min_max_quantities()->options->update_db_version( $wcmmq_legacy_version );
+	}
+}
+
 add_action(
 	'before_woocommerce_init',
-	function () {
+	static function () {
 		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
@@ -77,5 +83,4 @@ add_action(
 	}
 );
 
-// Boot the plugin.
 wc_min_max_quantities()->bootstrap();
