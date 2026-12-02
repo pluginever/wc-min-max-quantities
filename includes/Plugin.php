@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * @since   1.0.0
  * @package PluginEver\MinMaxQuantities
  *
+ * @property Services\Limits $limits Which limits apply.
  * @property string $settings_url Settings screen URL.
  * @property string $upgrade_url  Pro landing page URL.
  * @property string $docs_url     Documentation home URL.
@@ -38,6 +39,8 @@ final class Plugin extends B8\App {
 	public function bootstrap(): void {
 		define( 'WCMMQ_FILE', $this->file );
 		define( 'WCMMQ_VERSION', $this->version );
+
+		$this->bind( 'limits', Services\Limits::class );
 
 		// Limits pass through filters that can depend on the current user, so they must not outlive the request.
 		wp_cache_add_non_persistent_groups( array( 'wc-min-max-quantities' ) );
