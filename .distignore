@@ -6,6 +6,7 @@
 # Version Control
 # ───────────────────────────────
 .git/
+.sdd/
 .github/
 .gitattributes
 .gitignore
@@ -24,6 +25,8 @@ tests/
 # ───────────────────────────────
 # Catch All ( Miscellaneous )
 # ───────────────────────────────
+*.dist
+*.neon
 *.log
 *.map
 *.md
