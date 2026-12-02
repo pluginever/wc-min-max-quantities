@@ -1,7 +1,7 @@
 # Tests
 
-Every test for Min Max Quantities free and Pro lives here. Pro (`wc-min-max-quantities-pro`) keeps none; its
-`composer test` runs this suite.
+Every test for Min Max Quantities free and Pro lives here and runs from here. Pro (`wc-min-max-quantities-pro`) has
+no tests, test scripts or test packages.
 
 ## What a run loads
 
