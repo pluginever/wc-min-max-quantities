@@ -7,6 +7,7 @@
 	stopOnFailure="false"
 	cacheResult="false"
 	testdox="true"
+	defaultTestSuite="free"
 	beStrictAboutTestsThatDoNotTestAnything="true"
 	beStrictAboutOutputDuringTests="true"
 	beStrictAboutTodoAnnotatedTests="true"
@@ -17,10 +18,21 @@
 	convertWarningsToExceptions="true">
 
 	<testsuites>
-		<testsuite name="default">
+		<testsuite name="free">
 			<directory suffix="Test.php">./tests/phpunit</directory>
+			<exclude>./tests/phpunit/Premium</exclude>
+		</testsuite>
+		<testsuite name="premium">
+			<directory suffix="Test.php">./tests/phpunit/Premium</directory>
 		</testsuite>
 	</testsuites>
+
+	<!-- Needs a bootstrap with no licence: composer test:unlicensed. -->
+	<groups>
+		<exclude>
+			<group>unlicensed</group>
+		</exclude>
+	</groups>
 
 	<!-- Coverage configuration. -->
 	<coverage processUncoveredFiles="true" includeUncoveredFiles="true">
