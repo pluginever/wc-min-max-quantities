@@ -328,8 +328,6 @@ class Cart extends B8\Component {
 		}
 
 		$product = wc_get_product( $minmax_product_id );
-
-		// Bail if the product does not exist; WooCommerce refuses to add it anyway.
 		if ( ! $product instanceof \WC_Product ) {
 			return $pass;
 		}
@@ -502,8 +500,7 @@ class Cart extends B8\Component {
 	 * @return int
 	 */
 	public static function set_cart_quantity( $product_id ) {
-		$add_to_cart = isset( $_GET['wc-ajax'] ) ? sanitize_text_field( wp_unslash( $_GET['wc-ajax'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'add_to_cart' !== $add_to_cart ) {
+		if ( ! doing_action( 'wc_ajax_add_to_cart' ) ) {
 			return $product_id;
 		}
 		$quantity = isset( $_POST['quantity'] ) ? absint( $_POST['quantity'] ) : 1;
