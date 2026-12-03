@@ -1,8 +1,8 @@
 /**
  * Internal dependencies
  */
-const { test: setup, expect } = require( './test' );
-const { sharedFile, wp } = require( './cli' );
+const { test: setup, expect } = require( './utils/test' );
+const { sharedFile, wp } = require( './utils/cli' );
 
 setup(
 	'No Redis drop-in from an interrupted run is left setup:site;',

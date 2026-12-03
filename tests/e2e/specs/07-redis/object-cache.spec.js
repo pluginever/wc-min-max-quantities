@@ -1,9 +1,9 @@
 /**
  * Internal dependencies
  */
-const { test, expect } = require( '../../support/test' );
-const { flushRedis, redis, wp } = require( '../../support/cli' );
-const { addSimpleProduct } = require( '../../support/data/catalogue' );
+const { test, expect } = require( '../../utils/test' );
+const { flushRedis, redis, wp } = require( '../../utils/cli' );
+const { addSimpleProduct } = require( '../../utils/data/catalogue' );
 
 test( "A shopper's page is served through the Redis object cache", async ( {
 	api,

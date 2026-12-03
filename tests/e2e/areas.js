@@ -1,10 +1,3 @@
-/**
- * External dependencies
- */
-const path = require( 'node:path' );
-
-const SUPPORT = path.join( __dirname, 'support' );
-
 // A storefront state is a tier and a storefront: classic is Storefront with the shortcode cart and checkout, blocks is
 // Twenty Twenty-Five with the block cart, checkout and mini-cart.
 const STATES = {
@@ -41,15 +34,15 @@ const AREAS = {
 const buildProjects = () => [
 	{
 		name: 'setup:site',
-		testDir: SUPPORT,
+		testDir: '.',
 		testMatch: 'setup.js',
 		grep: /setup:site;/,
 		teardown: 'teardown:site',
 	},
-	{ name: 'teardown:site', testDir: SUPPORT, testMatch: 'teardown.js' },
+	{ name: 'teardown:site', testDir: '.', testMatch: 'teardown.js' },
 	...Object.entries( STATES ).map( ( [ state, { setup } ] ) => ( {
 		name: `setup:${ state }`,
-		testDir: SUPPORT,
+		testDir: '.',
 		testMatch: 'setup.js',
 		grep: setup,
 		dependencies: [ 'setup:site' ],

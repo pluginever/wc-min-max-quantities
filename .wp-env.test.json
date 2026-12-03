@@ -5,8 +5,7 @@
 	"plugins": [ "https://downloads.wordpress.org/plugin/woocommerce.zip", "." ],
 	"themes": [ "https://downloads.wordpress.org/theme/storefront.zip" ],
 	"mappings": {
-		"wp-content/mu-plugins/e2e-licence.php": "./tests/e2e/support/mu-plugins/licence.php",
-		"wp-content/mu-plugins/e2e-cache-probe.php": "./tests/e2e/support/mu-plugins/cache-probe.php",
+		"wp-content/mu-plugins/wcmmq-e2e-helpers.php": "./tests/e2e/e2e-helpers.php",
 		"wp-content/plugins/redis-cache": "https://downloads.wordpress.org/plugin/redis-cache.zip"
 	},
 	"config": {
