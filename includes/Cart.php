@@ -328,6 +328,9 @@ class Cart extends B8\Component {
 		}
 
 		$product = wc_get_product( $minmax_product_id );
+		if ( ! $product instanceof \WC_Product ) {
+			return $pass;
+		}
 
 		// Count items.
 		$total_quantity = $quantity;
@@ -497,13 +500,12 @@ class Cart extends B8\Component {
 	 * @return int
 	 */
 	public static function set_cart_quantity( $product_id ) {
-		$add_to_cart = filter_input( INPUT_GET, 'wc-ajax' );
-		if ( 'add_to_cart' !== $add_to_cart ) {
+		if ( ! doing_action( 'wc_ajax_add_to_cart' ) ) {
 			return $product_id;
 		}
 		$quantity = isset( $_POST['quantity'] ) ? absint( $_POST['quantity'] ) : 1;
 		if ( empty( $quantity ) ) {
-			return $quantity;
+			return $product_id;
 		}
 		$product = wc_get_product( $product_id );
 
