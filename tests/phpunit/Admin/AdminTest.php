@@ -84,6 +84,6 @@ class AdminTest extends TestCase {
 
 		set_current_screen( $this->screen_id );
 		$this->assertStringContainsString( 'wordpress.org/support/plugin/wc-min-max-quantities/reviews', apply_filters( 'admin_footer_text', 'core' ) );
-		$this->assertSame( 'Version 2.4.4', apply_filters( 'update_footer', 'core' ) );
+		$this->assertSame( 'Version 2.4.5', apply_filters( 'update_footer', 'core' ) );
 	}
 }

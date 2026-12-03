@@ -9,7 +9,7 @@
  */
 
 define( 'WCMMQ_FILE', '' );
-define( 'WCMMQ_VERSION', '2.4.4' );
+define( 'WCMMQ_VERSION', '2.4.5' );
 define( 'WCMMQ_PLUGIN_PATH', '' );
 define( 'WCMMQ_PLUGIN_URL', '' );
 define( 'WCMMQ_ASSETS_PATH', '' );

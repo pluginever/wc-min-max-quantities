@@ -25,7 +25,7 @@ class InstallerTest extends TestCase {
 
 		$this->boot_component( Installer::class )->install();
 
-		$this->assertSame( '2.4.4', $this->db_version() );
+		$this->assertSame( '2.4.5', $this->db_version() );
 		$this->assertSame( '1000', get_option( 'wc_min_max_quantities_installed' ) );
 	}
 
@@ -40,7 +40,7 @@ class InstallerTest extends TestCase {
 
 		do_action( 'init' );
 
-		$this->assertSame( '2.4.4', $this->db_version() );
+		$this->assertSame( '2.4.5', $this->db_version() );
 	}
 
 	// Tests: a site on 1.1.0 that loads 2.4.4 runs the 1.1.5 update and gets its old settings under the new names.
