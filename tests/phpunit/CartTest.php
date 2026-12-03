@@ -191,6 +191,19 @@ class CartTest extends TestCase {
 		$this->assertSame( $product->get_id(), apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) );
 	}
 
+	// Tests: on an ajax add to cart with a non-numeric quantity the product id still comes through.
+	// Breaks: set_cart_quantity returning the quantity instead of the product id on the ajax endpoint.
+	// Why: WooCommerce adds whatever id this filter returns; a zero id skipped the real product.
+	public function testTheAddToCartProductIdSurvivesAnAjaxAddWithABadQuantity(): void {
+		$product = $this->factories->simple_product();
+		$this->set_global_limits( array( 'min_qty' => 3 ) );
+
+		$_GET['wc-ajax']   = 'add_to_cart';
+		$_POST['quantity'] = 'abc';
+
+		$this->assertSame( $product->get_id(), apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) );
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Add to cart validation
@@ -262,6 +275,18 @@ class CartTest extends TestCase {
 
 		$this->assertTrue( $this->validate( $product->get_id(), 1 ) );
 		$this->assertTrue( $this->validate( $product->get_id(), 50 ) );
+	}
+
+	// Tests: validation passes for a product id that does not exist, whatever the quantity.
+	// Breaks: add_to_cart_validation calling get_formatted_name() on a missing product.
+	// Why: a crafted add-to-cart request with a bad id or quantity made the whole request fatal.
+	public function testValidationBailsOnAMissingProductForEveryBranch(): void {
+		$this->set_global_limits( array( 'min_qty' => 1, 'max_qty' => 5, 'step' => 2 ) );
+
+		$this->assertTrue( $this->validate( 999999, 0 ) ); // Below the minimum.
+		$this->assertTrue( $this->validate( 999999, 6 ) ); // Above the maximum.
+		$this->assertTrue( $this->validate( 999999, 3 ) ); // Off the step.
+		$this->assertSame( array(), $this->error_notices() );
 	}
 
 	// Tests: the order minimum does not refuse an add to cart; it is only checked on the cart page.

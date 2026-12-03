@@ -17,7 +17,7 @@ class PluginTest extends TestCase {
 	// Breaks: every limit, cart check and settings screen, because none of them are registered.
 	// Why: the harness proves nothing until it proves the plugin booted inside WordPress.
 	public function testPluginBooted(): void {
-		$this->assertSame( '2.4.4', WCMMQ_VERSION );
+		$this->assertSame( '2.4.5', WCMMQ_VERSION );
 		$this->assertGreaterThan( 0, did_action( 'wc_min_max_quantities_loaded' ) );
 	}
 
