@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @property Services\Limits $limits   Which limits apply.
  * @property Settings        $settings Plugin settings.
+ * @property Integrations\Integrations $integrations Integrations registry.
  * @property string $settings_url Settings screen URL.
  * @property string $upgrade_url  Pro landing page URL.
  * @property string $docs_url     Documentation home URL.
@@ -29,6 +30,7 @@ final class Plugin extends B8\App {
 	protected array $components = array(
 		Installer::class,
 		Cart::class,
+		Integrations\Integrations::class,
 		RestAPI\Routes::class,
 	);
 
@@ -44,6 +46,7 @@ final class Plugin extends B8\App {
 
 		$this->bind( 'limits', Services\Limits::class );
 		$this->bind( 'settings', Settings::class );
+		$this->alias( Integrations\Integrations::class, 'integrations' );
 
 		// Limits pass through filters that can depend on the current user, so they must not outlive the request.
 		wp_cache_add_non_persistent_groups( array( 'wc-min-max-quantities' ) );

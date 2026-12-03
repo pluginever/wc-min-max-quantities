@@ -25,17 +25,17 @@ The runner starts `.wp-env.test.json` on port 8951. For the pro states, add Pro 
 { "plugins": [ "https://downloads.wordpress.org/plugin/woocommerce.zip", ".", "../wc-min-max-quantities-pro" ] }
 ```
 
-The mu-plugins in `support/mu-plugins/` answer Pro's licence and expose a cache probe for the redis area.
+`e2e-helpers.php`, loaded as an mu-plugin, answers Pro's licence and exposes a cache probe for the redis area.
 
 ## Where a test goes
 
 One folder per area in `specs/`, matching the sections of `journeys.md`. A screen's locators live in its page object in
-`support/pages/`, which reaches a spec as a fixture from `support/test.js`.
+`utils/pages/`, which reaches a spec as a fixture from `utils/test.js`.
 
 ## Write a test
 
 - The title is `J4 | Sentence a person would say @smoke`, starting with the journey ID.
-- A spec imports only from `support/` and holds no locator. `npm run lint:js` fails on both.
+- A spec imports only from `utils/` and holds no locator. `npm run lint:js` fails on both.
 - Each thing the person does is one `test.step`. Settings a journey is not about are set with `api.setOptions`.
 
 ## Tags
@@ -49,4 +49,4 @@ One folder per area in `specs/`, matching the sections of `journeys.md`. A scree
 ## When a test fails
 
 `artifacts/report` holds the HTML report and `artifacts/test-results` the video, screenshot and trace. The PHP log is
-`artifacts/debug.log`. An error that is not ours goes in `support/ignored-errors.js`, with its reason.
+`artifacts/debug.log`. An error that is not ours goes in `utils/ignored-errors.js`, with its reason.
