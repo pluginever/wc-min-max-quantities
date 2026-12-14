@@ -3,7 +3,7 @@
         'name' => 'pluginever/wc-min-max-quantities',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '8579471b78d8885d7a44f21820d4d3be40ad241c',
+        'reference' => 'ebbcb918a5c72ceae6abce7b2391db0efcc3c468',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'pluginever/wc-min-max-quantities' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '8579471b78d8885d7a44f21820d4d3be40ad241c',
+            'reference' => 'ebbcb918a5c72ceae6abce7b2391db0efcc3c468',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
