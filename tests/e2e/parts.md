@@ -12,8 +12,9 @@ What each part of the suite must do to count as working. What gets tested lives 
 ## The system
 
 - `playwright.config.js`, `areas.js`: projects come from the state and area tables.
-- `support/`: `test.js`, `cli.js`, `api.js`, `data/`, `pages/admin/`, `pages/public/`, `mu-plugins/`.
-- `support/setup.js`, `support/teardown.js`: site preflight, Pro, theme, cart pages, and restoring them.
+- `utils/`: `test.js`, `cli.js`, `api.js`, `clock.js`, `urls.js`, `data/`, `pages/admin/`, `pages/public/`.
+- `e2e-helpers.php`: the one mu-plugin, mapped in by `.wp-env.test.json`: Pro's licence answer and the cache probe.
+- `setup.js`, `teardown.js`: site preflight, Pro, theme, cart pages, and restoring them.
 - `coverage.js`: lists every ID in `journeys.md` that no test title carries.
 
 Acceptance:
@@ -23,7 +24,7 @@ Acceptance:
 - Records created by a test are removed by `api` even when it fails, and options it set go back.
 - Every page is watched by the `siteWatch` fixture; a console error, page error, PHP error or unexpected failed request
   fails the step it happened in.
-- The ignore list is `support/ignored-errors.js`, each entry with its reason.
+- The ignore list is `utils/ignored-errors.js`, each entry with its reason.
 - A pro state on a site without Pro fails at setup, naming the override file.
 - Everything a run writes stays in `tests/e2e/artifacts/`.
 

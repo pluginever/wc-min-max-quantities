@@ -27,7 +27,7 @@ module.exports = [
 	},
 	{
 		...playwright.configs[ 'flat/recommended' ],
-		files: [ E2E_SPECS, 'tests/e2e/support/**/*.js' ],
+		files: [ E2E_SPECS, 'tests/e2e/utils/**/*.js' ],
 		settings: {
 			playwright: { globalAliases: { test: [ 'setup', 'teardown' ] } },
 		},
@@ -45,10 +45,7 @@ module.exports = [
 		},
 	},
 	{
-		files: [
-			'tests/e2e/support/setup.js',
-			'tests/e2e/support/teardown.js',
-		],
+		files: [ 'tests/e2e/setup.js', 'tests/e2e/teardown.js' ],
 		rules: { 'playwright/expect-expect': 'off' },
 	},
 	{
@@ -60,23 +57,22 @@ module.exports = [
 					selector:
 						'CallExpression[callee.property.name=/^(locator|frameLocator|getBy[A-Z]\\w*|\\$|\\$\\$)$/]',
 					message:
-						'Specs hold no locators. Put this in a page object under support/pages.',
+						'Specs hold no locators. Put this in a page object under utils/pages.',
 				},
 				{
 					selector:
 						'CallExpression:matches([callee.object.name=/page$/i], [callee.object.property.name=/page$/i])[callee.property.name=/^(\\$eval|\\$\\$eval|check|click|dblclick|dispatchEvent|dragAndDrop|fill|focus|getAttribute|hover|innerHTML|innerText|inputValue|isChecked|isDisabled|isEditable|isEnabled|isHidden|isVisible|press|selectOption|setChecked|setInputFiles|tap|textContent|type|uncheck|waitForSelector)$/]',
 					message:
-						'Specs hold no selectors. Put this in a page object under support/pages.',
+						'Specs hold no selectors. Put this in a page object under utils/pages.',
 				},
 				{
 					selector:
-						'CallExpression[callee.name="require"][arguments.0.value!=/\\/support\\//]',
-					message: 'Specs import only from support/.',
+						'CallExpression[callee.name="require"][arguments.0.value!=/\\/utils\\//]',
+					message: 'Specs import only from utils/.',
 				},
 				{
-					selector:
-						'ImportDeclaration[source.value!=/\\/support\\//]',
-					message: 'Specs import only from support/.',
+					selector: 'ImportDeclaration[source.value!=/\\/utils\\//]',
+					message: 'Specs import only from utils/.',
 				},
 			],
 		},

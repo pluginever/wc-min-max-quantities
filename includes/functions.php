@@ -1,93 +1,6 @@
 <?php
 
-use PluginEver\MinMaxQuantities\Plugin;
-
 defined( 'ABSPATH' ) || exit(); // Exit if accessed directly.
-
-/**
- * Get the plugin instance.
- *
- * @since 1.0.0
- * @return \PluginEver\MinMaxQuantities\Plugin
- */
-function wc_min_max_quantities() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-	return Plugin::instance();
-}
-
-/**
- * Check if the product is excluded from min/max quantity.
- *
- * @param int $product_id Product ID.
- * @param int $variation_id Variation ID.
- *
- * @return bool
- */
-function wcmmq_is_product_excluded( $product_id, $variation_id = 0 ) {
-	if ( ! is_null( $variation_id ) && get_post_meta( $variation_id, '_wcmmq_disable', true ) === 'yes' ) {
-		return true;
-	}
-
-	return 'yes' === get_post_meta( $product_id, '_wcmmq_disable', true );
-}
-
-/**
- * Get product level limits.
- *
- * @param int $product_id Product ID.
- * @param int $variation_id Variation ID.
- *
- * @return array|bool Array of limits or false if no limits.
- */
-function wcmmq_get_product_limits( $product_id, $variation_id = 0 ) {
-	$limits = wp_cache_get( "wcmmq-{$product_id}-{$variation_id}", 'wc-min-max-quantities' );
-
-	if ( false === $limits ) {
-		$product = wc_get_product( $product_id );
-		// If the product lever overrides are enabled, use them otherwise use the global settings.
-		$override = ( $product instanceof WC_Product ) && 'yes' === get_post_meta( $product->get_id(), '_wcmmq_enable', true );
-
-		if ( $override ) {
-			$limits = array(
-				'step'    => (int) get_post_meta( $product->get_id(), '_wcmmq_step', true ),
-				'min_qty' => (int) get_post_meta( $product->get_id(), '_wcmmq_min_qty', true ),
-				'max_qty' => (int) get_post_meta( $product->get_id(), '_wcmmq_max_qty', true ),
-				'rule'    => 'product',
-			);
-		} else {
-			$limits = array(
-				'step'    => (int) get_option( 'wcmmq_step', 1 ),
-				'min_qty' => (int) get_option( 'wcmmq_min_qty', 1 ),
-				'max_qty' => (int) get_option( 'wcmmq_max_qty', 0 ),
-				'rule'    => 'global',
-			);
-		}
-		$limits['min_total'] = 0;
-		$limits['max_total'] = 0;
-		$limits              = apply_filters( 'wc_min_max_quantities_product_limits', $limits, $product_id, $variation_id );
-		wp_cache_set( "wcmmq-{$product_id}-{$variation_id}", $limits, 'wc-min-max-quantities' );
-	}
-
-	return $limits;
-}
-
-/**
- * Get cart level limits.
- *
- * @return array Array of limits.
- */
-function wcmmq_get_cart_limits() {
-	$limits = apply_filters(
-		'wc_min_max_quantities_cart_limits',
-		array(
-			'min_qty'   => (int) get_option( 'wcmmq_min_cart_qty' ),
-			'max_qty'   => (int) get_option( 'wcmmq_max_cart_qty' ),
-			'min_total' => (int) get_option( 'wcmmq_min_cart_total' ),
-			'max_total' => (int) get_option( 'wcmmq_max_cart_total' ),
-		)
-	);
-
-	return $limits;
-}
 
 /**
  * Get product categories.
@@ -175,23 +88,6 @@ function wcmmq_get_cart_total( $product_id, $is_variation = false ) {
 	}
 
 	return $total;
-}
-
-/**
- * Check if the product supports min/max allow combination.
- *
- * @param int $product_id Product ID.
- *
- * @return bool
- */
-function wcmmq_is_allow_combination( $product_id ) {
-	$product = wc_get_product( $product_id );
-	if ( ! $product ) {
-		return false;
-	}
-
-	$allow = 'yes' === $product->get_meta( '_wcmmq_allow_combination' );
-	return apply_filters( 'wc_min_max_quantities_allow_combination', $allow, $product_id );
 }
 
 /**
