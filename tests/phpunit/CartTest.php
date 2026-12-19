@@ -191,6 +191,56 @@ class CartTest extends TestCase {
 		$this->assertSame( $product->get_id(), apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) );
 	}
 
+	/**
+	 * Run a callback inside WooCommerce's ajax add to cart, as a posted quantity.
+	 *
+	 * @param string   $quantity Posted quantity.
+	 * @param callable $callback Callback; its return value is returned.
+	 * @return mixed
+	 */
+	private function in_ajax_add_to_cart( string $quantity, callable $callback ) {
+		$_POST['quantity'] = $quantity;
+		$result            = null;
+		remove_all_actions( 'wc_ajax_add_to_cart' );
+		add_action(
+			'wc_ajax_add_to_cart',
+			static function () use ( $callback, &$result ) {
+				$result = $callback();
+			}
+		);
+		do_action( 'wc_ajax_add_to_cart' );
+
+		return $result;
+	}
+
+	// Tests: on an ajax add to cart with a non-numeric quantity the product id still comes through.
+	// Breaks: set_cart_quantity returning the quantity instead of the product id on the ajax endpoint.
+	// Why: WooCommerce validates and adds whatever id this filter returns; a zero id lost the real product.
+	public function testTheAddToCartProductIdSurvivesAnAjaxAddWithABadQuantity(): void {
+		$product = $this->factories->simple_product();
+		$this->set_global_limits( array( 'min_qty' => 3 ) );
+
+		$this->assertSame( $product->get_id(), $this->in_ajax_add_to_cart( 'abc', static fn() => apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) ) );
+	}
+
+	// Tests: an ajax add of a real product with a non-numeric quantity is refused with the minimum notice, under unsaved settings.
+	// Breaks: the product id filter turning the id into 0, so validation builds its notice from no product.
+	// Why: any visitor could post quantity=abc for any product and get a fatal error page.
+	public function testAnAjaxAddOfARealProductWithABadQuantityIsRefusedWithoutAFatal(): void {
+		$product = $this->factories->simple_product( array( 'name' => 'Mug' ) );
+		array_map( 'delete_option', array( 'wcmmq_min_qty', 'wcmmq_max_qty', 'wcmmq_step' ) );
+
+		$passed = $this->in_ajax_add_to_cart(
+			'abc',
+			function () use ( $product ) {
+				return $this->validate( apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ), wc_stock_amount( 'abc' ) );
+			}
+		);
+
+		$this->assertFalse( $passed );
+		$this->assertSame( array( sprintf( 'The minimum required quantity for Mug (#%d) is 1.', $product->get_id() ) ), $this->error_notices() );
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Add to cart validation
@@ -262,6 +312,39 @@ class CartTest extends TestCase {
 
 		$this->assertTrue( $this->validate( $product->get_id(), 1 ) );
 		$this->assertTrue( $this->validate( $product->get_id(), 50 ) );
+	}
+
+	/**
+	 * Saved limits and a quantity that breaks one of them.
+	 *
+	 * @return array<string, array{0: array<string, int>|null, 1: int}>
+	 */
+	public function brokenLimits(): array {
+		return array(
+			'unsaved settings, zero'     => array( null, 0 ),
+			'unsaved settings, negative' => array( null, -1 ),
+			'below the minimum'          => array( array( 'min_qty' => 2, 'max_qty' => 0, 'step' => 0 ), 1 ),
+			'above the maximum'          => array( array( 'min_qty' => 0, 'max_qty' => 5, 'step' => 0 ), 6 ),
+			'off the step'               => array( array( 'min_qty' => 0, 'max_qty' => 0, 'step' => 2 ), 3 ),
+		);
+	}
+
+	// Tests: an id that is not a product passes validation without a notice, whichever limit the quantity breaks.
+	// Breaks: add_to_cart_validation building a notice from get_formatted_name() before checking the product exists.
+	// Why: any visitor could post such an id to the ajax add to cart and get a fatal error page.
+	/**
+	 * @dataProvider brokenLimits
+	 *
+	 * @param array<string, int>|null $limits   Saved limits; null for settings never saved.
+	 * @param int                     $quantity Quantity.
+	 */
+	public function testAnIdThatIsNotAProductPassesValidationWithoutAFatal( ?array $limits, int $quantity ): void {
+		array_map( 'delete_option', array( 'wcmmq_min_qty', 'wcmmq_max_qty', 'wcmmq_step' ) );
+		$this->set_global_limits( (array) $limits );
+
+		$this->assertTrue( $this->validate( self::factory()->post->create(), $quantity ) );
+		$this->assertTrue( $this->validate( PHP_INT_MAX, $quantity ) );
+		$this->assertSame( array(), $this->error_notices() );
 	}
 
 	// Tests: the order minimum does not refuse an add to cart; it is only checked on the cart page.

@@ -1,8 +1,8 @@
 === Min Max Quantities - Set Minimum/Maximum Quantity & Price Limits with Step Control for WooCommerce ===
 Contributors: pluginever,manikmist09
 Tags: limit cost, limit quantity, min and max to purchase, cart limits, woocommerce limits
-Tested up to: 7.1
-Stable tag: 2.4.4
+Tested up to: 7.2
+Stable tag: 2.4.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,12 @@ For support, visit our [support page](https://pluginever.com/support/) or use th
 12. Product > Categories (Pro)
 
 == Changelog ==
+= 2.4.6 ( 14th December 2026 ) =
+* Compatibility - Checked compatibility with the latest versions of WordPress and WooCommerce.
+
+= 2.4.5 ( 3rd December 2026 ) =
+ * Fix - Fixed an issue that could cause errors when an add-to-cart request contained an invalid quantity or an unknown product.
+
  = 2.4.4 ( 11th November 2026 ) =                                                                                                                                                                                                    
  * Fix - Fixed the add-to-cart quantity being overwritten with the minimum quantity when adding products from the single product page.
  

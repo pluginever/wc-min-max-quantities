@@ -3,9 +3,9 @@
  * Plugin Name:          Min Max Quantities
  * Plugin URI:           https://pluginever.com/woocommerce-min-max-quantities-pro/
  * Description:          The plugin allows you to Set minimum and maximum allowable product quantities and price per product and order.
- * Version:              2.4.4
+ * Version:              2.4.6
  * Requires at least:    6.4
- * Tested up to:         7.1
+ * Tested up to:         7.2
  * Requires PHP:         7.4
  * Author:               PluginEver
  * Author URI:           https://pluginever.com/
@@ -14,7 +14,7 @@
  * Text Domain:          wc-min-max-quantities
  * Domain Path:          /languages
  * WC requires at least: 8.9
- * WC tested up to:      11.2
+ * WC tested up to:      11.3
  * Requires Plugins:     woocommerce
  * Upgrade URL:          https://pluginever.com/plugins/woocommerce-min-max-quantities-pro/
  * Docs URL:             https://pluginever.com/docs/min-max-quantities-for-woocommerce/

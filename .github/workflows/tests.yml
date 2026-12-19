@@ -2,10 +2,14 @@ name: Tests
 
 on:
   workflow_dispatch:
+    inputs:
+      premium_ref:
+        description: Branch, tag or commit of wc-min-max-quantities-pro
+        default: master
 
 jobs:
   phpunit:
-    name: PHP ${{ matrix.php }} / WP ${{ matrix.wordpress }}
+    name: ${{ matrix.state }} / PHP ${{ matrix.php }} / WP ${{ matrix.wordpress }}
     runs-on: ubuntu-latest
 
     services:
@@ -13,19 +17,35 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: wordpress_test
         ports:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
     strategy:
+      fail-fast: false
       matrix:
+        state: ['free', 'premium']
         php: ['7.4', '8.0', '8.1', '8.2', '8.3']
         wordpress: ['6.8', 'latest']
+
+    defaults:
+      run:
+        working-directory: wc-min-max-quantities
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          path: wc-min-max-quantities
+
+      - name: Checkout premium
+        if: matrix.state == 'premium'
+        uses: actions/checkout@v6
+        with:
+          repository: pluginever/wc-min-max-quantities-pro
+          ref: ${{ inputs.premium_ref }}
+          token: ${{ secrets.ACCESS_TOKEN }}
+          path: wc-min-max-quantities-pro
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -37,12 +57,16 @@ jobs:
         run: |
           composer config -g github-oauth.github.com "${{ secrets.ACCESS_TOKEN }}"
           composer install --no-interaction
+          if [ -d ../wc-min-max-quantities-pro ]; then composer install --no-interaction --working-dir=../wc-min-max-quantities-pro; fi
           sudo curl -sSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp && sudo chmod +x /usr/local/bin/wp
-          bash tests/bin/install.sh wordpress_test root root 127.0.0.1 ${{ matrix.wordpress }}
+          bash tests/bin/install.sh wordpress_test_wcmmq root root 127.0.0.1 ${{ matrix.wordpress }}
           # tests/bootstrap.php loads WooCommerce from beside this plugin.
           curl -sSL https://downloads.wordpress.org/plugin/woocommerce.zip -o /tmp/woocommerce.zip
           unzip -q /tmp/woocommerce.zip -d ..
 
       - name: Run tests
-        run: composer test
+        run: composer ${{ matrix.state == 'premium' && 'test:premium' || 'test' }}
 
+      - name: Run tests without a licence
+        if: matrix.state == 'premium'
+        run: composer test:unlicensed

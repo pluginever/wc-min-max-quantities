@@ -1,0 +1,155 @@
+<?php
+//phpcs:ignoreFile
+
+namespace PluginEver\MinMaxQuantities\Tests\Premium;
+
+use PluginEver\MinMaxQuantitiesPro\Products;
+
+/**
+ * Tests for the limits message on the product page (S06).
+ *
+ * @since   1.3.2
+ * @package PluginEver\MinMaxQuantities\Tests\Premium
+ */
+class ProductsTest extends TestCase {
+
+	/**
+	 * Turn the message on at a position and load Pro as a request does.
+	 *
+	 * @param string $hook    Add to cart form action the message prints on.
+	 * @return void
+	 */
+	protected function enable_message( string $position = 'after' ): void {
+		update_option( 'wcmmq_enable_product_message', 'yes' );
+		update_option( 'wcmmq_product_message_position', $position );
+		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
+		do_action( 'wc_min_max_quantities_loaded' );
+	}
+
+	/**
+	 * Print the add to cart form hook for a product.
+	 *
+	 * @param \WC_Product $product  Product.
+	 * @param string      $hook    Add to cart form action the message prints on.
+	 * @return string
+	 */
+	protected function render( \WC_Product $product, string $hook = 'woocommerce_after_add_to_cart_form' ): string {
+		$GLOBALS['product'] = $product;
+		wp_cache_flush();
+
+		return $this->output( static function () use ( $hook ) {
+			do_action( $hook );
+		} );
+	}
+
+	// -- Message ------------------------------------------------------------
+
+	// Tests: with the message on, the product page prints the message and the product's limits, in order, after the add to cart form.
+	// Breaks: display_message, get_min_max_limits, or their order and labels.
+	// Why: S06: shoppers would not see the rules before they try to add to the cart.
+	public function testMessageListsLimitsAfterTheForm(): void {
+		$this->enable_message();
+		update_option( 'wcmmq_min_qty', '2' );
+		update_option( 'wcmmq_max_qty', '10' );
+		update_option( 'wcmmq_step', '2' );
+		update_option( 'wcmmq_min_total', '5' );
+		$product = $this->factories->simple_product();
+
+		$this->assertSame(
+			'<div class="wcmmq-product-message"><p>Please note:</p>' . "\n" . '<ul><li>Minimum quantity: 2</li><li>Maximum quantity: 10</li><li>Minimum total: 5</li><li>Step: 2</li></ul></div>',
+			$this->render( $product, 'woocommerce_after_add_to_cart_form' )
+		);
+		$this->assertSame( '', $this->render( $product, 'woocommerce_before_add_to_cart_form' ) );
+	}
+
+	// Tests: the "before" position prints the message before the add to cart form and not after it.
+	// Breaks: the hook name built from wcmmq_product_message_position.
+	// Why: the display position setting would do nothing.
+	public function testMessageBeforeTheForm(): void {
+		$this->enable_message( 'before' );
+		update_option( 'wcmmq_min_qty', '2' );
+		$product = $this->factories->simple_product();
+
+		$this->assertStringContainsString( '<li>Minimum quantity: 2</li>', $this->render( $product, 'woocommerce_before_add_to_cart_form' ) );
+		$this->assertSame( '', $this->render( $product, 'woocommerce_after_add_to_cart_form' ) );
+	}
+
+	// Tests: the minimum and maximum quantity labels come from their settings.
+	// Breaks: get_min_max_limits not reading wcmmq_min_qty_label or wcmmq_max_qty_label.
+	// Why: S06 labels the store owner set would be ignored.
+	public function testMessageUsesTheLabelSettings(): void {
+		$this->enable_message();
+		update_option( 'wcmmq_min_qty_label', 'At least' );
+		update_option( 'wcmmq_max_qty_label', 'At most' );
+		update_option( 'wcmmq_min_qty', '2' );
+		update_option( 'wcmmq_max_qty', '6' );
+
+		$this->assertStringContainsString( '<ul><li>At least: 2</li><li>At most: 6</li></ul>', $this->render( $this->factories->simple_product() ) );
+	}
+
+	// Tests: no message for an excluded product or when the message text is empty.
+	// Breaks: the early returns in display_message.
+	// Why: excluded products would show rules that do not apply to them.
+	public function testNoMessageForExcludedProductOrEmptyText(): void {
+		$this->enable_message();
+		update_option( 'wcmmq_min_qty', '2' );
+		$excluded = $this->factories->simple_product();
+		update_post_meta( $excluded->get_id(), '_wcmmq_disable', 'yes' );
+
+		$this->assertSame( '', $this->render( $excluded ) );
+		update_option( 'wcmmq_rules_conditions_message', '' );
+		$this->assertSame( '', $this->render( $this->factories->simple_product() ) );
+	}
+
+	// Tests: with the message switched off, Products is not loaded and nothing prints.
+	// Breaks: Plugin::on_init booting Products whatever wcmmq_enable_product_message says.
+	// Why: the on/off switch of S06 would do nothing.
+	public function testMessageOffPrintsNothing(): void {
+		update_option( 'wcmmq_enable_product_message', 'no' );
+		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
+		update_option( 'wcmmq_min_qty', '2' );
+		do_action( 'wc_min_max_quantities_loaded' );
+
+		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( Products::class, 'add_variation_message' ) ) );
+		$this->assertSame( '', $this->render( $this->factories->simple_product() ) );
+	}
+
+	// Tests: each variation's data carries its own message with the variation's limits.
+	// Breaks: add_variation_message not passing the variation to wcmmq_get_product_limits().
+	// Why: shoppers switching variation would see the parent's rules or none.
+	public function testVariationDataCarriesItsMessage(): void {
+		$this->enable_message();
+		$product   = $this->factories->variable_product( 2 );
+		$variation = wc_get_product( $product->get_children()[0] );
+		update_post_meta( $variation->get_id(), '_wcmmq_enable', 'yes' );
+		update_post_meta( $variation->get_id(), '_wcmmq_max_qty', 4 );
+		wp_cache_flush();
+
+		$data = apply_filters( 'woocommerce_available_variation', array(), $product, $variation );
+		$this->assertStringContainsString( '<ul><li>Maximum quantity: 4</li></ul>', $data['wcmmq_message'] );
+
+		update_post_meta( $variation->get_id(), '_wcmmq_disable', 'yes' );
+		wp_cache_flush();
+		$data = apply_filters( 'woocommerce_available_variation', array(), $product, $variation );
+		$this->assertArrayNotHasKey( 'wcmmq_message', $data );
+	}
+
+	// -- Scripts ------------------------------------------------------------
+
+	// Tests: the variation message script loads on a variable product's page only.
+	// Breaks: the is_product() or is_type( 'variable' ) condition.
+	// Why: the variation message would not update, or the script would load on every page.
+	public function testFrontendScriptOnVariableProductPageOnly(): void {
+		$this->enable_message();
+		$variable = $this->factories->variable_product( 2 );
+		$simple   = $this->factories->simple_product();
+
+		$this->go_to( get_permalink( $simple->get_id() ) );
+		do_action( 'wp_enqueue_scripts' );
+		$this->assertFalse( wp_script_is( 'wcmmq-pro-frontend', 'enqueued' ) );
+
+		$this->go_to( get_permalink( $variable->get_id() ) );
+		do_action( 'wp_enqueue_scripts' );
+		$this->assertTrue( wp_script_is( 'wcmmq-pro-frontend', 'enqueued' ) );
+	}
+}

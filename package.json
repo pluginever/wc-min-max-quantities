@@ -1,5 +1,6 @@
 {
 	"name": "wc-min-max-quantities",
+	"version": "2.4.6",
 	"private": true,
 	"scripts": {
 		"css": "sass assets/src:assets/build",

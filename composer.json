@@ -49,6 +49,8 @@
 		"phpstan": "phpstan analyse --memory-limit=1G",
 		"test:setup": "bash ./tests/bin/install.sh wordpress_test_wcmmq root root localhost latest",
 		"test": "phpunit",
+		"test:premium": "TEST_PLUGINS=wc-min-max-quantities-pro/wc-min-max-quantities-pro.php phpunit --testsuite premium",
+		"test:unlicensed": "WCMMQP_TESTS_UNLICENSED=1 TEST_PLUGINS=wc-min-max-quantities-pro/wc-min-max-quantities-pro.php phpunit --testsuite premium --group unlicensed",
 		"strauss": [
 			"test -f /tmp/strauss.phar || curl -o /tmp/strauss.phar -L https://github.com/BrianHenryIE/strauss/releases/download/0.24.1/strauss.phar",
 			"echo '05c2bd5fd3aa86c16e240d6982b93fd021c21df389875ed7788cc3e81cbf0bde  /tmp/strauss.phar' | shasum -a 256 -c - || (rm -f /tmp/strauss.phar && exit 1)",
