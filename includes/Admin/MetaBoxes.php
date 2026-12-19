@@ -102,28 +102,6 @@ class MetaBoxes extends Component {
 			echo '</div>';
 
 			do_action( 'wc_min_max_quantities_after_override_settings' );
-
-			$js = "
-			jQuery( function( $ ) {
-				$( '.wcmmq-product-settings' ).on( 'change', '#_wcmmq_enable', function() {
-					var wrapper  = $( this ).closest( 'div' ).find( '.wcmmq-override-settings' );
-					if( $( this ).is(':checked') ){
-						wrapper.show();
-					}else{
-						wrapper.hide();
-					}
-				});
-
-				$( '.wcmmq-product-settings #_wcmmq_enable' ).trigger( 'change' );
-			});
-		";
-
-			if ( function_exists( 'wc_enqueue_js' ) ) {
-				wc_enqueue_js( $js );
-			} else {
-				WC()->add_inline_js( $js );
-			}
-
 			?>
 		</div>
 		<?php

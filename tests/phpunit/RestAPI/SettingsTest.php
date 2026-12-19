@@ -79,7 +79,7 @@ class SettingsTest extends TestCase {
 		$response = $this->request(
 			'POST',
 			array(
-				'min_qty'        => '5',
+				'min_qty'        => '6',
 				'step'           => '2',
 				'min_cart_total' => '10.5',
 				'max_cart_total' => '',
@@ -89,14 +89,14 @@ class SettingsTest extends TestCase {
 		);
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 5, get_option( 'wcmmq_min_qty' ) );
+		$this->assertSame( 6, get_option( 'wcmmq_min_qty' ) );
 		$this->assertSame( 2, get_option( 'wcmmq_step' ) );
 		$this->assertSame( 10.5, get_option( 'wcmmq_min_cart_total' ) );
 		$this->assertSame( 0.0, get_option( 'wcmmq_max_cart_total' ) );
 		$this->assertFalse( get_option( 'wcmmq_product_limits' ) );
 		$this->assertFalse( get_option( 'wcmmq_unknown' ) );
-		$this->assertSame( 5, $response->get_data()['values']->min_qty );
-		$this->assertSame( 5, $this->plugin->limits->get_product_limits( $this->factories->simple_product()->get_id() )['min_qty'] );
+		$this->assertSame( 6, $response->get_data()['values']->min_qty );
+		$this->assertSame( 6, $this->plugin->limits->get_product_limits( $this->factories->simple_product()->get_id() )['min_qty'] );
 	}
 
 	public function test_a_negative_or_non_numeric_value_is_refused_and_nothing_is_saved(): void {
@@ -114,5 +114,48 @@ class SettingsTest extends TestCase {
 		$this->assertSame( 400, $response->get_status() );
 		$this->assertSame( array( 'max_qty', 'min_cart_total' ), array_keys( $response->get_data()['data']['params'] ) );
 		$this->assertFalse( get_option( 'wcmmq_min_qty' ) );
+	}
+
+	// Tests: a maximum below its minimum and a quantity off the step are refused, each on its own field.
+	// Breaks: get_limit_errors not called, or comparing only the values sent.
+	// Why: such limits cannot be met, so no shopper could check out.
+	public function test_limits_that_contradict_each_other_are_refused(): void {
+		$this->as_admin();
+		update_option( 'wcmmq_min_cart_total', 50 );
+
+		$response = $this->request(
+			'POST',
+			array(
+				'min_qty'        => '7',
+				'max_qty'        => '12',
+				'step'           => '6',
+				'max_cart_total' => '10',
+			)
+		);
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( array( 'max_cart_total', 'min_qty' ), array_keys( $response->get_data()['data']['params'] ) );
+		$this->assertFalse( get_option( 'wcmmq_min_qty' ) );
+	}
+
+	// Tests: limits stored before the check, sent back unchanged, do not block another setting.
+	// Breaks: the check run on every value instead of the changed ones.
+	// Why: an updated store must still be able to save.
+	public function test_stored_limits_that_contradict_do_not_block_another_setting(): void {
+		$this->as_admin();
+		update_option( 'wcmmq_min_qty', 5 );
+		update_option( 'wcmmq_step', 2 );
+
+		$response = $this->request(
+			'POST',
+			array(
+				'min_qty'      => 5,
+				'step'         => 2,
+				'max_cart_qty' => '9',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 9, get_option( 'wcmmq_max_cart_qty' ) );
 	}
 }

@@ -32,6 +32,7 @@ final class Plugin extends B8\App {
 		Cart::class,
 		Integrations\Integrations::class,
 		RestAPI\Routes::class,
+		Admin\Admin::class,
 	);
 
 	/**

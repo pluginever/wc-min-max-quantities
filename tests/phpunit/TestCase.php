@@ -187,34 +187,6 @@ abstract class TestCase extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Drop the cached settings so filters added by the test are read.
-	 *
-	 * @return void
-	 */
-	protected function reset_settings(): void {
-		$this->plugin->set( 'settings', new \PluginEver\MinMaxQuantities\B8\Services\Settings( $this->plugin ) );
-	}
-
-	/**
-	 * Settings tabs, keyed by id.
-	 *
-	 * @return array<string, string>
-	 */
-	protected function setting_tabs(): array {
-		return $this->plugin->settings->get_groups();
-	}
-
-	/**
-	 * Field ids of a settings tab.
-	 *
-	 * @param string $tab Tab id.
-	 * @return array<int, string>
-	 */
-	protected function setting_ids( string $tab ): array {
-		return array_values( array_filter( wp_list_pluck( $this->plugin->settings->get_fields( $tab ), 'id' ) ) );
-	}
-
-	/**
 	 * Priority of a hook callback owned by an instance of a class, read from WordPress; false when not hooked.
 	 *
 	 * @param string $hook   Hook name.

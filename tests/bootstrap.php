@@ -53,6 +53,9 @@ tests_add_filter(
 	'setup_theme',
 	static function () {
 		WC_Install::install();
+		// Roles loaded before the install do not hold the capabilities it added.
+		$GLOBALS['wp_roles'] = null;
+		wp_roles();
 	}
 );
 

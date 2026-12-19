@@ -3,9 +3,8 @@
 	"version": "2.4.6",
 	"private": true,
 	"scripts": {
-		"css": "sass assets/src:assets/build",
-		"start": "npm run css -- --watch",
-		"build": "npm run css -- --style=compressed --no-source-map",
+		"start": "byteever-scripts start",
+		"build": "byteever-scripts build",
 		"update": "npx npm-check-updates -u && npm i",
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop",
@@ -24,6 +23,18 @@
 		"@wordpress/e2e-test-utils-playwright": "^3.5.1",
 		"@wordpress/env": "^12.4.1",
 		"@wordpress/scripts": "^38.0.1",
-		"sass": "^2.2.0"
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1"
+	},
+	"dependencies": {
+		"@byteever/data": "^0.2.1",
+		"@byteever/router": "^0.2.1",
+		"@byteever/ui": "^0.2.1"
+	},
+	"byteever": {
+		"entries": {
+			"admin": "./src/admin/index.js",
+			"product-data": "./src/product-data/index.js"
+		}
 	}
 }

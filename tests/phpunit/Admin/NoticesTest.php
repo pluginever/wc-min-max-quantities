@@ -56,16 +56,16 @@ class NoticesTest extends TestCase {
 		$this->assertSame( array( 'wcmmq_upgrade', 'wcmmq_review' ), $this->queued() );
 	}
 
-	// Tests: no notice is queued while Pro is active.
-	// Breaks: the Pro check removed.
-	// Why: paying customers must not see upsells.
-	public function testNoNoticeIsQueuedWithPro(): void {
+	// Tests: with a Pro that never registered as an add-on, only the request to update it is queued.
+	// Breaks: the Pro check or the add-on check removed.
+	// Why: paying customers must not see upsells, and old Pro's settings are gone until it is updated.
+	public function testOldProGetsOnlyTheUpdateNotice(): void {
 		update_option( 'wc_min_max_quantities_installed', time() - 30 * DAY_IN_SECONDS );
 		$this->assertSame( array( 'wcmmq_upgrade', 'wcmmq_review' ), $this->queued() );
 
 		update_option( 'active_plugins', array( 'wc-min-max-quantities-pro/wc-min-max-quantities-pro.php' ) );
 
-		$this->assertSame( array(), $this->queued_notices() );
+		$this->assertSame( array( 'wcmmq_update_pro' ), $this->queued() );
 	}
 
 	// Tests: a dismissed notice is not queued again.

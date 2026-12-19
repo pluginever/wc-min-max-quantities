@@ -51,16 +51,18 @@ class Settings extends Controller {
 		$errors = array();
 
 		foreach ( $values as $name => $value ) {
-			if ( 'number' === ( $fields[ $name ]['type'] ?? '' ) && '' !== $value && ( ! is_numeric( $value ) || $value < 0 ) ) {
+			if ( 'number' === ( $fields[ $name ]['type'] ?? '' ) && null !== $value && '' !== $value && ( ! is_numeric( $value ) || $value < 0 ) ) {
 				// translators: %s: the field label.
 				$errors[ $name ] = sprintf( __( '%s must be 0 or more.', 'wc-min-max-quantities' ), $fields[ $name ]['label'] ?? $name );
 			}
 		}
 
+		$errors += $this->get_limit_errors( $fields, array_diff_key( $values, $errors ) );
+
 		if ( $errors ) {
 			return new WP_Error(
 				'rest_invalid_param',
-				__( 'Some settings are not valid.', 'wc-min-max-quantities' ),
+				implode( ' ', $errors ),
 				array(
 					'status' => 400,
 					'params' => $errors,
@@ -71,5 +73,39 @@ class Settings extends Controller {
 		$this->app->settings->save_values( $values );
 
 		return $this->get_items( $request );
+	}
+
+	/**
+	 * Get the errors of changed limits that contradict each other.
+	 *
+	 * @since 2.5.0
+	 * @param array<string, array<string, mixed>> $fields Declared fields keyed by name.
+	 * @param array<string, mixed>                $values Submitted values keyed by name.
+	 * @return array<string, string> Messages keyed by field name.
+	 */
+	protected function get_limit_errors( array $fields, array $values ): array {
+		$stored  = array_map( 'floatval', array_intersect_key( $this->app->settings->get_values(), $fields ) );
+		$limits  = array_merge( $stored, array_map( 'floatval', $values ) );
+		$changed = array_diff_assoc( $limits, $stored );
+		$errors  = array();
+
+		foreach ( array( 'qty', 'cart_qty', 'cart_total' ) as $limit ) {
+			$minimum = "min_{$limit}";
+			$maximum = "max_{$limit}";
+
+			if ( array_intersect_key( $changed, array_flip( array( $minimum, $maximum ) ) ) && $limits[ $maximum ] > 0 && $limits[ $maximum ] < $limits[ $minimum ] ) {
+				// translators: 1: the maximum field's label, 2: the minimum field's label.
+				$errors[ $maximum ] = sprintf( __( '%1$s cannot be lower than %2$s.', 'wc-min-max-quantities' ), $fields[ $maximum ]['label'], $fields[ $minimum ]['label'] );
+			}
+		}
+
+		foreach ( array( 'min_qty', 'max_qty' ) as $name ) {
+			if ( ! isset( $errors[ $name ] ) && array_intersect_key( $changed, array_flip( array( $name, 'step' ) ) ) && $limits['step'] > 0 && fmod( $limits[ $name ], $limits['step'] ) > 0 ) {
+				// translators: 1: the quantity field's label, 2: the step field's label.
+				$errors[ $name ] = sprintf( __( '%1$s must be a multiple of %2$s.', 'wc-min-max-quantities' ), $fields[ $name ]['label'], $fields['step']['label'] );
+			}
+		}
+
+		return $errors;
 	}
 }

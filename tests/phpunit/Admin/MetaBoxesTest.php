@@ -33,8 +33,6 @@ class MetaBoxesTest extends TestCase {
 		$post           = get_post( $id );
 		$thepostid      = $id;
 		$product_object = wc_get_product( $id );
-		// Pinned: the panel still calls wc_enqueue_js(), deprecated since WooCommerce 10.4.
-		$this->setExpectedDeprecated( 'wc_enqueue_js' );
 		ob_start();
 		do_action( 'woocommerce_product_options_general_product_data' );
 

@@ -18,9 +18,10 @@ class Settings extends BasePage {
 			.locator( '.nav-tab-wrapper a[href*="page=wc-min-max-quantities"]' )
 			.allTextContents();
 	form = () => this.page.locator( '.wrap form' ).first();
-	// Each field is reached by its option id: the same label, as Minimum quantity, names a product and a cart field.
-	input = ( id ) => this.page.locator( `[name="${ id }"]` );
-	saved = () => this.notice( /saved/i );
+	// Callers name a field by its option id; the screen names it without the prefix.
+	input = ( id ) =>
+		this.page.locator( `[name="${ id.replace( /^wcmmq_/, '' ) }"]` );
+	saved = () => this.page.getByText( 'Settings saved.' ).first();
 
 	/**
 	 * Opens the screen from the WooCommerce menu, on one tab.
