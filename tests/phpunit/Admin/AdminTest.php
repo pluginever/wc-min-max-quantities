@@ -50,8 +50,6 @@ class AdminTest extends TestCase {
 	// Breaks: enqueue_scripts loads on every screen.
 	// Why: our styles have no business on the dashboard or other plugins' screens.
 	public function testTheAdminStylesheetStaysOffOtherScreens(): void {
-		$this->markTestSkipped( 'T004: Admin.php enqueue_scripts ignores its hook argument, so the stylesheet loads on every admin screen.' );
-
 		do_action( 'admin_enqueue_scripts', 'index.php' );
 
 		$this->assertFalse( wp_style_is( 'wcmmq-admin', 'enqueued' ) );

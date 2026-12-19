@@ -39,7 +39,7 @@ parameters:
 		-
 			message: '#^Call to an undefined method PluginEver\\MinMaxQuantities\\B8\\App\:\:is_pro_active\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 3
 			path: includes/Admin/Notices.php
 
 		-

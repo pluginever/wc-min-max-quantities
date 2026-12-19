@@ -54,7 +54,22 @@ class Notices extends Component {
 			);
 		}
 
-		// Show after 5 days.
+		// Pro before 2.0.0 does not register as an add-on.
+		if ( $this->app->is_pro_active() && ! $this->app->addons->get_addons() ) {
+			$this->app->notices->add(
+				array(
+					'type'        => 'warning',
+					'message'     => sprintf(
+						/* translators: %s: Plugins screen URL. */
+						__( 'Min Max Quantities Pro needs an update. Your saved Pro limits still apply, but the Pro settings stay hidden until you <a href="%s">update it</a>.', 'wc-min-max-quantities' ),
+						esc_url( admin_url( 'plugins.php' ) )
+					),
+					'id'          => 'wcmmq_update_pro',
+					'capability'  => 'update_plugins',
+					'dismissible' => true,
+				)
+			);
+		}
 
 		if ( ! $this->app->is_pro_active() ) {
 			// Upgrade notice.

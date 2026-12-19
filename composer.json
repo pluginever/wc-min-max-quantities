@@ -43,7 +43,7 @@
 		"post-install-cmd": "@strauss",
 		"post-update-cmd": "@strauss",
 		"post-autoload-dump": "test -f /tmp/strauss.phar && php /tmp/strauss.phar include-autoloader || true",
-		"makepot": "wp --allow-root i18n make-pot . --include=*.php,assets,includes,templates --domain=wc-min-max-quantities",
+		"makepot": "wp --allow-root i18n make-pot . --include=*.php,src,includes,templates --domain=wc-min-max-quantities",
 		"phpcs": "phpcs -s",
 		"phpcbf": "phpcbf",
 		"phpstan": "phpstan analyse --memory-limit=1G",

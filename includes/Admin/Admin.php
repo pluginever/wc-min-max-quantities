@@ -9,6 +9,7 @@
 namespace PluginEver\MinMaxQuantities\Admin;
 
 use PluginEver\MinMaxQuantities\B8\Component;
+use PluginEver\MinMaxQuantities\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,6 +18,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since 1.1.4
  * @package PluginEver\MinMaxQuantities\Admin
+ *
+ * @extends Component<Plugin>
  */
 class Admin extends Component {
 
@@ -61,13 +64,24 @@ class Admin extends Component {
 	/**
 	 * Enqueue admin scripts.
 	 *
-	 * @param string $hook Hook name.
-	 *
 	 * @since 1.1.4
+	 * @param string $hook Hook name.
 	 * @return void
 	 */
-	public function enqueue_scripts( $hook ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
-		$this->app->scripts->enqueue_style( 'wcmmq-admin', 'admin.css', array( 'b8-layout', 'b8-components' ) );
+	public function enqueue_scripts( string $hook ): void {
+		$screen = get_current_screen();
+
+		if ( $screen && 'product' === $screen->id ) {
+			$this->app->scripts->enqueue_script( 'wcmmq-product-data', 'product-data.js', array(), true );
+		}
+
+		if ( ! in_array( $hook, $this->app->get( Menu::class )->get_screen_ids(), true ) ) {
+			return;
+		}
+
+		$this->app->scripts->enqueue_script( 'wcmmq-admin', 'admin.js', array(), true );
+		$this->app->scripts->enqueue_style( 'wcmmq-admin', 'style-admin.css' );
+		wp_localize_script( 'wcmmq-admin', 'wcmmq_admin_vars', $this->get_admin_vars() );
 	}
 
 	/**
@@ -122,5 +136,31 @@ class Admin extends Component {
 		}
 
 		return $footer_text;
+	}
+
+	/**
+	 * Get the admin vars.
+	 *
+	 * @since 2.5.0
+	 * @return array<string, mixed> Admin data.
+	 */
+	protected function get_admin_vars(): array {
+		$data = array(
+			'rest'       => array(
+				'namespace' => implode( '/', array_filter( array( $this->app->rest_prefix, $this->app->rest_version ) ) ),
+			),
+			'iconUrl'    => $this->app->assets_url( 'images/plugin-icon.png' ),
+			'isPro'      => $this->app->is_pro_active(),
+			'upgradeUrl' => wc_min_max_quantities_upgrade_url( 'settings', 'header' ),
+			'docsUrl'    => (string) $this->app->docs_url,
+		);
+
+		/**
+		 * Filters the localized admin data.
+		 *
+		 * @since 2.5.0
+		 * @param array<string, mixed> $data Admin data.
+		 */
+		return $this->app->apply_filters( 'admin_vars', $data );
 	}
 }

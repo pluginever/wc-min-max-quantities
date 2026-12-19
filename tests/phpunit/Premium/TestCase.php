@@ -232,7 +232,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	protected function reset_settings(): void {
-		wc_min_max_quantities()->set( 'settings', new \PluginEver\MinMaxQuantities\B8\Services\Settings( wc_min_max_quantities() ) );
+		wc_min_max_quantities()->set( 'settings', new \PluginEver\MinMaxQuantities\Settings( wc_min_max_quantities() ) );
 	}
 
 	/**

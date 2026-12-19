@@ -14,7 +14,7 @@ module.exports = [
 			'tests/coverage/**',
 			'tests/e2e/artifacts/**',
 			'vendor/**',
-			'assets/build/**',
+			'build/**',
 		],
 	},
 	{
