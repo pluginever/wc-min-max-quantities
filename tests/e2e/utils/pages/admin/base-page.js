@@ -22,8 +22,7 @@ class BasePage {
 			hasText: text,
 		} );
 	// The plugin's own notices carry their id, as wcmmq_upgrade.
-	idNotice = ( id ) =>
-		this.page.locator( `.notice[data-notice_id="${ id }"]` );
+	idNotice = ( id ) => this.page.locator( `.notice[data-id="${ id }"]` );
 	dismissNotice = async ( id ) => {
 		const answered = this.page.waitForResponse(
 			( response ) =>
