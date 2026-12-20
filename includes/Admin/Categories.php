@@ -58,8 +58,33 @@ class Categories extends Component {
 			return;
 		}
 
-		$term_id  = $term instanceof \WP_Term ? $term->term_id : 0;
-		$currency = get_woocommerce_currency_symbol();
+		if ( ! $term instanceof \WP_Term ) {
+			?>
+			<div class="form-field wcmmq-category-limits">
+				<?php esc_html_e( 'Order limits', 'wc-min-max-quantities' ); ?>
+				<?php $this->render_groups( 0, $enabled ); ?>
+			</div>
+			<?php
+			return;
+		}
+		?>
+		<tr class="form-field wcmmq-category-limits">
+			<th scope="row"><?php esc_html_e( 'Order limits', 'wc-min-max-quantities' ); ?></th>
+			<td><?php $this->render_groups( $term->term_id, $enabled ); ?></td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * Render the collapsible groups with the category's saved values.
+	 *
+	 * @since 3.0.0
+	 * @param int  $term_id Category ID, 0 for a new category.
+	 * @param bool $enabled Whether the fields can be filled in.
+	 * @return void
+	 */
+	protected function render_groups( int $term_id, bool $enabled ): void {
+		$currency = str_replace( '&nbsp;', '', get_woocommerce_currency_symbol() );
 
 		/* translators: %s: currency symbol */
 		$min_total = sprintf( __( 'Minimum total (%s)', 'wc-min-max-quantities' ), $currency );
@@ -70,7 +95,7 @@ class Categories extends Component {
 			'product_limits'  => array(
 				'title'       => __( 'Product limits', 'wc-min-max-quantities' ),
 				'label'       => __( 'Limit each product in this category', 'wc-min-max-quantities' ),
-				'description' => __( 'These limits apply to every product in this category, unless the product has limits of its own. Leave a field empty for no limit.', 'wc-min-max-quantities' ),
+				'description' => __( 'Limits set on a product itself come first. Leave a field empty for no limit.', 'wc-min-max-quantities' ),
 				'fields'      => array(
 					'min_qty'   => __( 'Minimum quantity', 'wc-min-max-quantities' ),
 					'max_qty'   => __( 'Maximum quantity', 'wc-min-max-quantities' ),
@@ -82,7 +107,7 @@ class Categories extends Component {
 			'category_limits' => array(
 				'title'       => __( 'Category limits', 'wc-min-max-quantities' ),
 				'label'       => __( 'Limit the products in this category together', 'wc-min-max-quantities' ),
-				'description' => __( 'These limits apply to everything in the cart from this category, added together. Leave a field empty for no limit.', 'wc-min-max-quantities' ),
+				'description' => __( 'Counts everything in the cart from this category. Leave a field empty for no limit.', 'wc-min-max-quantities' ),
 				'fields'      => array(
 					'min_cat_qty'      => __( 'Minimum quantity', 'wc-min-max-quantities' ),
 					'max_cat_qty'      => __( 'Maximum quantity', 'wc-min-max-quantities' ),
@@ -101,81 +126,43 @@ class Categories extends Component {
 			),
 			$this->app->upgrade_url
 		);
-
-		if ( $term_id ) {
-			?>
-			<?php if ( ! $enabled ) : ?>
-				<tr class="form-field">
-					<th scope="row">
-						<?php esc_html_e( 'Min/Max limits', 'wc-min-max-quantities' ); ?>
-						<span class="wcmmq-category-limits__pro"><?php esc_html_e( 'Pro', 'wc-min-max-quantities' ); ?></span>
-					</th>
-					<td>
-						<p>
-							<?php esc_html_e( 'Set limits once for a whole category.', 'wc-min-max-quantities' ); ?>
-							<a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Pro', 'wc-min-max-quantities' ); ?></a>
-						</p>
-					</td>
-				</tr>
-			<?php endif; ?>
+		?>
+		<div class="wcmmq-category-limits__panel">
 			<?php foreach ( $groups as $name => $group ) : ?>
-				<tr class="form-field wcmmq-category-limits">
-					<th scope="row">
-						<label for="wcmmq_<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $group['title'] ); ?></label>
-					</th>
-					<td><?php $this->render_group( $name, $group, $term_id, $enabled ); ?></td>
-				</tr>
-			<?php endforeach; ?>
-			<?php
-			return;
-		}
-		?>
-		<?php if ( ! $enabled ) : ?>
-			<div class="form-field">
-				<?php esc_html_e( 'Min/Max limits', 'wc-min-max-quantities' ); ?>
-				<span class="wcmmq-category-limits__pro"><?php esc_html_e( 'Pro', 'wc-min-max-quantities' ); ?></span>
-				<p>
-					<?php esc_html_e( 'Set limits once for a whole category.', 'wc-min-max-quantities' ); ?>
-					<a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Pro', 'wc-min-max-quantities' ); ?></a>
-				</p>
-			</div>
-		<?php endif; ?>
-		<?php foreach ( $groups as $name => $group ) : ?>
-			<div class="form-field wcmmq-category-limits">
-				<label for="wcmmq_<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $group['title'] ); ?></label>
-				<?php $this->render_group( $name, $group, $term_id, $enabled ); ?>
-			</div>
-		<?php endforeach; ?>
-		<?php
-	}
-
-	/**
-	 * Render a group's checkbox and fields with the category's saved values.
-	 *
-	 * @since 3.0.0
-	 * @param string               $name    Group name.
-	 * @param array<string, mixed> $group   Group title, label, description and field labels.
-	 * @param int                  $term_id Category ID, 0 for a new category.
-	 * @param bool                 $enabled Whether the fields can be filled in.
-	 * @return void
-	 */
-	protected function render_group( string $name, array $group, int $term_id, bool $enabled ): void {
-		$active = 'yes' === get_term_meta( $term_id, "_wcmmq_{$name}", true );
-		?>
-		<label class="wcmmq-category-limits__toggle">
-			<input type="checkbox" name="wcmmq_<?php echo esc_attr( $name ); ?>" id="wcmmq_<?php echo esc_attr( $name ); ?>" value="yes" <?php checked( $active ); ?> <?php disabled( ! $enabled ); ?>/>
-			<?php echo esc_html( $group['label'] ); ?>
-		</label>
-		<p class="description"><?php echo esc_html( $group['description'] ); ?></p>
-		<div class="wcmmq-category-limits__fields" role="group" aria-label="<?php echo esc_attr( $group['title'] ); ?>">
-			<?php foreach ( $group['fields'] as $key => $label ) : ?>
-				<?php $value = (float) get_term_meta( $term_id, "_wcmmq_{$key}", true ); ?>
-				<div>
-					<label for="wcmmq_<?php echo esc_attr( $key ); ?>"><?php echo wp_kses_post( $label ); ?></label>
-					<input type="number" name="wcmmq_<?php echo esc_attr( $key ); ?>" id="wcmmq_<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value > 0 ? $value : '' ); ?>" min="0" step="any" <?php disabled( ! $enabled ); ?>/>
-				</div>
+				<details class="wcmmq-category-limits__group">
+					<summary>
+						<?php echo esc_html( $group['title'] ); ?>
+						<span class="wcmmq-category-limits__status"><?php esc_html_e( 'On', 'wc-min-max-quantities' ); ?></span>
+					</summary>
+					<label class="wcmmq-category-limits__toggle">
+						<input type="checkbox" name="wcmmq_<?php echo esc_attr( $name ); ?>" id="wcmmq_<?php echo esc_attr( $name ); ?>" value="yes" <?php checked( get_term_meta( $term_id, "_wcmmq_{$name}", true ), 'yes' ); ?> <?php disabled( ! $enabled ); ?>/>
+						<?php echo esc_html( $group['label'] ); ?>
+					</label>
+					<div class="wcmmq-category-limits__fields" role="group" aria-label="<?php echo esc_attr( $group['title'] ); ?>">
+						<p class="description"><?php echo esc_html( $group['description'] ); ?></p>
+						<?php foreach ( $group['fields'] as $key => $label ) : ?>
+							<?php $value = (float) get_term_meta( $term_id, "_wcmmq_{$key}", true ); ?>
+							<div>
+								<label for="wcmmq_<?php echo esc_attr( $key ); ?>"><?php echo wp_kses_post( $label ); ?></label>
+								<input type="number" name="wcmmq_<?php echo esc_attr( $key ); ?>" id="wcmmq_<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value > 0 ? $value : '' ); ?>" min="0" step="any" <?php disabled( ! $enabled ); ?>/>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</details>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( ! $enabled ) : ?>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: 1: opening link tag 2: closing link tag */
+					esc_html__( '%1$sUpgrade to Pro%2$s to control how much customers can buy from this category.', 'wc-min-max-quantities' ),
+					'<a href="' . esc_url( $upgrade_url ) . '" target="_blank" rel="noopener noreferrer">',
+					'</a>'
+				);
+				?>
+			</p>
+		<?php endif; ?>
 		<?php
 	}
 }

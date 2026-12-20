@@ -55,8 +55,20 @@ class CategoriesTest extends TestCase {
 	// Breaks: the same markup used on both screens.
 	// Why: WordPress builds the edit form as a table, so other markup lands outside its columns.
 	public function testTheMarkupFollowsEachScreen(): void {
-		$this->assertSame( 3, substr_count( $this->render( $this->factories->category() ), '<tr class="form-field' ) );
+		$this->assertSame( 1, substr_count( $this->render( $this->factories->category() ), '<tr class="form-field' ) );
 		$this->assertStringNotContainsString( '<tr', $this->render() );
+	}
+
+	// Tests: both groups are collapsed on both forms, a group in use included.
+	// Breaks: the details element dropped or printed open.
+	// Why: 13 open fields push the rest of the category form off the screen.
+	public function testTheGroupsStartCollapsed(): void {
+		$used = $this->factories->category();
+		update_term_meta( $used, '_wcmmq_product_limits', 'yes' );
+
+		foreach ( array( 0, $used ) as $term_id ) {
+			$this->assertSame( 2, preg_match_all( '/<details class="[^"]*">/', $this->render( $term_id ) ) );
+		}
 	}
 
 	// Tests: each set of fields carries its group's name.
