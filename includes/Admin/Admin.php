@@ -26,6 +26,7 @@ class Admin extends Component {
 	public array $components = array(
 		Menu::class,
 		Products::class,
+		Categories::class,
 	);
 
 	/**

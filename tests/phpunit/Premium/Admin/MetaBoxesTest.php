@@ -37,7 +37,7 @@ class MetaBoxesTest extends TestCase {
 	}
 
 	// Tests: the add category form offers every product and category limit field.
-	// Breaks: a field dropped or renamed in add_category_fields.
+	// Breaks: a field dropped, renamed or left disabled in free's Categories::render_fields.
 	// Why: category_fields_save reads these names; a missing one cannot be set on a new category.
 	public function testAddCategoryFields(): void {
 		$html = $this->output( static function () {
@@ -47,22 +47,38 @@ class MetaBoxesTest extends TestCase {
 		foreach ( array( 'product_limits', 'min_qty', 'max_qty', 'min_total', 'max_total', 'step', 'category_limits', 'min_cat_qty', 'max_cat_qty', 'min_cat_total', 'max_cat_total', 'min_cat_products', 'max_cat_products' ) as $key ) {
 			$this->assertStringContainsString( 'name="wcmmq_' . $key . '"', $html );
 		}
+		$this->assertStringNotContainsString( 'disabled', $html );
+		$this->assertStringNotContainsString( 'Upgrade to Pro', $html );
 	}
 
 	// Tests: the edit category form shows each saved term meta value and the checked switches.
-	// Breaks: the term meta read in edit_category_fields.
+	// Breaks: the term meta read in free's Categories::render_fields, or a saved 0 shown as a limit.
 	// Why: saved category limits would show blank and be wiped on the next save.
 	public function testEditCategoryFieldsShowSavedValues(): void {
-		$term_id = $this->factories->category( array( 'product_limits' => 'yes', 'min_qty' => '3', 'max_cat_total' => '99.5', 'max_cat_products' => '4' ) );
+		$term_id = $this->factories->category( array( 'product_limits' => 'yes', 'min_qty' => '3', 'max_cat_total' => '99.5', 'max_cat_products' => '4', 'max_qty' => '0' ) );
 		$html    = $this->output( static function () use ( $term_id ) {
 			do_action( 'product_cat_edit_form_fields', get_term( $term_id ), 'product_cat' );
 		} );
 
 		$this->assertMatchesRegularExpression( '/name="wcmmq_product_limits"[^>]*checked=\'checked\'/', $html );
 		$this->assertDoesNotMatchRegularExpression( '/name="wcmmq_category_limits"[^>]*checked=\'checked\'/', $html );
-		$this->assertStringContainsString( 'name="wcmmq_min_qty" value="3"', $html );
+		$this->assertStringContainsString( 'name="wcmmq_min_qty" id="wcmmq_min_qty" value="3"', $html );
+		$this->assertStringContainsString( 'name="wcmmq_max_qty" id="wcmmq_max_qty" value=""', $html );
 		$this->assertStringContainsString( 'name="wcmmq_max_cat_total" id="wcmmq_max_cat_total" value="99.5"', $html );
 		$this->assertStringContainsString( 'name="wcmmq_max_cat_products" id="wcmmq_max_cat_products" value="4"', $html );
+	}
+
+	// Tests: a saved decimal quantity shows in a field that accepts decimals.
+	// Breaks: a whole-number step on any limit field.
+	// Why: the browser refuses to submit the form, so the category cannot be updated at all.
+	public function testDecimalLimitsCanBeSubmitted(): void {
+		$term_id = $this->factories->category( array( 'product_limits' => 'yes', 'min_qty' => '2.5' ) );
+		$html    = $this->output( static function () use ( $term_id ) {
+			do_action( 'product_cat_edit_form_fields', get_term( $term_id ), 'product_cat' );
+		} );
+
+		$this->assertStringContainsString( 'value="2.5"', $html );
+		$this->assertSame( 11, preg_match_all( '/<input type="number"[^>]*step="any"/', $html ) );
 	}
 
 	// Tests: the product's limits tab gets the minimum and maximum total fields with the saved values.

@@ -60,7 +60,7 @@ class PluginTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	protected function admin_hooks(): array {
-		return array( 'admin_post_wcmmq_save_role', 'wp_ajax_wcmmq_pro_search_products', 'wp_ajax_wcmmq_pro_search_categories', 'wc_min_max_quantities_settings_roles', 'product_cat_add_form_fields', 'product_cat_edit_form_fields', 'woocommerce_product_after_variable_attributes' );
+		return array( 'admin_post_wcmmq_save_role', 'wp_ajax_wcmmq_pro_search_products', 'wp_ajax_wcmmq_pro_search_categories', 'wc_min_max_quantities_settings_roles', 'woocommerce_product_after_variable_attributes' );
 	}
 
 	// Tests: outside wp-admin no admin component boots; in wp-admin it boots Actions, Settings and MetaBoxes.

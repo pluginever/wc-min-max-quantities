@@ -54,6 +54,7 @@
 	"byteever": {
 		"entries": {
 			"admin": "./src/admin/index.ts",
+			"category-limits": "./src/category-limits/index.scss",
 			"product-data": "./src/product-data/index.ts"
 		}
 	}

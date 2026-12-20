@@ -1,0 +1,36 @@
+.form-field .wcmmq-category-limits__pro {
+	color: #823abf;
+}
+
+.form-field.wcmmq-category-limits {
+
+	.wcmmq-category-limits__toggle {
+		display: inline-block;
+		margin: 0;
+		padding: 0;
+	}
+
+	.wcmmq-category-limits__fields {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		width: 95%;
+		margin-top: 16px;
+
+		label {
+			display: block;
+			margin: 0 0 4px;
+			padding: 0;
+		}
+
+		input {
+			width: 100%;
+			max-width: none;
+			margin: 0;
+		}
+	}
+
+	&:not(.is-locked):not(:has(.wcmmq-category-limits__toggle input:checked)) .wcmmq-category-limits__fields {
+		display: none;
+	}
+}
