@@ -167,30 +167,31 @@ class Cart extends B8\Component {
 	 * @return string
 	 */
 	public function add_to_cart_link( $html, $product ) {
-
-		if ( 'variable' !== $product->get_type() && ! $this->app->limits->is_excluded( $product->get_id() ) ) {
-			$limits = $this->app->limits->get_product_limits( $product->get_id() );
-			if ( ! empty( $limits['min_qty'] ) || ! empty( $limits['step'] ) ) {
-				$quantity_attribute = $this->get_initial_quantity( 1, $limits );
-
-				$html = str_replace( '<a ', '<a data-quantity="' . esc_attr( $quantity_attribute ) . '" ', $html );
-
-				// Add quantity param to URL for non-AJAX fallback.
-				if ( 'yes' !== get_option( 'woocommerce_enable_ajax_add_to_cart' ) ) {
-					$html = preg_replace_callback(
-						'/href="([^"]+)"/',
-						function ( $matches ) use ( $quantity_attribute ) {
-							$url = $matches[1];
-							$url = add_query_arg( 'quantity', $quantity_attribute, $url );
-							return 'href="' . esc_url( $url ) . '"';
-						},
-						$html
-					);
-				}
-			}
+		if ( 'variable' === $product->get_type() || $this->app->limits->is_excluded( $product->get_id() ) ) {
+			return $html;
 		}
 
-		return $html;
+		$limits = $this->app->limits->get_product_limits( $product->get_id() );
+
+		if ( empty( $limits['min_qty'] ) && empty( $limits['step'] ) ) {
+			return $html;
+		}
+
+		$quantity = $this->get_initial_quantity( 1, $limits );
+		$html     = str_replace( '<a ', '<a data-quantity="' . esc_attr( $quantity ) . '" ', $html );
+
+		if ( 'yes' === get_option( 'woocommerce_enable_ajax_add_to_cart' ) ) {
+			return $html;
+		}
+
+		// Add quantity param to URL for non-AJAX fallback.
+		return preg_replace_callback(
+			'/href="([^"]+)"/',
+			function ( $matches ) use ( $quantity ) {
+				return 'href="' . esc_url( add_query_arg( 'quantity', $quantity, $matches[1] ) ) . '"';
+			},
+			$html
+		);
 	}
 
 	/**

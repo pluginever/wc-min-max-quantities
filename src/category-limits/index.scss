@@ -30,7 +30,7 @@
 		}
 	}
 
-	&:not(.is-locked):not(:has(.wcmmq-category-limits__toggle input:checked)) .wcmmq-category-limits__fields {
+	&:has(.wcmmq-category-limits__toggle input:enabled:not(:checked)) .wcmmq-category-limits__fields {
 		display: none;
 	}
 }

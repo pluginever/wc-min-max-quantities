@@ -69,6 +69,17 @@ class CategoriesTest extends TestCase {
 		$this->assertStringContainsString( 'role="group" aria-label="Category limits"', $html );
 	}
 
+	// Tests: a currency symbol made of HTML is rendered in the total labels.
+	// Breaks: the field labels escaped with esc_html.
+	// Why: stores with an icon as their currency symbol would read raw tags in the labels.
+	public function testTotalLabelsKeepAnHtmlCurrencySymbol(): void {
+		add_filter( 'woocommerce_currency_symbol', static function () {
+			return '<span class="icon"></span>';
+		} );
+
+		$this->assertSame( 4, substr_count( $this->render(), 'imum total (<span class="icon"></span>)' ) );
+	}
+
 	// Tests: nothing is printed when Pro is active without its limits service, as Pro 1.x is.
 	// Breaks: the is_pro_active() check.
 	// Why: Pro 1.x prints its own fields, so every field would show twice.

@@ -64,7 +64,7 @@ class AdminTest extends TestCase {
 	}
 
 	// Tests: the Accounting screen is offered to an administrator, and not to a shop manager.
-	// Breaks: the install_plugins check is dropped from can_install_accounting.
+	// Breaks: the install_plugins check is dropped from get_admin_vars.
 	// Why: a shop manager would get an install button that WordPress refuses.
 	public function testTheAccountingScreenNeedsPermissionToInstallPlugins(): void {
 		$this->as_admin();
@@ -78,19 +78,13 @@ class AdminTest extends TestCase {
 	}
 
 	// Tests: the Accounting screen is gone once the plugin is on the site, active or not.
-	// Breaks: the installed check reads active plugins only.
+	// Breaks: plugin_exists swapped for plugin_active.
 	// Why: a site that has the plugin should not be offered it again.
 	public function testTheAccountingScreenIsGoneOnceThePluginIsInstalled(): void {
 		$this->as_admin();
-		$directory = WP_PLUGIN_DIR . '/wp-ever-accounting';
-		$this->assertDirectoryDoesNotExist( $directory );
-		wp_mkdir_p( $directory );
+		wp_cache_set( 'plugins', array( '' => array( 'wp-ever-accounting/wp-ever-accounting.php' => array() ) ), 'plugins' );
 
-		try {
-			$this->assertFalse( $this->admin_vars()['canInstallAccounting'] );
-		} finally {
-			rmdir( $directory );
-		}
+		$this->assertFalse( $this->admin_vars()['canInstallAccounting'] );
 	}
 
 	/**

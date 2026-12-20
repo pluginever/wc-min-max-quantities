@@ -147,7 +147,7 @@ class Admin extends Component {
 			),
 			'assetsUrl'            => $this->app->assets_url(),
 			'isPro'                => $this->app->is_pro_active(),
-			'canInstallAccounting' => $this->can_install_accounting(),
+			'canInstallAccounting' => current_user_can( 'install_plugins' ) && ! $this->app->plugin_exists( 'wp-ever-accounting' ),
 			'upgradeUrl'           => (string) $this->app->upgrade_url,
 			'docsUrl'              => (string) $this->app->docs_url,
 		);
@@ -159,15 +159,5 @@ class Admin extends Component {
 		 * @param array<string, mixed> $data Admin data.
 		 */
 		return $this->app->apply_filters( 'admin_vars', $data );
-	}
-
-	/**
-	 * Whether the current user can install Ever Accounting and the site does not have it yet.
-	 *
-	 * @since 3.0.0
-	 * @return bool True when the Accounting screen is offered.
-	 */
-	protected function can_install_accounting(): bool {
-		return current_user_can( 'install_plugins' ) && current_user_can( 'activate_plugins' ) && ! is_dir( WP_PLUGIN_DIR . '/wp-ever-accounting' );
 	}
 }

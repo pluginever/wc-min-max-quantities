@@ -68,6 +68,19 @@ class MetaBoxesTest extends TestCase {
 		$this->assertStringContainsString( 'name="wcmmq_max_cat_products" id="wcmmq_max_cat_products" value="4"', $html );
 	}
 
+	// Tests: both category forms carry the nonce the save checks.
+	// Breaks: render_category_nonce unhooked from either form.
+	// Why: without it no category limit is ever saved.
+	public function testBothCategoryFormsCarryTheNonce(): void {
+		foreach ( array( 'product_cat_add_form', 'product_cat_edit_form' ) as $hook ) {
+			$html = $this->output( static function () use ( $hook ) {
+				do_action( $hook );
+			} );
+
+			$this->assertStringContainsString( 'name="wcmmq_category_limits_nonce"', $html );
+		}
+	}
+
 	// Tests: a saved decimal quantity shows in a field that accepts decimals.
 	// Breaks: a whole-number step on any limit field.
 	// Why: the browser refuses to submit the form, so the category cannot be updated at all.
