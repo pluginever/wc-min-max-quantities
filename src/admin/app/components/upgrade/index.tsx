@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { Badge, Button, Heading, Modal, Stack, Text } from '@byteever/ui';
+import { Button, Heading, Modal, Stack, Text } from '@byteever/ui';
 import { sparkles } from '@byteever/ui/icons';
 import type { IconNode } from '@byteever/ui/icons';
 import type { ReactNode } from 'react';
@@ -16,12 +16,15 @@ import { addQueryArgs } from '@wordpress/url';
  * Internal dependencies
  */
 import { vars } from '../../app';
+import { RuleScene } from '../scene';
+import './style.scss';
 
 type UpgradeProps = {
 	title: string;
 	description: string;
 	medium: string;
 	content?: string;
+	visual?: ReactNode;
 	children?: ReactNode;
 	onClose: () => void;
 };
@@ -70,6 +73,7 @@ export function getUpgradeUrl( medium: string, content?: string ): string {
  * @param {string}       props.description Why it matters to them.
  * @param {string}       props.medium      The screen or spot that offers Pro.
  * @param {string}       props.content     The module or feature offered there.
+ * @param {ReactNode}    props.visual      Picture across the top.
  * @param {ReactNode}    props.children    Preview of the feature.
  * @param {() => void}   props.onClose     Called once the dialog closes.
  * @return {Element} The dialog.
@@ -79,6 +83,7 @@ export function Upgrade( {
 	description,
 	medium,
 	content,
+	visual = <RuleScene wide />,
 	children,
 	onClose,
 }: UpgradeProps ) {
@@ -91,11 +96,14 @@ export function Upgrade( {
 			onOpenChange={ ( next ) => ! next && onClose() }
 			contentLabel={ title }
 		>
-			<Stack vertical gap="xl" align="stretch">
+			<div className="wcmmq-ink wcmmq-upgrade__visual">{ visual }</div>
+			<Stack
+				vertical
+				gap="xl"
+				align="stretch"
+				className="wcmmq-upgrade__body"
+			>
 				<Stack vertical gap="sm" align="start">
-					<Badge intent="promo">
-						{ __( 'Pro feature', 'wc-min-max-quantities' ) }
-					</Badge>
 					<Heading size="2xl" weight="semibold">
 						{ title }
 					</Heading>

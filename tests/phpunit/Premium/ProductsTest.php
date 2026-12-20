@@ -23,7 +23,7 @@ class ProductsTest extends TestCase {
 		update_option( 'wcmmq_enable_product_message', 'yes' );
 		update_option( 'wcmmq_product_message_position', $position );
 		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 	}
 
 	/**
@@ -60,6 +60,17 @@ class ProductsTest extends TestCase {
 			$this->render( $product, 'woocommerce_after_add_to_cart_form' )
 		);
 		$this->assertSame( '', $this->render( $product, 'woocommerce_before_add_to_cart_form' ) );
+	}
+
+	// Tests: with only the switch saved, the message opens with the default heading.
+	// Breaks: wcmmq_rules_conditions_message read without a default.
+	// Why: the settings screen saves only what changed, so switching the message on would print nothing.
+	public function testMessageFallsBackToTheDefaultHeading(): void {
+		$this->enable_message();
+		delete_option( 'wcmmq_rules_conditions_message' );
+		update_option( 'wcmmq_min_qty', '2' );
+
+		$this->assertStringContainsString( '<p>Please note the following rules and conditions:</p>', $this->render( $this->factories->simple_product() ) );
 	}
 
 	// Tests: the "before" position prints the message before the add to cart form and not after it.
@@ -108,7 +119,7 @@ class ProductsTest extends TestCase {
 		update_option( 'wcmmq_enable_product_message', 'no' );
 		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
 		update_option( 'wcmmq_min_qty', '2' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 
 		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( Products::class, 'add_variation_message' ) ) );
 		$this->assertSame( '', $this->render( $this->factories->simple_product() ) );

@@ -19,6 +19,8 @@ import { getUpgradeUrl } from '../../components';
 import List from './list';
 import type { OnAction } from './types';
 
+const BANNER_LINK = { color: 'var(--b8-color-promo-text)' };
+
 export default function Rules() {
 	const navigate = useNavigate();
 
@@ -68,6 +70,7 @@ export default function Rules() {
 								<Link
 									href={ getUpgradeUrl( 'rules', 'list' ) }
 									target="_blank"
+									style={ BANNER_LINK }
 								>
 									{ __(
 										'Upgrade to Pro',

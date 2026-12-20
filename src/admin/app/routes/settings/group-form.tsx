@@ -21,6 +21,7 @@ import { __ } from '@wordpress/i18n';
  */
 import { app } from '../../app';
 import Notices from './notices';
+import { notifySave } from './notify-save';
 
 /**
  * Draws one settings group from its declared fields.
@@ -41,16 +42,7 @@ export default function GroupForm( { group }: { group: string } ) {
 		fields,
 		values,
 		onSubmit: async ( data ) => {
-			await app.toast.promise( save( data ), {
-				loading: __( 'Saving…', 'wc-min-max-quantities' ),
-				success: __( 'Settings saved.', 'wc-min-max-quantities' ),
-				error: ( error ) =>
-					( error as { message?: string } )?.message ??
-					__(
-						'Failed to save the settings.',
-						'wc-min-max-quantities'
-					),
-			} );
+			await notifySave( save( data ) );
 		},
 	} );
 

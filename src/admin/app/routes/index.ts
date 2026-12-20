@@ -63,6 +63,14 @@ export const routes = [
 		},
 	},
 	{
+		id: 'settings.messages',
+		parent: 'settings',
+		title: __( 'Messages', 'wc-min-max-quantities' ),
+		path: 'messages',
+		position: 7,
+		lazy: () => import( './settings/messages' ),
+	},
+	{
 		id: 'settings.group',
 		parent: 'settings',
 		path: '$group',

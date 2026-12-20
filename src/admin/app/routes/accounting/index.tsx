@@ -1,8 +1,15 @@
 /**
  * External dependencies
  */
-import { Button, Card, Image, Page, Stack, Text } from '@byteever/ui';
-import { check, download, Icon } from '@byteever/ui/icons';
+import { Button, Feature, Grid, Image, Page, Paper, Stack } from '@byteever/ui';
+import {
+	contactRound,
+	download,
+	fileText,
+	Icon,
+	receipt,
+	shoppingBag,
+} from '@byteever/ui/icons';
 
 /**
  * WordPress dependencies
@@ -15,25 +22,50 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { app, vars } from '../../app';
+import { Hero, OrderScene } from '../../components';
 
 const BENEFITS = [
-	__(
-		'See what each customer has spent and when they last ordered.',
-		'wc-min-max-quantities'
-	),
-	__(
-		'Open an order and see who the customer is and whether they owe you money.',
-		'wc-min-max-quantities'
-	),
-	__(
-		'Record stock, shipping, ads and rent, and see where the money goes.',
-		'wc-min-max-quantities'
-	),
-	__(
-		'Send invoices, with no monthly fee and no limit on how many.',
-		'wc-min-max-quantities'
-	),
+	{
+		id: 'customers',
+		icon: contactRound,
+		title: __( 'Find your best customers', 'wc-min-max-quantities' ),
+		description: __(
+			'See what each customer has spent with you and when they last ordered. Look after the ones who keep you in business.',
+			'wc-min-max-quantities'
+		),
+	},
+	{
+		id: 'orders',
+		icon: shoppingBag,
+		title: __( 'Know who you are packing for', 'wc-min-max-quantities' ),
+		description: __(
+			'Open an order and see who they are, what they have spent and whether they owe you money.',
+			'wc-min-max-quantities'
+		),
+	},
+	{
+		id: 'expenses',
+		icon: receipt,
+		title: __( 'See where the money goes', 'wc-min-max-quantities' ),
+		description: __(
+			'Stock, shipping, ads, rent. Record what the store costs you and watch it add up by category.',
+			'wc-min-max-quantities'
+		),
+	},
+	{
+		id: 'invoices',
+		icon: fileText,
+		title: __( 'Get paid for the big orders', 'wc-min-max-quantities' ),
+		description: __(
+			'Send a proper invoice to the buyer who wants to pay by bank transfer, as many as you like.',
+			'wc-min-max-quantities'
+		),
+	},
 ];
+
+const BENEFIT_COLUMNS = 'repeat( auto-fit, minmax( min( 100%, 300px ), 1fr ) )';
+
+const SCREENSHOT = { overflow: 'hidden' };
 
 export default function Accounting() {
 	const [ installing, setInstalling ] = useState( false );
@@ -63,67 +95,94 @@ export default function Accounting() {
 	};
 
 	return (
-		<Page
-			title={ __(
-				'Your store makes sales. See what it costs you, and who your best customers are.',
-				'wc-min-max-quantities'
-			) }
-			maxWidth="narrow"
-		>
-			<Card>
-				<Card.Section>
-					<Stack vertical gap="xl" align="stretch">
-						<Stack vertical gap="sm">
-							{ BENEFITS.map( ( benefit ) => (
-								<Stack key={ benefit } gap="sm" align="center">
-									<Icon icon={ check } size={ 16 } />
-									<Text>{ benefit }</Text>
-								</Stack>
-							) ) }
-						</Stack>
-						<Stack gap="lg" align="center" wrap>
-							{ installed ? (
-								<Button
-									variant="solid"
-									tone="primary"
-									href="admin.php?page=ever-accounting"
-								>
-									{ __(
-										'Open Ever Accounting',
-										'wc-min-max-quantities'
-									) }
-								</Button>
-							) : (
-								<Button
-									variant="solid"
-									tone="primary"
-									icon={ download }
-									loading={ installing }
-									onClick={ install }
-								>
-									{ __(
-										'Install Ever Accounting, free',
-										'wc-min-max-quantities'
-									) }
-								</Button>
-							) }
-							<Text size="sm" muted>
+		<Page maxWidth="narrow">
+			<Stack
+				vertical
+				gap="lg"
+				align="stretch"
+				className="wcmmq-accounting"
+			>
+				<Hero
+					eyebrow={ __(
+						'Ever Accounting, our free plugin',
+						'wc-min-max-quantities'
+					) }
+					title={ __(
+						'You know what you sold. Now see who keeps you in business.',
+						'wc-min-max-quantities'
+					) }
+					description={ __(
+						'Ever Accounting sits next to WooCommerce and shows what every customer is worth, what the store costs you and who still owes you money.',
+						'wc-min-max-quantities'
+					) }
+					action={
+						installed ? (
+							<Button
+								variant="solid"
+								tone="promo"
+								size="large"
+								href="admin.php?page=ever-accounting"
+							>
 								{ __(
-									'Installs and activates the plugin from WordPress.org.',
+									'Open Ever Accounting',
 									'wc-min-max-quantities'
 								) }
-							</Text>
-						</Stack>
-						<Image
-							src={ `${ vars.assetsUrl }/images/ever-accounting.webp` }
-							alt={ __(
-								'The Ever Accounting dashboard',
-								'wc-min-max-quantities'
-							) }
-						/>
-					</Stack>
-				</Card.Section>
-			</Card>
+							</Button>
+						) : (
+							<Button
+								variant="solid"
+								tone="promo"
+								size="large"
+								icon={ download }
+								loading={ installing }
+								onClick={ install }
+							>
+								{ __(
+									'Install it free',
+									'wc-min-max-quantities'
+								) }
+							</Button>
+						)
+					}
+					note={ __( 'From WordPress.org', 'wc-min-max-quantities' ) }
+				>
+					<OrderScene />
+				</Hero>
+
+				<Grid columns={ BENEFIT_COLUMNS } gap="lg">
+					{ BENEFITS.map( ( benefit ) => (
+						<Feature
+							key={ benefit.id }
+							variant="outline"
+							padding="xl"
+						>
+							<Feature.Header>
+								<Feature.Visual>
+									<span className="wcmmq-icon-tile">
+										<Icon icon={ benefit.icon } />
+									</span>
+								</Feature.Visual>
+							</Feature.Header>
+							<Feature.Body>
+								<Feature.Title>{ benefit.title }</Feature.Title>
+								<Feature.Description>
+									{ benefit.description }
+								</Feature.Description>
+							</Feature.Body>
+						</Feature>
+					) ) }
+				</Grid>
+
+				<Paper style={ SCREENSHOT }>
+					<Image
+						src={ `${ vars.assetsUrl }/images/ever-accounting.webp` }
+						alt={ __(
+							'The Ever Accounting dashboard',
+							'wc-min-max-quantities'
+						) }
+					/>
+				</Paper>
+			</Stack>
 		</Page>
 	);
 }

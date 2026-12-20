@@ -1,0 +1,10 @@
+.wcmmq-upgrade {
+
+	&__visual {
+		margin: calc(var(--b8-space-lg) * -1) calc(var(--b8-space-lg) * -1) 0;
+	}
+
+	&__body {
+		padding: var(--b8-space-xl) var(--b8-space-sm) 0;
+	}
+}

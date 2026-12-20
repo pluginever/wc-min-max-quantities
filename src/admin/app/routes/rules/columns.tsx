@@ -27,10 +27,12 @@ export const COLUMNS: DataTableColumn< Rule >[] = [
 		title: __( 'Priority', 'wc-min-max-quantities' ),
 		sortable: true,
 		defaultSortOrder: 'asc',
+		width: 112,
 	},
 	{
 		key: 'status',
 		title: __( 'Status', 'wc-min-max-quantities' ),
+		width: 112,
 		render: ( status: Rule[ 'status' ] ) =>
 			'active' === status ? (
 				<Status intent="success">

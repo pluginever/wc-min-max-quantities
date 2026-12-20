@@ -35,9 +35,18 @@ import { RULES } from './fixtures';
 const EMPTY: RuleSet = { match: 'all', rules: [] };
 
 const BENEFITS = [
-	__( 'Category limits and per-variation limits', 'wc-min-max-quantities' ),
-	__( 'Different limits for each customer role', 'wc-min-max-quantities' ),
-	__( 'Minimum and maximum spend per product', 'wc-min-max-quantities' ),
+	__(
+		'Combine as many conditions as the situation needs',
+		'wc-min-max-quantities'
+	),
+	__(
+		'Different limits for guests, members and wholesale buyers',
+		'wc-min-max-quantities'
+	),
+	__(
+		'Mixed cases, with every matching product counted together',
+		'wc-min-max-quantities'
+	),
 	__(
 		'Your own wording for the messages shoppers see',
 		'wc-min-max-quantities'
@@ -118,22 +127,24 @@ function RuleForm( { id }: RuleFormProps ) {
 			{ offer && (
 				<Upgrade
 					title={ __(
-						'Upgrade to Pro to save this rule',
+						'Your rule is ready. Put it to work.',
 						'wc-min-max-quantities'
 					) }
 					description={ __(
-						'Pro saves your rules and holds shoppers to them on the product page, in the cart and at checkout. It also adds:',
+						'Pro saves it and holds every order to it, on the product page, in the cart and at checkout.',
 						'wc-min-max-quantities'
 					) }
 					medium="rules"
 					content="save"
 					onClose={ () => setOffer( false ) }
 				>
-					<Stack vertical gap="xs" align="start">
+					<Stack vertical gap="sm" align="start">
 						{ BENEFITS.map( ( benefit ) => (
-							<Stack key={ benefit } gap="xs" align="start">
-								<Icon icon={ check } size={ 16 } />
-								<Text size="sm">{ benefit }</Text>
+							<Stack key={ benefit } gap="sm" align="start">
+								<Text intent="promo">
+									<Icon icon={ check } size={ 16 } />
+								</Text>
+								<Text>{ benefit }</Text>
 							</Stack>
 						) ) }
 					</Stack>

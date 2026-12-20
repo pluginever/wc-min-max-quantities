@@ -106,9 +106,21 @@ class InstallerTest extends TestCase {
 	public function testInitRunsTheVersionCheck(): void {
 		$this->set_db_version( '1.0.0' );
 		remove_all_actions( 'init' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 
 		do_action( 'init' );
+		$this->assertSame( $this->plugin_version(), $this->db_version() );
+	}
+
+	// Tests: installing Pro leaves free's stored version alone.
+	// Breaks: the installer writing through $this->app->options, which belongs to free.
+	// Why: free would run its old updates again on every Pro activation.
+	public function testInstallLeavesTheFreeVersionAlone(): void {
+		update_option( 'wcmmq_db_version', '2.4.6' );
+
+		$this->installer()->install();
+
+		$this->assertSame( '2.4.6', get_option( 'wcmmq_db_version' ) );
 		$this->assertSame( $this->plugin_version(), $this->db_version() );
 	}
 

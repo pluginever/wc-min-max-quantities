@@ -1,5 +1,44 @@
 @forward "@byteever/ui/theme.css";
 
+:root {
+	--b8-color-promo-muted: #f4edff;
+	--b8-color-promo-border: #d9c2ff;
+	--b8-color-promo-text: #6a14dc;
+	--b8-color-promo-solid: #7e1dfb;
+	--wcmmq-color-ink: #150a33;
+	--wcmmq-color-ink-text-muted: #c3bad9;
+	--wcmmq-color-glow-start: #7e1dfb99;
+	--wcmmq-color-glow-end: #0542fa99;
+}
+
+.wcmmq-accounting {
+	--b8-color-promo-muted: #e6f6ed;
+	--b8-color-promo-text: #04703a;
+	--b8-color-promo-solid: #058743;
+	--wcmmq-color-ink: #04231a;
+	--wcmmq-color-ink-text-muted: #b5d3c5;
+	--wcmmq-color-glow-start: #02944399;
+	--wcmmq-color-glow-end: #0b6e6e99;
+}
+
+.wcmmq-ink {
+	background:
+		radial-gradient(circle at 100% 0%, var(--wcmmq-color-glow-start), transparent 60%),
+		radial-gradient(circle at 60% 120%, var(--wcmmq-color-glow-end), transparent 55%),
+		var(--wcmmq-color-ink);
+}
+
+.wcmmq-icon-tile {
+	align-items: center;
+	background: var(--b8-color-promo-muted);
+	block-size: var(--b8-space-3xl);
+	border-radius: var(--b8-radius-lg);
+	color: var(--b8-color-promo-text);
+	display: inline-flex;
+	inline-size: var(--b8-space-3xl);
+	justify-content: center;
+}
+
 @keyframes wcmmq-aura-line {
 
 	0% {

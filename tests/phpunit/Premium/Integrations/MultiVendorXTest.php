@@ -21,7 +21,7 @@ class MultiVendorXTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 		update_option( 'wcmmq_enable_multivendor', 'yes' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 	}
 
 	// Tests: the vendor pricing panel prints the rule switch and limits with the saved values.

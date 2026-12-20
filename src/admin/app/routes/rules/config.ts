@@ -96,7 +96,7 @@ export const CONFIG: {
 				},
 				{
 					value: '16',
-					label: 'Clothing',
+					label: 'Wine',
 				},
 				{
 					value: '21',

@@ -19,42 +19,61 @@ export const SITUATIONS: {
 	icon: IconNode;
 	title: string;
 	description: string;
+	when: string[];
+	then: string;
 }[] = [
 	{
 		id: 'cases',
 		icon: wine,
-		title: __( 'Mixed cases', 'wc-min-max-quantities' ),
+		title: __( 'Fill the case', 'wc-min-max-quantities' ),
 		description: __(
-			'Let shoppers pick any 6 or 12 bottles from a category. The rule counts them together.',
+			'Shoppers mix any bottles they like, as long as the case ships full.',
 			'wc-min-max-quantities'
 		),
+		when: [ __( 'Category is Wine', 'wc-min-max-quantities' ) ],
+		then: __( 'Sell in sixes', 'wc-min-max-quantities' ),
 	},
 	{
 		id: 'wholesale',
 		icon: users,
-		title: __( 'Wholesale minimums', 'wc-min-max-quantities' ),
+		title: __( 'Keep wholesale wholesale', 'wc-min-max-quantities' ),
 		description: __(
-			'Wholesale customers order 50 or more from a category. Everyone else can buy one.',
+			'Trade buyers order in bulk. Everyone else can still buy one.',
 			'wc-min-max-quantities'
 		),
+		when: [
+			__( 'Role is Wholesale', 'wc-min-max-quantities' ),
+			__( 'Category is T-shirts', 'wc-min-max-quantities' ),
+		],
+		then: __( 'Minimum 50', 'wc-min-max-quantities' ),
 	},
 	{
-		id: 'fair',
+		id: 'release',
 		icon: globe,
-		title: __( 'Limits by country', 'wc-min-max-quantities' ),
+		title: __( 'Make a limited release last', 'wc-min-max-quantities' ),
 		description: __(
-			'Cap a category at 2 per order for shoppers in one country and leave everyone else alone.',
+			'Cap the drop in one country and leave the rest alone.',
 			'wc-min-max-quantities'
 		),
+		when: [
+			__( 'Category is Sneakers', 'wc-min-max-quantities' ),
+			__( 'Country is Germany', 'wc-min-max-quantities' ),
+		],
+		then: __( 'Maximum 2', 'wc-min-max-quantities' ),
 	},
 	{
-		id: 'messages',
+		id: 'weekend',
 		icon: calendarDays,
-		title: __( 'Weekday and cart-total rules', 'wc-min-max-quantities' ),
+		title: __( 'Make Saturday delivery pay', 'wc-min-max-quantities' ),
 		description: __(
-			'Raise the minimum on Saturdays, or lift the cap once the cart passes 200.',
+			'Small weekend orders cost you money. Ask for a fuller basket.',
 			'wc-min-max-quantities'
 		),
+		when: [
+			__( 'Day is Saturday', 'wc-min-max-quantities' ),
+			__( 'Cart is under 200', 'wc-min-max-quantities' ),
+		],
+		then: __( 'Minimum 6', 'wc-min-max-quantities' ),
 	},
 ];
 
@@ -132,17 +151,3 @@ export const COMPARISON: {
 		free: false,
 	},
 ];
-
-export const PREVIEW = {
-	when: [
-		__( 'Category is Wine', 'wc-min-max-quantities' ),
-		__( 'Customer is Wholesale', 'wc-min-max-quantities' ),
-		__( 'Country is Germany', 'wc-min-max-quantities' ),
-		__( 'Cart total is over 200', 'wc-min-max-quantities' ),
-	],
-	then: [
-		__( 'Minimum 12', 'wc-min-max-quantities' ),
-		__( 'Step 6', 'wc-min-max-quantities' ),
-		__( 'Counted together', 'wc-min-max-quantities' ),
-	],
-};

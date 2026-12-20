@@ -494,10 +494,10 @@ class CartTest extends TestCase {
 		}
 
 		$expected = array(
-			1 => array( "You must purchase at least 2 products from the $name category." ),
+			1 => array( "You must purchase at least 2 different products from the $name category." ),
 			2 => array(),
 			3 => array(),
-			4 => array( "You can purchase a maximum of 3 products from the $name category." ),
+			4 => array( "You can purchase a maximum of 3 different products from the $name category." ),
 		);
 		foreach ( $expected as $count => $notices ) {
 			WC()->cart->empty_cart();
@@ -606,7 +606,6 @@ class CartTest extends TestCase {
 	 * @dataProvider products_notice_cases
 	 */
 	public function testCategoryProductsNoticeTextIsShown( string $option, string $template, string $expected ): void {
-		$this->markTestSkipped( 'the field saves wcmmq_{min,max}_products_qty_notice but includes/Cart.php:458,468 reads wcmmq_{min,max}_cat_products_notice.' );
 		$this->assert_notice_shown( $option, $template, $expected );
 	}
 
@@ -697,7 +696,6 @@ class CartTest extends TestCase {
 	// Breaks: get_option( 'wcmmq_min_qty_notice' ) without a default in check_cart_items.
 	// Why: a store that never opened the translations tab would show an empty error and block checkout with no reason given.
 	public function testUnsavedQuantityNoticesFallBackToTheirDefault(): void {
-		$this->markTestSkipped( 'includes/Cart.php:360,370 read wcmmq_{min,max}_qty_notice with no default; the cart check adds no notice at all.' );
 		delete_option( 'wcmmq_min_qty_notice' );
 		update_option( 'wcmmq_min_qty', '3' );
 		$product = $this->factories->simple_product( array( 'name' => 'Widget' ) );

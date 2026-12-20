@@ -15,7 +15,7 @@ import {
 	Text,
 	type DataTableColumn,
 } from '@byteever/ui';
-import { check, Icon, minus, sparkles } from '@byteever/ui/icons';
+import { arrowRight, check, Icon, minus, sparkles } from '@byteever/ui/icons';
 
 /**
  * WordPress dependencies
@@ -25,8 +25,8 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { getUpgradeUrl } from '../../components';
-import { COMPARISON, PREVIEW, SITUATIONS } from './features';
+import { getUpgradeUrl, Hero, RuleScene } from '../../components';
+import { COMPARISON, SITUATIONS } from './features';
 
 type Row = ( typeof COMPARISON )[ number ];
 
@@ -60,108 +60,80 @@ const COLUMNS: DataTableColumn< Row >[] = [
 	},
 ];
 
+const SITUATION_COLUMNS =
+	'repeat( auto-fit, minmax( min( 100%, 300px ), 1fr ) )';
+
 export default function Upgrade() {
 	return (
 		<Page maxWidth="narrow">
 			<Stack vertical gap="lg" align="stretch">
-				<Paper variant="subtle" intent="promo" padding="xl">
-					<Grid columns={ 2 } gap="xl">
-						<Stack vertical gap="md" align="start">
-							<Badge
-								intent="promo"
-								icon={ <Icon icon={ sparkles } /> }
-							>
-								{ __(
-									'Min Max Quantities Pro',
-									'wc-min-max-quantities'
-								) }
-							</Badge>
-							<Heading size="3xl" weight="semibold">
-								{ __(
-									'If you can describe the limit, you can build a rule for it',
-									'wc-min-max-quantities'
-								) }
-							</Heading>
-							<Text muted>
-								{ __(
-									'Free puts one limit on each product and each order. Pro rules combine conditions, so a limit can depend on what is in the cart, who is buying, where they are and what day it is.',
-									'wc-min-max-quantities'
-								) }
-							</Text>
-							<Button
-								variant="solid"
-								tone="promo"
-								size="large"
-								icon={ sparkles }
-								href={ getUpgradeUrl( 'upgrade', 'top' ) }
-								target="_blank"
-							>
-								{ __(
-									'Upgrade to Pro',
-									'wc-min-max-quantities'
-								) }
-							</Button>
-							<Text size="sm" muted>
-								{ __(
-									'10,000+ stores run Min Max Quantities',
-									'wc-min-max-quantities'
-								) }
-							</Text>
-						</Stack>
-						<Paper padding="lg">
-							<Stack vertical gap="md" align="start">
-								<Text
-									size="sm"
-									weight="semibold"
-									intent="promo"
-								>
-									{ __( 'When', 'wc-min-max-quantities' ) }
-								</Text>
-								<Stack vertical gap="xs" align="start">
-									{ PREVIEW.when.map( ( line ) => (
-										<Badge key={ line }>{ line }</Badge>
-									) ) }
-								</Stack>
-								<Text
-									size="sm"
-									weight="semibold"
-									intent="promo"
-								>
-									{ __( 'Then', 'wc-min-max-quantities' ) }
-								</Text>
-								<Stack gap="xs" align="center" wrap>
-									{ PREVIEW.then.map( ( line ) => (
-										<Badge key={ line } intent="promo">
-											{ line }
-										</Badge>
-									) ) }
-								</Stack>
-							</Stack>
-						</Paper>
-					</Grid>
-				</Paper>
+				<Hero
+					eyebrow={ __(
+						'Min Max Quantities Pro',
+						'wc-min-max-quantities'
+					) }
+					title={ __(
+						'Any limit you can describe, Pro can enforce',
+						'wc-min-max-quantities'
+					) }
+					description={ __(
+						'Combine what is in the cart, who is buying, where they are and what day it is. Pro holds every order to it, so you never have to chase a customer about a quantity again.',
+						'wc-min-max-quantities'
+					) }
+					action={
+						<Button
+							variant="solid"
+							tone="promo"
+							size="large"
+							icon={ sparkles }
+							href={ getUpgradeUrl( 'upgrade', 'top' ) }
+							target="_blank"
+						>
+							{ __( 'Upgrade to Pro', 'wc-min-max-quantities' ) }
+						</Button>
+					}
+					note={ __(
+						'Trusted by 10,000+ stores',
+						'wc-min-max-quantities'
+					) }
+				>
+					<RuleScene />
+				</Hero>
 
-				<Grid columns={ 2 } gap="md">
+				<Grid columns={ SITUATION_COLUMNS } gap="lg">
 					{ SITUATIONS.map( ( situation ) => (
-						<Card key={ situation.id }>
-							<Feature>
-								<Feature.Header>
-									<Feature.Visual>
-										<Text intent="promo">
-											<Icon icon={ situation.icon } />
-										</Text>
-									</Feature.Visual>
-								</Feature.Header>
-								<Feature.Body>
-									<Feature.Title>
-										{ situation.title }
-									</Feature.Title>
-									<Feature.Description>
-										{ situation.description }
-									</Feature.Description>
-								</Feature.Body>
-							</Feature>
-						</Card>
+						<Feature
+							key={ situation.id }
+							variant="outline"
+							padding="xl"
+						>
+							<Feature.Header>
+								<Feature.Visual>
+									<span className="wcmmq-icon-tile">
+										<Icon icon={ situation.icon } />
+									</span>
+								</Feature.Visual>
+							</Feature.Header>
+							<Feature.Body>
+								<Feature.Title>
+									{ situation.title }
+								</Feature.Title>
+								<Feature.Description>
+									{ situation.description }
+								</Feature.Description>
+								<Feature.Footer>
+									<Stack gap="xs" align="center" wrap>
+										{ situation.when.map( ( line ) => (
+											<Badge key={ line }>{ line }</Badge>
+										) ) }
+										<Icon icon={ arrowRight } size={ 16 } />
+										<Badge intent="promo">
+											{ situation.then }
+										</Badge>
+									</Stack>
+								</Feature.Footer>
+							</Feature.Body>
+						</Feature>
 					) ) }
 				</Grid>
 
@@ -175,14 +147,22 @@ export default function Upgrade() {
 					</Card.Section>
 				</Card>
 
-				<Paper variant="subtle" intent="promo" padding="xl">
-					<Stack vertical gap="md" align="center">
-						<Heading size="xl" weight="semibold">
-							{ __(
-								'Your current limits carry over when you upgrade',
-								'wc-min-max-quantities'
-							) }
-						</Heading>
+				<Paper padding="xl">
+					<Stack gap="lg" justify="between" align="center" wrap>
+						<Stack vertical gap="xs" align="start">
+							<Heading size="2xl" weight="semibold">
+								{ __(
+									'Keep everything you have already set up',
+									'wc-min-max-quantities'
+								) }
+							</Heading>
+							<Text muted>
+								{ __(
+									'Your current limits carry over when you upgrade.',
+									'wc-min-max-quantities'
+								) }
+							</Text>
+						</Stack>
 						<Button
 							variant="solid"
 							tone="promo"
