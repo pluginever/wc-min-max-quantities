@@ -3,6 +3,8 @@
 
 namespace PluginEver\MinMaxQuantities\Tests\Premium;
 
+use PluginEver\MinMaxQuantities\B8\Addons\Addons;
+
 /**
  * Tests for Pro's boot and its plugins screen links.
  *
@@ -34,6 +36,22 @@ class PluginTest extends TestCase {
 
 		$this->boot_pro();
 		$this->assertEquals( 12, $this->limits( $product->get_id() )['min_qty'] );
+	}
+
+	// Tests: Pro adds itself to free's registry only once WooCommerce has loaded.
+	// Breaks: the did_action( 'woocommerce_loaded' ) check in wc-min-max-quantities-pro.php.
+	// Why: without WooCommerce, is_product() does not exist and every front-end page is a fatal error.
+	public function testProStaysOutWithoutWooCommerce(): void {
+		global $wp_actions;
+		$addons = $this->createMock( Addons::class );
+		$addons->expects( $this->once() )->method( 'add' );
+		$loaded = $wp_actions['woocommerce_loaded'];
+
+		unset( $wp_actions['woocommerce_loaded'] );
+		do_action( 'wc_min_max_quantities_register_addons', $addons );
+
+		$wp_actions['woocommerce_loaded'] = $loaded;
+		do_action( 'wc_min_max_quantities_register_addons', $addons );
 	}
 
 	/**
@@ -135,5 +153,13 @@ class PluginTest extends TestCase {
 		$this->assertStringContainsString( 'https://pluginever.com/support/', $links['support'] );
 
 		$this->assertSame( array(), apply_filters( 'plugin_row_meta', array(), 'akismet/akismet.php', array(), '' ) );
+	}
+
+	// Tests: free and Pro share one limits service, and it is Pro's.
+	// Breaks: Pro no longer binding its service under free's name.
+	// Why: free would read limits from an object that knows no roles or categories.
+	public function testFreeAndProShareOneLimitsService(): void {
+		$this->assertInstanceOf( \PluginEver\MinMaxQuantitiesPro\Services\Limits::class, wc_min_max_quantities()->limits );
+		$this->assertSame( wc_min_max_quantities()->limits, \PluginEver\MinMaxQuantitiesPro\Plugin::instance()->limits );
 	}
 }

@@ -4,7 +4,7 @@
 namespace PluginEver\MinMaxQuantities\Tests;
 
 /**
- * Tests for the functions in includes/functions.php.
+ * Tests for the deprecated functions, which answer from the limits service.
  */
 class FunctionsTest extends TestCase {
 
@@ -248,19 +248,15 @@ class FunctionsTest extends TestCase {
 		$this->assertSame( 'wcmmq', $notices[0]['data']['source'] );
 	}
 
-	/*
-	|--------------------------------------------------------------------------
-	| Plugin
-	|--------------------------------------------------------------------------
-	*/
+	// Tests: a filter that answers false or null means no limits, as it did in 2.4.6.
+	// Breaks: get_product_limits() or get_cart_limits() returning what the filter gave without checking it is an array.
+	// Why: a store with such a snippet would get a fatal error on every shop, product and cart page.
+	public function testAFilterThatAnswersFalseMeansNoLimits(): void {
+		$product = $this->factories->simple_product();
+		add_filter( 'wc_min_max_quantities_product_limits', '__return_false', 30 );
+		add_filter( 'wc_min_max_quantities_cart_limits', '__return_null', 30 );
 
-	// Tests: the upgrade URL is the Pro page tagged with source, medium and campaign.
-	// Breaks: the UTM keys or the base URL changed.
-	// Why: upgrade links without tags cannot be counted.
-	public function testTheUpgradeUrlCarriesTheTrackingTags(): void {
-		$this->assertSame(
-			'https://pluginever.com/plugins/woocommerce-min-max-quantities-pro/?utm_source=wc-min-max-quantities&utm_medium=banner&utm_campaign=settings',
-			wc_min_max_quantities_upgrade_url( 'settings', 'banner' )
-		);
+		$this->assertSame( array(), wcmmq_get_product_limits( $product->get_id() ) );
+		$this->assertSame( array(), wcmmq_get_cart_limits() );
 	}
 }

@@ -84,8 +84,6 @@ class CartTest extends TestCase {
 	// Breaks: the rule key lost when the role's limits are sliced from the saved role.
 	// Why: anything that explains a limit (the limits list, M5's Debug Bar) would not know it came from the role.
 	public function testRoleLimitsNameTheirRule(): void {
-		$this->markTestSkipped( 'Cart.php set_product_limits sets rule to role, then returns wp_array_slice_assoc of the saved role, which has no rule key.' );
-
 		$product = $this->factories->simple_product();
 		$this->factories->role_limits( 'customer', array( 'min_qty' => '12' ) );
 		$this->factories->sign_in( 'customer' );
@@ -253,7 +251,7 @@ class CartTest extends TestCase {
 		$this->factories->sign_in( 'customer' );
 
 		$this->assertEquals( 7, $this->limits( $listed->get_id() )['min_qty'] );
-		$this->assertSame( array( 'step' => 0, 'min_qty' => 0, 'max_qty' => 0, 'rule' => 0, 'min_total' => 0, 'max_total' => 0 ), $this->limits( $unlisted->get_id() ) );
+		$this->assertSame( array( 'step' => 0, 'min_qty' => 0, 'max_qty' => 0, 'rule' => 'role', 'min_total' => 0, 'max_total' => 0 ), $this->limits( $unlisted->get_id() ) );
 	}
 
 	// Tests: a guest gets the product's limits even when a role has limits, and no PHP notice is raised.
@@ -702,6 +700,20 @@ class CartTest extends TestCase {
 		$this->add_to_cart( $product->get_id(), 2 );
 
 		$this->assertSame( array( 'The minimum allowed quantity for ' . $product->get_formatted_name() . ' is 3.' ), $this->check_cart() );
+	}
+
+	// Tests: Pro still finds its limits when an earlier filter answers false.
+	// Breaks: set_product_limits or apply_cart_limits merging into something that is not an array.
+	// Why: a store with such a snippet would get a fatal error on every shop, product and cart page.
+	public function testAnEarlierFilterThatAnswersFalseIsNotFatal(): void {
+		add_filter( 'wc_min_max_quantities_product_limits', '__return_false' );
+		add_filter( 'wc_min_max_quantities_cart_limits', '__return_false' );
+		$product = $this->factories->simple_product();
+		$this->factories->role_limits( 'customer', array( 'min_qty' => '12', 'min_cart_qty' => '4' ) );
+		$this->factories->sign_in( 'customer' );
+
+		$this->assertEquals( 12, $this->limits( $product->get_id() )['min_qty'] );
+		$this->assertSame( 4, wcmmq_get_cart_limits()['min_qty'] );
 	}
 
 	/**

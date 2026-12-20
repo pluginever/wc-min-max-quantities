@@ -123,7 +123,7 @@ class Installer extends B8\Component {
 	 * @since 1.0.8
 	 * @return void
 	 */
-	public static function update_108(): void {
+	public function update_108(): void {
 		$general_settings  = get_option( 'wc_minmax_quantity_general_settings' );
 		$advanced_settings = get_option( 'wc_minmax_quantity_advanced_settings' );
 
@@ -145,7 +145,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return void
 	 */
-	public static function update_110_settings(): void {
+	public function update_110_settings(): void {
 		$updated_settings  = array();
 		$general_settings  = get_option( 'wc_minmax_quantity_general_settings', array() );
 		$advanced_settings = get_option( 'wc_minmax_quantity_advanced_settings', array() );
@@ -190,7 +190,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return void
 	 */
-	public static function update_110_categories(): void {
+	public function update_110_categories(): void {
 		$categories = get_categories(
 			array(
 				'taxonomy'   => 'product_cat',
@@ -223,7 +223,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return bool True while products remain.
 	 */
-	public static function update_110_products(): bool {
+	public function update_110_products(): bool {
 		$migrated = get_option( 'wc_minmax_quantities_migrated_products', array() );
 		$products = get_posts(
 			array(
@@ -282,7 +282,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.5
 	 * @return void
 	 */
-	public static function update_115(): void {
+	public function update_115(): void {
 		global $wpdb;
 
 		$settings = get_option( 'wc_min_max_quantities_settings', array() );

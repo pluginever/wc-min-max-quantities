@@ -121,7 +121,7 @@ class ProductsTest extends TestCase {
 		update_option( 'wcmmq_min_qty', '2' );
 		$this->boot_pro();
 
-		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( Products::class, 'add_variation_message' ) ) );
+		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( wc_min_max_quantities()->make( Products::class ), 'add_variation_message' ) ) );
 		$this->assertSame( '', $this->render( $this->factories->simple_product() ) );
 	}
 

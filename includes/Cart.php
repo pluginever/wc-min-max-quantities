@@ -9,6 +9,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since   1.1.4
  * @package PluginEver\MinMaxQuantities
+ *
+ * @extends B8\Component<Plugin>
  */
 class Cart extends B8\Component {
 
@@ -19,15 +21,15 @@ class Cart extends B8\Component {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'woocommerce_cart_has_errors', array( __CLASS__, 'output_errors' ) );
-		add_filter( 'woocommerce_loop_add_to_cart_link', array( __CLASS__, 'add_to_cart_link' ), 10, 2 );
-		add_filter( 'woocommerce_add_to_cart_quantity', array( __CLASS__, 'set_loop_add_to_cart_quantity' ), 10, 3 );
-		add_filter( 'woocommerce_quantity_input_args', array( __CLASS__, 'set_quantity_args' ), 10, 2 );
+		add_action( 'woocommerce_cart_has_errors', array( $this, 'output_errors' ) );
+		add_filter( 'woocommerce_loop_add_to_cart_link', array( $this, 'add_to_cart_link' ), 10, 2 );
+		add_filter( 'woocommerce_add_to_cart_quantity', array( $this, 'set_loop_add_to_cart_quantity' ), 10, 3 );
+		add_filter( 'woocommerce_quantity_input_args', array( $this, 'set_quantity_args' ), 10, 2 );
 		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'add_to_cart_validation' ), 20, 4 );
 		add_action( 'woocommerce_check_cart_items', array( __CLASS__, 'check_cart_items' ), 20 );
-		add_filter( 'woocommerce_add_to_cart_product_id', array( __CLASS__, 'set_cart_quantity' ) );
+		add_filter( 'woocommerce_add_to_cart_product_id', array( $this, 'set_cart_quantity' ) );
 		add_filter( 'woocommerce_get_availability', array( $this, 'maybe_show_backorder_message' ), 10, 2 );
-		add_filter( 'woocommerce_available_variation', array( __CLASS__, 'available_variation' ), 10, 3 );
+		add_filter( 'woocommerce_available_variation', array( $this, 'available_variation' ), 10, 3 );
 
 		// wc-cart Block compatibility.
 		add_filter( 'woocommerce_store_api_product_quantity_minimum', array( $this, 'filter_cart_item_quantity_minimum' ), 10, 3 );
@@ -82,7 +84,8 @@ class Cart extends B8\Component {
 	 *
 	 * @param int    $default_limit The default limit value.
 	 * @param array  $cart_item The cart item.
-	 * @param string $limit_key The limit key to check, either 'min_qty' or 'max_qty' or 'step'.
+	 * @param string $limit_key The limit key to check.
+	 * @phpstan-param 'min_qty'|'max_qty'|'step' $limit_key
 	 *
 	 * @return int The quantity limit for the cart item.
 	 */
@@ -94,14 +97,28 @@ class Cart extends B8\Component {
 		$product_id   = $cart_item['product_id'] ?? 0;
 		$variation_id = $cart_item['variation_id'] ?? 0;
 
-		if ( ! empty( $product_id ) && ! wc_min_max_quantities()->limits->is_excluded( $product_id, $variation_id ) && ! wc_min_max_quantities()->limits->is_allow_combination( $product_id ) ) {
-			$limits = wc_min_max_quantities()->limits->get_product_limits( $product_id, $variation_id );
+		if ( ! empty( $product_id ) && ! $this->app->limits->is_excluded( $product_id, $variation_id ) && ! $this->app->limits->is_allow_combination( $product_id ) ) {
+			$limits = $this->app->limits->get_product_limits( $product_id, $variation_id );
 			if ( ! empty( $limits[ $limit_key ] ) ) {
 				return $limits[ $limit_key ];
 			}
 		}
 
 		return $default_limit;
+	}
+
+	/**
+	 * Add a notice to the cart, unless it is already there.
+	 *
+	 * @since 2.5.0
+	 * @param string $message The message to display.
+	 * @param string $type    The type of notice.
+	 * @return void
+	 */
+	public function add_notice( string $message, string $type = 'error' ): void {
+		if ( ! empty( $message ) && ! wc_has_notice( $message, $type ) ) {
+			wc_add_notice( $message, $type, array( 'source' => 'wcmmq' ) );
+		}
 	}
 
 	/**
@@ -113,7 +130,7 @@ class Cart extends B8\Component {
 	 * @since 1.0.0
 	 * @return void
 	 */
-	public static function output_errors() {
+	public function output_errors() {
 		$notices  = wc_get_notices( 'error' );
 		$messages = array();
 
@@ -149,12 +166,12 @@ class Cart extends B8\Component {
 	 * @since 1.0.0
 	 * @return string
 	 */
-	public static function add_to_cart_link( $html, $product ) {
+	public function add_to_cart_link( $html, $product ) {
 
-		if ( 'variable' !== $product->get_type() && ! wc_min_max_quantities()->limits->is_excluded( $product->get_id() ) ) {
-			$limits = wc_min_max_quantities()->limits->get_product_limits( $product->get_id() );
+		if ( 'variable' !== $product->get_type() && ! $this->app->limits->is_excluded( $product->get_id() ) ) {
+			$limits = $this->app->limits->get_product_limits( $product->get_id() );
 			if ( ! empty( $limits['min_qty'] ) || ! empty( $limits['step'] ) ) {
-				$quantity_attribute = self::get_initial_quantity( 1, $limits );
+				$quantity_attribute = $this->get_initial_quantity( 1, $limits );
 
 				$html = str_replace( '<a ', '<a data-quantity="' . esc_attr( $quantity_attribute ) . '" ', $html );
 
@@ -191,12 +208,12 @@ class Cart extends B8\Component {
 	 * @since 2.4.3
 	 * @return int|float
 	 */
-	public static function set_loop_add_to_cart_quantity( $quantity, $product_id, $variation_id = 0 ) {
-		if ( wc_min_max_quantities()->limits->is_excluded( $product_id, $variation_id ) || wc_min_max_quantities()->limits->is_allow_combination( $product_id ) ) {
+	public function set_loop_add_to_cart_quantity( $quantity, $product_id, $variation_id = 0 ) {
+		if ( $this->app->limits->is_excluded( $product_id, $variation_id ) || $this->app->limits->is_allow_combination( $product_id ) ) {
 			return $quantity;
 		}
 
-		$limits  = wc_min_max_quantities()->limits->get_product_limits( $product_id, $variation_id );
+		$limits  = $this->app->limits->get_product_limits( $product_id, $variation_id );
 		$minimum = absint( $limits['min_qty'] ?? 0 );
 		$step    = absint( $limits['step'] ?? 0 );
 
@@ -207,7 +224,7 @@ class Cart extends B8\Component {
 
 		// Bump up to the minimum when the quantity is below it.
 		if ( $minimum > $quantity ) {
-			$quantity = self::get_initial_quantity( $quantity, $limits );
+			$quantity = $this->get_initial_quantity( $quantity, $limits );
 		}
 
 		return $quantity;
@@ -222,7 +239,7 @@ class Cart extends B8\Component {
 	 * @since 2.4.3
 	 * @return int|float
 	 */
-	private static function get_initial_quantity( $default_quantity, $limits ) {
+	private function get_initial_quantity( $default_quantity, $limits ) {
 		$minimum = absint( $limits['min_qty'] ?? 0 );
 		$step    = absint( $limits['step'] ?? 0 );
 		$maximum = absint( $limits['max_qty'] ?? 0 );
@@ -251,7 +268,7 @@ class Cart extends B8\Component {
 	 *
 	 * @return array
 	 */
-	public static function set_quantity_args( $data, $product ) {
+	public function set_quantity_args( $data, $product ) {
 		$product_id   = $product->get_id();
 		$variation_id = 0;
 
@@ -260,11 +277,11 @@ class Cart extends B8\Component {
 			$variation_id = $product->get_id();
 		}
 
-		if ( wc_min_max_quantities()->limits->is_excluded( $product_id, $variation_id ) || wc_min_max_quantities()->limits->is_allow_combination( $product_id ) ) {
+		if ( $this->app->limits->is_excluded( $product_id, $variation_id ) || $this->app->limits->is_allow_combination( $product_id ) ) {
 			return $data;
 		}
 
-		$limits = wc_min_max_quantities()->limits->get_product_limits( $product_id, $variation_id );
+		$limits = $this->app->limits->get_product_limits( $product_id, $variation_id );
 		if ( $limits['min_qty'] > 0 ) {
 
 			if ( $product->managing_stock() && ! $product->backorders_allowed() && absint( $limits['min_qty'] ) > $product->get_stock_quantity() ) {
@@ -304,6 +321,30 @@ class Cart extends B8\Component {
 	}
 
 	/**
+	 * Validate an add to cart. Static because Pro 1.x unhooks it by this name.
+	 *
+	 * @since 1.1.0
+	 * @param mixed $pass         Filter value.
+	 * @param mixed $product_id   Product ID.
+	 * @param mixed $quantity     Quantity.
+	 * @param int   $variation_id Variation ID (default none).
+	 * @return mixed
+	 */
+	public static function add_to_cart_validation( $pass, $product_id, $quantity, $variation_id = 0 ) {
+		return wc_min_max_quantities()->make( self::class )->validate_add_to_cart( $pass, $product_id, $quantity, $variation_id );
+	}
+
+	/**
+	 * Check the cart. Static because Pro 1.x unhooks it by this name.
+	 *
+	 * @since 1.1.0
+	 * @return void
+	 */
+	public static function check_cart_items() {
+		wc_min_max_quantities()->make( self::class )->check_cart();
+	}
+
+	/**
 	 * Add to cart validation
 	 *
 	 * @param mixed $pass Filter value.
@@ -313,12 +354,12 @@ class Cart extends B8\Component {
 	 *
 	 * @return mixed
 	 */
-	public static function add_to_cart_validation( $pass, $product_id, $quantity, $variation_id = 0 ) {
-		if ( wc_min_max_quantities()->limits->is_allow_combination( $product_id ) || wc_min_max_quantities()->limits->is_excluded( $product_id, $variation_id ) ) {
+	public function validate_add_to_cart( $pass, $product_id, $quantity, $variation_id = 0 ) {
+		if ( $this->app->limits->is_allow_combination( $product_id ) || $this->app->limits->is_excluded( $product_id, $variation_id ) ) {
 			return $pass;
 		}
 
-		$product_limits = wc_min_max_quantities()->limits->get_product_limits( $product_id, $variation_id );
+		$product_limits = $this->app->limits->get_product_limits( $product_id, $variation_id );
 
 		// If it's a variation and overridden from variation level we will use conditions
 		// from variation otherwise will check parent if that is not overridden fall back to global.
@@ -343,38 +384,38 @@ class Cart extends B8\Component {
 		if ( $product_limits['max_qty'] > 0 && ( $total_quantity > $product_limits['max_qty'] ) ) {
 			/* translators: %1$s: Product name, %2$d: Maximum quantity */
 			$message = sprintf( __( 'The maximum allowed quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), esc_html( $product->get_formatted_name() ), number_format( $product_limits['max_qty'] ) );
-			wcmmq_add_cart_notice( $message );
+			$this->add_notice( $message );
 
 			return false;
 		}
 
-		if ( ! wc_min_max_quantities()->limits->is_allow_combination( $product_id ) && $product_limits['min_qty'] > 0 && $total_quantity < $product_limits['min_qty'] ) {
+		if ( ! $this->app->limits->is_allow_combination( $product_id ) && $product_limits['min_qty'] > 0 && $total_quantity < $product_limits['min_qty'] ) {
 			/* translators: %1$s: Product name, %2$d: Minimum quantity */
-			wcmmq_add_cart_notice( sprintf( __( 'The minimum required quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), $product->get_formatted_name(), number_format( $product_limits['min_qty'] ) ) );
+			$this->add_notice( sprintf( __( 'The minimum required quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), $product->get_formatted_name(), number_format( $product_limits['min_qty'] ) ) );
 
 			return false;
 		}
 
-		if ( ! wc_min_max_quantities()->limits->is_allow_combination( $product_id ) && $product_limits['step'] > 0 && ( (int) $quantity % (int) $product_limits['step'] > 0 ) ) {
+		if ( ! $this->app->limits->is_allow_combination( $product_id ) && $product_limits['step'] > 0 && ( (int) $quantity % (int) $product_limits['step'] > 0 ) ) {
 			/* translators: %1$s: Product name, %2$d: Group amount */
-			wcmmq_add_cart_notice( sprintf( __( 'The quantity of %1$s must be purchased in groups of %2$s.', 'wc-min-max-quantities' ), $product->get_formatted_name(), $product_limits['step'], $product_limits['step'] - ( $quantity % $product_limits['step'] ) ) );
+			$this->add_notice( sprintf( __( 'The quantity of %1$s must be purchased in groups of %2$s.', 'wc-min-max-quantities' ), $product->get_formatted_name(), $product_limits['step'], $product_limits['step'] - ( $quantity % $product_limits['step'] ) ) );
 
 			return false;
 		}
 
 		// For cart level check for maximum only.
-		$cart_limits = wc_min_max_quantities()->limits->get_cart_limits();
+		$cart_limits = $this->app->limits->get_cart_limits();
 
 		if ( $cart_limits['max_qty'] > 1 && WC()->cart->cart_contents_count > $cart_limits['max_qty'] ) {
 			/* translators: %d: Maximum quantity */
-			wcmmq_add_cart_notice( sprintf( __( 'The maximum allowed order quantity is %s.', 'wc-min-max-quantities' ), number_format( $cart_limits['max_qty'] ) ) );
+			$this->add_notice( sprintf( __( 'The maximum allowed order quantity is %s.', 'wc-min-max-quantities' ), number_format( $cart_limits['max_qty'] ) ) );
 
 			return false;
 		}
 
 		if ( $cart_limits['max_total'] > 1 && (int) WC()->cart->get_cart_total() > (int) wc_price( $cart_limits['max_total'] ) ) {
 			/* translators: %s: Maximum amount */
-			wcmmq_add_cart_notice( sprintf( __( 'The maximum allowed order total is %s.', 'wc-min-max-quantities' ), wc_price( $cart_limits['max_total'] ) ) );
+			$this->add_notice( sprintf( __( 'The maximum allowed order total is %s.', 'wc-min-max-quantities' ), wc_price( $cart_limits['max_total'] ) ) );
 
 			return false;
 		}
@@ -388,7 +429,7 @@ class Cart extends B8\Component {
 	 * @since 1.1.0
 	 * @return void
 	 */
-	public static function check_cart_items() {
+	public function check_cart() {
 		$product_ids = array();
 		$quantities  = array();
 		$line_amount = array();
@@ -410,7 +451,7 @@ class Cart extends B8\Component {
 				$line_amount[ $product_id ] += $item['data']->get_price() * $item['quantity'];
 			}
 
-			if ( wc_min_max_quantities()->limits->is_excluded( $product_id ) ) {
+			if ( $this->app->limits->is_excluded( $product_id ) ) {
 				continue;
 			}
 			$cart_excluded = false;
@@ -424,7 +465,7 @@ class Cart extends B8\Component {
 
 		foreach ( $product_ids as $product_id ) {
 			$product        = wc_get_product( $product_id );
-			$product_limits = wc_min_max_quantities()->limits->get_product_limits( $product_id );
+			$product_limits = $this->app->limits->get_product_limits( $product_id );
 
 			$quantity = ! empty( $quantities[ $product_id ] ) ? $quantities[ $product_id ] : 0;
 
@@ -432,21 +473,21 @@ class Cart extends B8\Component {
 				/* translators: %1$s: Product name, %2$d: Maximum quantity */
 				$message = sprintf( __( 'The maximum allowed quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), esc_html( $product->get_title() ), number_format( $product_limits['max_qty'] ) );
 				remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
-				wcmmq_add_cart_notice( $message );
+				$this->add_notice( $message );
 
 				return;
 			}
 
 			if ( $product_limits['min_qty'] > 0 && $quantity < $product_limits['min_qty'] ) {
 				/* translators: %1$s: Product name, %2$d: Minimum quantity */
-				wcmmq_add_cart_notice( sprintf( __( 'The minimum required quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), esc_html( $product->get_formatted_name() ), number_format( $product_limits['min_qty'] ) ) );
+				$this->add_notice( sprintf( __( 'The minimum required quantity for %1$s is %2$s.', 'wc-min-max-quantities' ), esc_html( $product->get_formatted_name() ), number_format( $product_limits['min_qty'] ) ) );
 				remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 				return;
 			}
 			if ( $product_limits['step'] > 0 && ( (float) $quantity % (float) $product_limits['step'] > 0 ) ) {
 				/* translators: %1$s: Product name, %2$d: quantity amount */
-				wcmmq_add_cart_notice( sprintf( __( '%1$s must be bought in groups of %2$s. Please increase or decrease the quantity to continue.', 'wc-min-max-quantities' ), $product->get_formatted_name(), $product_limits['step'], $product_limits['step'] - ( $quantity % $product_limits['step'] ) ) );
+				$this->add_notice( sprintf( __( '%1$s must be bought in groups of %2$s. Please increase or decrease the quantity to continue.', 'wc-min-max-quantities' ), $product->get_formatted_name(), $product_limits['step'], $product_limits['step'] - ( $quantity % $product_limits['step'] ) ) );
 				remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 				return;
@@ -455,11 +496,11 @@ class Cart extends B8\Component {
 
 		$order_quantity = array_sum( array_values( $quantities ) );
 		$order_total    = array_sum( array_values( $line_amount ) );
-		$cart_limits    = wc_min_max_quantities()->limits->get_cart_limits();
+		$cart_limits    = $this->app->limits->get_cart_limits();
 
 		if ( (int) $cart_limits['min_qty'] > 0 && $order_quantity < (int) $cart_limits['min_qty'] ) {
 			/* translators: %d: Minimum amount of items in the cart */
-			wcmmq_add_cart_notice( sprintf( __( 'The minimum required quantity in the cart is %s. Please consider increasing the quantity in your cart.', 'wc-min-max-quantities' ), (int) $cart_limits['min_qty'] ) );
+			$this->add_notice( sprintf( __( 'The minimum required quantity in the cart is %s. Please consider increasing the quantity in your cart.', 'wc-min-max-quantities' ), (int) $cart_limits['min_qty'] ) );
 			remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 			return;
@@ -468,7 +509,7 @@ class Cart extends B8\Component {
 
 		if ( (int) $cart_limits['max_qty'] > 0 && $order_quantity > (int) $cart_limits['max_qty'] ) {
 			/* translators: %d: Maximum amount of items in the cart */
-			wcmmq_add_cart_notice( sprintf( __( 'The maximum allowed order quantity is %s. Please reduce the quantity in your cart.', 'wc-min-max-quantities' ), (int) $cart_limits['max_qty'] ) );
+			$this->add_notice( sprintf( __( 'The maximum allowed order quantity is %s. Please reduce the quantity in your cart.', 'wc-min-max-quantities' ), (int) $cart_limits['max_qty'] ) );
 			remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 			return;
@@ -476,7 +517,7 @@ class Cart extends B8\Component {
 
 		if ( (int) $cart_limits['min_total'] > 0 && $order_total < (int) $cart_limits['min_total'] ) {
 			/* translators: %d: Minimum amount of items in the cart */
-			wcmmq_add_cart_notice( sprintf( __( 'The minimum allowed order total value is %s. Please consider increasing the quantity in your cart.', 'wc-min-max-quantities' ), wc_price( $cart_limits['min_total'] ) ) );
+			$this->add_notice( sprintf( __( 'The minimum allowed order total value is %s. Please consider increasing the quantity in your cart.', 'wc-min-max-quantities' ), wc_price( $cart_limits['min_total'] ) ) );
 			remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 			return;
@@ -485,7 +526,7 @@ class Cart extends B8\Component {
 
 		if ( (int) $cart_limits['max_total'] > 0 && $order_total > (int) $cart_limits['max_total'] ) {
 			/* translators: %d: Maximum amount of items in the cart */
-			wcmmq_add_cart_notice( sprintf( __( 'The maximum allowed order total value is %s. Please reduce the quantity in your cart.', 'wc-min-max-quantities' ), wc_price( $cart_limits['max_total'] ) ) );
+			$this->add_notice( sprintf( __( 'The maximum allowed order total value is %s. Please reduce the quantity in your cart.', 'wc-min-max-quantities' ), wc_price( $cart_limits['max_total'] ) ) );
 			remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 
 			return;
@@ -499,7 +540,7 @@ class Cart extends B8\Component {
 	 *
 	 * @return int
 	 */
-	public static function set_cart_quantity( $product_id ) {
+	public function set_cart_quantity( $product_id ) {
 		if ( ! doing_action( 'wc_ajax_add_to_cart' ) ) {
 			return $product_id;
 		}
@@ -513,11 +554,11 @@ class Cart extends B8\Component {
 			return $product_id;
 		}
 
-		if ( wc_min_max_quantities()->limits->is_excluded( $product_id ) ) {
+		if ( $this->app->limits->is_excluded( $product_id ) ) {
 			return $product_id;
 		}
 
-		$product_limits = wc_min_max_quantities()->limits->get_product_limits( $product_id );
+		$product_limits = $this->app->limits->get_product_limits( $product_id );
 		$quantity       = 0;
 
 		foreach ( WC()->cart->get_cart() as $cart_item ) {
@@ -570,11 +611,11 @@ class Cart extends B8\Component {
 			$variation_id = $product->get_id();
 		}
 
-		if ( ! $product->managing_stock() || wc_min_max_quantities()->limits->is_excluded( $product_id, $variation_id ) ) {
+		if ( ! $product->managing_stock() || $this->app->limits->is_excluded( $product_id, $variation_id ) ) {
 			return $args;
 		}
 
-		$product_limits = wc_min_max_quantities()->limits->get_product_limits( $product_id, $variation_id );
+		$product_limits = $this->app->limits->get_product_limits( $product_id, $variation_id );
 
 		// If the minimum quantity allowed for purchase is smaller than the amount in stock, we need
 		// clearer messaging.
@@ -604,12 +645,12 @@ class Cart extends B8\Component {
 	 *
 	 * @return array $data
 	 */
-	public static function available_variation( $data, $product, $variation ) {
-		if ( wc_min_max_quantities()->limits->is_excluded( $product->get_id(), $variation->get_id() ) || wc_min_max_quantities()->limits->is_allow_combination( $product->get_id() ) ) {
+	public function available_variation( $data, $product, $variation ) {
+		if ( $this->app->limits->is_excluded( $product->get_id(), $variation->get_id() ) || $this->app->limits->is_allow_combination( $product->get_id() ) ) {
 			return $data;
 		}
 
-		$product_limits = wc_min_max_quantities()->limits->get_product_limits( $product->get_id(), $variation->get_id() );
+		$product_limits = $this->app->limits->get_product_limits( $product->get_id(), $variation->get_id() );
 
 		if ( ! empty( $product_limits['min_qty'] ) ) {
 			if ( $product->managing_stock() && $product->backorders_allowed() && absint( $product_limits['min_qty'] ) > $product->get_stock_quantity() ) {

@@ -400,7 +400,6 @@ class CartTest extends TestCase {
 	public function testTheStoreApiRefusesAnAddBelowTheMinimum(): void {
 		$product = $this->factories->simple_product( array( 'name' => 'Mug', 'sku' => 'MUG' ) );
 		$this->set_global_limits( array( 'min_qty' => 3, 'step' => 0 ) );
-		remove_filter( 'woocommerce_add_to_cart_quantity', array( 'PluginEver\MinMaxQuantities\Cart', 'set_loop_add_to_cart_quantity' ), 10 );
 		add_filter( 'woocommerce_store_api_disable_nonce_check', '__return_true' );
 		$this->cart();
 

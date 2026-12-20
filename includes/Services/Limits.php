@@ -47,7 +47,7 @@ class Limits {
 	 * @since 2.5.0
 	 * @param int|string|null $product_id   Product ID, as a hook passes it.
 	 * @param int|string|null $variation_id Variation ID, as a hook passes it.
-	 * @return array{step: int, min_qty: int, max_qty: int, min_total: int, max_total: int, rule: string}
+	 * @return array<string, mixed> Limits: step, min_qty, max_qty, min_total, max_total and rule. Empty when a filter answers no limits.
 	 */
 	public function get_product_limits( $product_id, $variation_id = 0 ): array {
 		$product_id   = absint( $product_id );
@@ -89,16 +89,57 @@ class Limits {
 		 * @param int   $variation_id Variation ID.
 		 */
 		$limits = $this->app->apply_filters( 'product_limits', $limits, $product_id, $variation_id );
+		$limits = is_array( $limits ) ? $limits : array();
 		wp_cache_set( $key, $limits, self::CACHE_GROUP );
 
 		return $limits;
 	}
 
 	/**
+	 * Get the categories of a product, subcategories first.
+	 *
+	 * @since 2.5.0
+	 * @param int $product_id Product ID.
+	 * @return array<int, int> Category IDs.
+	 */
+	public function get_product_categories( int $product_id ): array {
+		$key          = "wcmmq-{$product_id}-categories";
+		$category_ids = wp_cache_get( $key, self::CACHE_GROUP );
+
+		if ( false !== $category_ids ) {
+			return $category_ids;
+		}
+
+		$product = wc_get_product( $product_id );
+
+		if ( ! $product ) {
+			return array();
+		}
+
+		$parents  = array();
+		$children = array();
+
+		foreach ( $product->get_category_ids() as $category_id ) {
+			$category = get_term( $category_id );
+
+			if ( $category instanceof \WP_Term && $category->parent ) {
+				$children[] = $category_id;
+			} else {
+				$parents[] = $category_id;
+			}
+		}
+
+		$category_ids = array_merge( $children, $parents );
+		wp_cache_set( $key, $category_ids, self::CACHE_GROUP );
+
+		return $category_ids;
+	}
+
+	/**
 	 * Get the order limits.
 	 *
 	 * @since 2.5.0
-	 * @return array{min_qty: int, max_qty: int, min_total: int, max_total: int}
+	 * @return array<string, mixed> Limits: min_qty, max_qty, min_total and max_total. Empty when a filter answers no limits.
 	 */
 	public function get_cart_limits(): array {
 		/**
@@ -107,7 +148,7 @@ class Limits {
 		 * @since 1.1.0
 		 * @param array $limits Limits: min_qty, max_qty, min_total and max_total.
 		 */
-		return $this->app->apply_filters(
+		$limits = $this->app->apply_filters(
 			'cart_limits',
 			array(
 				'min_qty'   => (int) $this->app->options->get( 'min_cart_qty' ),
@@ -116,6 +157,8 @@ class Limits {
 				'max_total' => (int) $this->app->options->get( 'max_cart_total' ),
 			)
 		);
+
+		return is_array( $limits ) ? $limits : array();
 	}
 
 	/**

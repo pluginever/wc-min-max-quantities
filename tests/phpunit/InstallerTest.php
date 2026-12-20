@@ -68,7 +68,7 @@ class InstallerTest extends TestCase {
 		update_option( 'wc_minmax_quantity_general_settings', array( 'min_product_quantity' => 2, 'max_product_quantity' => 9, 'hide_checkout' => 'on' ) );
 		update_option( 'wc_minmax_quantity_advanced_settings', array( 'min_cart_total_price' => 50 ) );
 
-		Installer::update_108();
+		$this->plugin->make( Installer::class )->update_108();
 
 		$this->assertSame( 2, (int) get_option( 'wc_minmax_quantities_min_product_quantity' ) );
 		$this->assertSame( 9, (int) get_option( 'wc_minmax_quantities_max_product_quantity' ) );
@@ -85,7 +85,7 @@ class InstallerTest extends TestCase {
 		update_option( 'wc_minmax_quantity_general_settings', array( 'min_product_quantity' => '3', 'max_cart_price' => '7' ) );
 		update_option( 'wc_minmax_quantity_advanced_settings', array( 'min_cart_total_quantity' => '11' ) );
 
-		Installer::update_110_settings();
+		$this->plugin->make( Installer::class )->update_110_settings();
 
 		$this->assertSame( 3, (int) get_option( 'general_min_product_quantity' ) );
 		$this->assertSame( 7, (int) get_option( 'general_max_order_quantity' ) );
@@ -100,7 +100,7 @@ class InstallerTest extends TestCase {
 		$term = $this->factories->category();
 		update_term_meta( $term, 'cat_min_quantity', 4 );
 
-		Installer::update_110_categories();
+		$this->plugin->make( Installer::class )->update_110_categories();
 
 		$this->assertSame( '4', get_term_meta( $term, '_wc_min_max_quantities_min_qty', true ) );
 		$this->assertSame( '', get_term_meta( $term, 'cat_min_quantity', true ) );
@@ -115,12 +115,12 @@ class InstallerTest extends TestCase {
 		update_post_meta( $product->get_id(), '_minmax_product_min_quantity', 5 );
 		update_post_meta( $variation, 'vr_minmax_product_max_quantity', 8 );
 
-		$this->assertTrue( Installer::update_110_products() );
+		$this->assertTrue( $this->plugin->make( Installer::class )->update_110_products() );
 		$this->assertSame( '5', get_post_meta( $product->get_id(), '_wc_min_max_quantities_min_qty', true ) );
 		$this->assertSame( '8', get_post_meta( $variation, '_wc_min_max_quantities_max_qty', true ) );
 		$this->assertSame( '', get_post_meta( $product->get_id(), '_minmax_product_min_quantity', true ) );
 
-		while ( Installer::update_110_products() ) {
+		while ( $this->plugin->make( Installer::class )->update_110_products() ) {
 			continue;
 		}
 		$this->assertFalse( get_option( 'wc_minmax_quantities_migrated_products' ) );
@@ -135,7 +135,7 @@ class InstallerTest extends TestCase {
 		update_post_meta( $product->get_id(), '_wc_min_max_quantities_override', 'yes' );
 		update_post_meta( $product->get_id(), '_wc_min_max_quantities_min_qty', 6 );
 
-		Installer::update_115();
+		$this->plugin->make( Installer::class )->update_115();
 		wp_cache_flush();
 
 		$this->assertSame( 2, (int) get_option( 'wcmmq_min_qty' ) );
