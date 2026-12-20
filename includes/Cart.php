@@ -420,7 +420,7 @@ class Cart extends B8\Component {
 			return false;
 		}
 
-		return apply_filters( 'wc_min_max_quantities_add_to_cart_validation', $pass, $product_id, $quantity, $variation_id );
+		return $this->app->apply_filters( 'add_to_cart_validation', $pass, $product_id, $quantity, $variation_id );
 	}
 
 	/**

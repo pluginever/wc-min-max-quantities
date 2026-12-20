@@ -125,4 +125,23 @@ class FunctionsTest extends TestCase {
 		update_option( 'wcmmq_ignore_category_limits', 'yes' );
 		$this->assertFalse( wcmmq_pro_get_category_limits( $category ) );
 	}
+
+	// Tests: a guest gets no role limits, even when a filter enables them by default.
+	// Breaks: the guest check in get_role_limits() going missing.
+	// Why: role limits are for customers with a role, so a guest keeps the store's limits.
+	public function testGuestHasNoRoleLimits(): void {
+		add_filter(
+			'wc_min_max_quantities_default_role_limits',
+			static function ( $limits ) {
+				$limits['enable_limits'] = 'yes';
+				return $limits;
+			}
+		);
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 'no', wc_min_max_quantities()->pro_limits->get_role_limits()['enable_limits'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
+		$this->assertSame( 'yes', wc_min_max_quantities()->pro_limits->get_role_limits()['enable_limits'] );
+	}
 }

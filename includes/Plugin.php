@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * @package PluginEver\MinMaxQuantities
  *
  * @property Services\Limits $limits   Which limits apply.
+ * @property \PluginEver\MinMaxQuantitiesPro\Services\Limits $pro_limits Role and category limits, bound by Pro.
  * @property Settings        $settings Plugin settings.
  * @property Integrations\Integrations $integrations Integrations registry.
  * @property string $settings_url Settings screen URL.

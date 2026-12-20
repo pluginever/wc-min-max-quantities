@@ -154,12 +154,4 @@ class PluginTest extends TestCase {
 
 		$this->assertSame( array(), apply_filters( 'plugin_row_meta', array(), 'akismet/akismet.php', array(), '' ) );
 	}
-
-	// Tests: free and Pro share one limits service, and it is Pro's.
-	// Breaks: Pro no longer binding its service under free's name.
-	// Why: free would read limits from an object that knows no roles or categories.
-	public function testFreeAndProShareOneLimitsService(): void {
-		$this->assertInstanceOf( \PluginEver\MinMaxQuantitiesPro\Services\Limits::class, wc_min_max_quantities()->limits );
-		$this->assertSame( wc_min_max_quantities()->limits, \PluginEver\MinMaxQuantitiesPro\Plugin::instance()->limits );
-	}
 }

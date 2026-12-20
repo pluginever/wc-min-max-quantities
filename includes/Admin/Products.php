@@ -56,13 +56,13 @@ class Products extends Component {
 				)
 			);
 
-			do_action( 'wc_min_max_quantities_before_override_settings' );
+			$this->app->do_action( 'before_override_settings' );
 
 			$settings = get_post_meta( $post->ID, '_wcmmq_enable', true );
 			$class    = 'yes' === $settings ? '' : ' hidden';
 			echo '<div class="wcmmq-override-settings' . esc_attr( $class ) . '">';
 
-			do_action( 'wc_min_max_quantities_override_settings_top' );
+			$this->app->do_action( 'override_settings_top' );
 
 			woocommerce_wp_text_input(
 				array(
@@ -103,11 +103,11 @@ class Products extends Component {
 				)
 			);
 
-			do_action( 'wc_min_max_quantities_override_settings_bottom' );
+			$this->app->do_action( 'override_settings_bottom' );
 
 			echo '</div>';
 
-			do_action( 'wc_min_max_quantities_after_override_settings' );
+			$this->app->do_action( 'after_override_settings' );
 			?>
 		</div>
 		<?php
