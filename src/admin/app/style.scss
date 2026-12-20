@@ -1,0 +1,71 @@
+@forward "@byteever/ui/theme.css";
+
+@keyframes wcmmq-aura-line {
+
+	0% {
+		opacity: 1;
+		stroke-dashoffset: 1;
+	}
+
+	40%,
+	85% {
+		opacity: 1;
+		stroke-dashoffset: 0;
+	}
+
+	100% {
+		opacity: 0;
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes wcmmq-aura-star {
+
+	0%,
+	40% {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+
+	50% {
+		opacity: 1;
+		transform: scale(1.25);
+	}
+
+	58%,
+	85% {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	100% {
+		opacity: 0;
+		transform: scale(1);
+	}
+}
+
+.wcmmq-aura {
+
+	&__trace {
+		opacity: 0.35;
+	}
+
+	&__line {
+		animation: wcmmq-aura-line 4s ease-in-out infinite;
+		stroke-dasharray: 1;
+	}
+
+	&__star {
+		animation: wcmmq-aura-star 4s ease-out infinite;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		&__line,
+		&__star {
+			animation: none;
+		}
+	}
+}

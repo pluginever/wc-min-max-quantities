@@ -90,7 +90,7 @@ class InstallerTest extends TestCase {
 	// Breaks: check_update not reaching update_1_0_5.
 	// Why: the upgrade path is the only caller of update_1_0_5; if it never runs, a 1.0.4 store loses its limits.
 	public function testCheckUpdateFrom104RunsTheUpgrade(): void {
-		$this->markTestSkipped( 'T005: includes/Installer.php:54 reads db version 1.0.4, install() stamps the current version at :115, and update() re-reads it at :77, so update_1_0_5 never runs.' );
+		$this->markTestSkipped( 'includes/Installer.php:54 reads db version 1.0.4, install() stamps the current version at :115, and update() re-reads it at :77, so update_1_0_5 never runs.' );
 		list( $product_id, $term_id ) = $this->seed_1_0_4();
 		$this->set_db_version( '1.0.4' );
 

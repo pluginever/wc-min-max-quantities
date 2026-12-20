@@ -106,7 +106,7 @@ test.describe( 'Role limits', () => {
 		// Then I land on the roles list
 	} );
 
-	test.fixme( 'administrator sees the product search find published products only (T005)', async () => {
+	test.fixme( 'administrator sees the product search find published products only', async () => {
 		// Given products Hoodie and Hoodie Draft, the second a draft
 		// When I type "Hoodie" in the product picker
 		// Then Hoodie is offered and Hoodie Draft is not
@@ -118,7 +118,7 @@ test.describe( 'Role limits', () => {
 		// Then Clothing is offered
 	} );
 
-	test.fixme( 'shop manager cannot save a role (T005)', async () => {
+	test.fixme( 'shop manager cannot save a role', async () => {
 		// Given a user with the Shop manager role
 		// When that user posts the role form to admin-post.php with a valid nonce
 		// Then the save is refused and the role limits are unchanged

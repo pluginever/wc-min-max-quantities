@@ -85,7 +85,7 @@ class SettingsTest extends TestCase {
 	// Why: fields would show out of order, or the position setting could not be chosen.
 	public function testFieldOrderAndPositionOptions(): void {
 		if ( PHP_VERSION_ID < 80000 ) {
-			$this->markTestSkipped( 'T004: the framework sorts fields with uasort on an equal priority (b8 Services/Settings.php:93), which is unstable before PHP 8.0, so PHP 7.4 shows the fields out of order.' );
+			$this->markTestSkipped( 'the framework sorts fields with uasort on an equal priority (b8 Services/Settings.php:93), which is unstable before PHP 8.0, so PHP 7.4 shows the fields out of order.' );
 		}
 
 		$settings = $this->settings();

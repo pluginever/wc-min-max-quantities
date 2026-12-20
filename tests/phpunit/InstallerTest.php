@@ -47,7 +47,7 @@ class InstallerTest extends TestCase {
 	// Breaks: install() overwriting the version before update() reads it.
 	// Why: an owner upgrading from an old version loses every limit.
 	public function testAnOldSiteRunsItsUpdatesOnInit(): void {
-		$this->markTestSkipped( 'T004: check_update() calls install() first, which stamps 2.4.4, so update() reads 2.4.4 and runs no routine.' );
+		$this->markTestSkipped( 'check_update() calls install() first, which stamps 2.4.4, so update() reads 2.4.4 and runs no routine.' );
 
 		$this->set_db_version( '1.1.0' );
 		update_option( 'wc_min_max_quantities_settings', array( 'general_min_product_quantity' => 4 ) );
@@ -80,7 +80,7 @@ class InstallerTest extends TestCase {
 	// Breaks: the map changed.
 	// Why: a 1.0.x store's minimum and maximum order quantity would become a maximum order amount.
 	public function testUpdate110SettingsMapsTheOldKeys(): void {
-		$this->markTestSkipped( 'T004: Installer.php:190-191 maps min_cart_total_quantity and max_cart_total_quantity to general_max_order_amount.' );
+		$this->markTestSkipped( 'Installer.php:190-191 maps min_cart_total_quantity and max_cart_total_quantity to general_max_order_amount.' );
 
 		update_option( 'wc_minmax_quantity_general_settings', array( 'min_product_quantity' => '3', 'max_cart_price' => '7' ) );
 		update_option( 'wc_minmax_quantity_advanced_settings', array( 'min_cart_total_quantity' => '11' ) );

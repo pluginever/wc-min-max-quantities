@@ -51,7 +51,7 @@ class FunctionsTest extends TestCase {
 	// Breaks: reading $user->roles when get_user_by() returns false.
 	// Why: any code calling the function for a visitor that is not signed in would warn, or fatal on PHP 8 with strict handlers.
 	public function testGuestGetsDefaultRoleLimitsWithoutNotice(): void {
-		$this->markTestSkipped( 'T005: includes/functions.php:79 reads $user->roles on false for a guest.' );
+		$this->markTestSkipped( 'includes/functions.php:79 reads $user->roles on false for a guest.' );
 		$this->factories->role_limits( 'customer', array( 'enable_limits' => 'yes', 'min_qty' => '3' ) );
 		wp_set_current_user( 0 );
 

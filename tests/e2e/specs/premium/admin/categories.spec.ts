@@ -101,7 +101,7 @@ test.describe( 'Category fields', () => {
 		// Then the minimum of 4 is still saved
 	} );
 
-	test.fixme( 'administrator renames a category by Quick Edit and keeps its limits (T005)', async () => {
+	test.fixme( 'administrator renames a category by Quick Edit and keeps its limits', async () => {
 		// Given Bulk has Product limits and Category limits ticked
 		// When I rename it with Quick Edit on the categories list
 		// Then both switches are still ticked

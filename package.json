@@ -2,10 +2,41 @@
 	"name": "wc-min-max-quantities",
 	"version": "2.4.6",
 	"private": true,
+	"sideEffects": [
+		"*.css",
+		"*.scss"
+	],
+	"imports": {
+		"#app": "./src/admin/app/app.ts",
+		"#store": "./src/admin/store.ts"
+	},
+	"dependencies": {
+		"@byteever/data": "^0.2.1",
+		"@byteever/router": "^0.2.1",
+		"@byteever/ui": "^0.2.1"
+	},
+	"devDependencies": {
+		"@byteever/scripts": "^4.1.0",
+		"@playwright/test": "^1.66.1",
+		"@types/react": "^18.3.31",
+		"@types/react-dom": "^18.3.7",
+		"@wordpress/api-fetch": "^7.57.0",
+		"@wordpress/data": "^10.57.0",
+		"@wordpress/dom-ready": "^4.57.0",
+		"@wordpress/e2e-test-utils-playwright": "^3.5.1",
+		"@wordpress/element": "^9.0.0",
+		"@wordpress/env": "^12.4.1",
+		"@wordpress/i18n": "^6.30.0",
+		"@wordpress/scripts": "^38.0.1",
+		"@wordpress/url": "^4.57.0",
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1",
+		"rimraf": "^6.1.3"
+	},
 	"scripts": {
-		"css": "sass assets/src:assets/build",
-		"start": "npm run css -- --watch",
-		"build": "npm run css -- --style=compressed --no-source-map",
+		"prebuild": "rimraf build",
+		"start": "byteever-scripts start",
+		"build": "byteever-scripts build",
 		"update": "npx npm-check-updates -u && npm i",
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop",
@@ -16,14 +47,14 @@
 		"test:e2e:pro": "npm run test:e2e -- --project \"pro:*\" && npm run test:e2e -- --project \"pro-blocks:*\"",
 		"test:smoke": "npm run test:e2e -- --grep @smoke --project \"free:*\" && npm run test:e2e -- --grep @smoke --project \"pro:*\"",
 		"lint:js": "byteever-scripts lint-js",
-		"format": "byteever-scripts format"
+		"format": "byteever-scripts format",
+		"lint:css": "byteever-scripts lint-style \"src/**/*.scss\"",
+		"typecheck": "tsc --noEmit"
 	},
-	"devDependencies": {
-		"@byteever/scripts": "^4.1.0",
-		"@playwright/test": "^1.66.1",
-		"@wordpress/e2e-test-utils-playwright": "^3.5.1",
-		"@wordpress/env": "^12.4.1",
-		"@wordpress/scripts": "^38.0.1",
-		"sass": "^2.2.0"
+	"byteever": {
+		"entries": {
+			"admin": "./src/admin/index.ts",
+			"product-data": "./src/product-data/index.ts"
+		}
 	}
 }

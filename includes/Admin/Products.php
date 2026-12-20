@@ -3,35 +3,41 @@
 namespace PluginEver\MinMaxQuantities\Admin;
 
 use PluginEver\MinMaxQuantities\B8\Component;
+use PluginEver\MinMaxQuantities\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Class MetaBoxes
+ * Handles the limit fields on the product screen.
  *
- * @since 1.0.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities\Admin
+ *
+ * @extends Component<Plugin>
  */
-class MetaBoxes extends Component {
+class Products extends Component {
 
 	/**
 	 * Register hooks.
 	 *
-	 * @since 2.3.2
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'write_tab_options' ) );
+		add_action( 'woocommerce_product_options_general_product_data', array( $this, 'render_fields' ) );
+		add_action( 'woocommerce_process_product_meta', array( $this, 'save_fields' ) );
 	}
 
 	/**
-	 * Add tab content in product edit page
+	 * Render the limit fields in the General tab.
 	 *
-	 * @since  1.0.0
+	 * @since 3.0.0
 	 * @return void
 	 */
-	public static function write_tab_options() {
+	public function render_fields(): void {
 		global $post;
+
+		$this->app->scripts->enqueue_script( 'wcmmq-product-data', 'product-data.js', array(), true );
 		?>
 		<div class="options_group wcmmq-product-settings">
 			<?php
@@ -53,8 +59,8 @@ class MetaBoxes extends Component {
 			do_action( 'wc_min_max_quantities_before_override_settings' );
 
 			$settings = get_post_meta( $post->ID, '_wcmmq_enable', true );
-			$css      = 'yes' === $settings ? '' : 'display:none;';
-			echo '<div class="wcmmq-override-settings" style="' . esc_attr( $css ) . '">';
+			$class    = 'yes' === $settings ? '' : ' hidden';
+			echo '<div class="wcmmq-override-settings' . esc_attr( $class ) . '">';
 
 			do_action( 'wc_min_max_quantities_override_settings_top' );
 
@@ -102,30 +108,35 @@ class MetaBoxes extends Component {
 			echo '</div>';
 
 			do_action( 'wc_min_max_quantities_after_override_settings' );
-
-			$js = "
-			jQuery( function( $ ) {
-				$( '.wcmmq-product-settings' ).on( 'change', '#_wcmmq_enable', function() {
-					var wrapper  = $( this ).closest( 'div' ).find( '.wcmmq-override-settings' );
-					if( $( this ).is(':checked') ){
-						wrapper.show();
-					}else{
-						wrapper.hide();
-					}
-				});
-
-				$( '.wcmmq-product-settings #_wcmmq_enable' ).trigger( 'change' );
-			});
-		";
-
-			if ( function_exists( 'wc_enqueue_js' ) ) {
-				wc_enqueue_js( $js );
-			} else {
-				WC()->add_inline_js( $js );
-			}
-
 			?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Save the limit fields.
+	 *
+	 * @since 3.0.0
+	 * @param int $product_id Product ID.
+	 * @return void
+	 */
+	public function save_fields( int $product_id ): void {
+		$nonce   = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_key( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
+		$product = wc_get_product( $product_id );
+
+		if ( ! $product || ! wp_verify_nonce( $nonce, 'woocommerce_save_data' ) ) {
+			return;
+		}
+
+		foreach ( array( '_wcmmq_min_qty', '_wcmmq_max_qty', '_wcmmq_step' ) as $key ) {
+			$value = isset( $_POST[ $key ] ) ? floatval( wp_unslash( $_POST[ $key ] ) ) : 0.0;
+			$product->update_meta_data( $key, (string) $value );
+		}
+
+		foreach ( array( '_wcmmq_disable', '_wcmmq_enable' ) as $key ) {
+			$product->update_meta_data( $key, isset( $_POST[ $key ] ) ? 'yes' : 'no' );
+		}
+
+		$product->save();
 	}
 }

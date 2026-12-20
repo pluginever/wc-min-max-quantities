@@ -165,7 +165,7 @@ class Installer extends B8\Component {
 			}
 		}
 
-		// Known defect, repaired by T004: the two quantity keys land on the maximum order amount.
+		// Known defect: the two quantity keys land on the maximum order amount.
 		$advanced_keys = array(
 			'min_cart_total_price'    => 'general_min_order_amount',
 			'max_cart_total_price'    => 'general_max_order_amount',

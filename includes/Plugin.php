@@ -30,6 +30,7 @@ final class Plugin extends B8\App {
 	protected array $components = array(
 		Installer::class,
 		Cart::class,
+		Admin\Admin::class,
 		Integrations\Integrations::class,
 		RestAPI\Routes::class,
 	);
@@ -100,10 +101,18 @@ final class Plugin extends B8\App {
 		$plugin_links = array( 'settings' => $settings );
 
 		if ( ! $this->is_pro_active() ) {
+			$upgrade_url = add_query_arg(
+				array(
+					'utm_source' => 'plugin',
+					'utm_medium' => 'plugins',
+				),
+				$this->upgrade_url
+			);
+
 			$plugin_links['go_pro'] = sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer"><strong>%s</strong></a>',
-				esc_url( $this->upgrade_url ),
-				esc_html__( 'Go Pro', 'wc-min-max-quantities' )
+				esc_url( $upgrade_url ),
+				esc_html__( 'Get Pro', 'wc-min-max-quantities' )
 			);
 		}
 

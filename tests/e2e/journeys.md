@@ -167,20 +167,20 @@ Each `add_action` and `add_filter` in `includes/` of both plugins.
 | pro | wc_min_max_quantities_advanced_settings (Admin/Settings.php:37) | J58, J61, J68, J74 |
 | pro | wc_min_max_quantities_settings_roles (Admin/Settings.php:38) | J69 |
 | pro | wc_min_max_quantities_translations_settings (Admin/Settings.php:39) | J72 |
-| pro | wcfm_product_manage_fields_pricing (Integrations/WCFMP.php:31) | PHPUnit (T002) |
-| pro | after_wcfm_products_manage_pricing_fields (Integrations/WCFMP.php:32) | PHPUnit (T002) |
-| pro | after_wcfm_products_manage_meta_save (Integrations/WCFMP.php:33) | PHPUnit (T002) |
+| pro | wcfm_product_manage_fields_pricing (Integrations/WCFMP.php:31) | PHPUnit |
+| pro | after_wcfm_products_manage_pricing_fields (Integrations/WCFMP.php:32) | PHPUnit |
+| pro | after_wcfm_products_manage_meta_save (Integrations/WCFMP.php:33) | PHPUnit |
 | pro | admin_post_wcmmq_save_role (Admin/Actions.php:28) | J69 |
-| pro | wp_ajax_wcmmq_pro_search_products (Admin/Actions.php:29) | PHPUnit (T002); the browser does not walk this |
-| pro | wp_ajax_wcmmq_pro_search_categories (Admin/Actions.php:30) | PHPUnit (T002); the browser does not walk this |
-| pro | created_term (Admin/Actions.php:31) | PHPUnit (T002); the browser does not walk this |
+| pro | wp_ajax_wcmmq_pro_search_products (Admin/Actions.php:29) | PHPUnit; the browser does not walk this |
+| pro | wp_ajax_wcmmq_pro_search_categories (Admin/Actions.php:30) | PHPUnit; the browser does not walk this |
+| pro | created_term (Admin/Actions.php:31) | PHPUnit; the browser does not walk this |
 | pro | edit_term (Admin/Actions.php:32) | J70 |
-| pro | woocommerce_process_product_meta (Admin/Actions.php:33) | PHPUnit (T002) for the save; J65 and J66 check the stored values on the storefront |
+| pro | woocommerce_process_product_meta (Admin/Actions.php:33) | PHPUnit for the save; J65 and J66 check the stored values on the storefront |
 | pro | woocommerce_save_product_variation (Admin/Actions.php:34) | J71 |
-| pro | mvx_frontend_dashboard_product_options_pricing (Integrations/MultiVendorX.php:30) | PHPUnit (T002) |
-| pro | mvx_process_product_object (Integrations/MultiVendorX.php:31) | PHPUnit (T002) |
+| pro | mvx_frontend_dashboard_product_options_pricing (Integrations/MultiVendorX.php:30) | PHPUnit |
+| pro | mvx_process_product_object (Integrations/MultiVendorX.php:31) | PHPUnit |
 | pro | product_cat_edit_form_fields (Admin/MetaBoxes.php:30) | J70 |
-| pro | product_cat_add_form_fields (Admin/MetaBoxes.php:31) | PHPUnit (T002); the browser does not walk this |
-| pro | wc_min_max_quantities_override_settings_bottom (Admin/MetaBoxes.php:32) | J39 in the pro state draws the panel; the save is PHPUnit (T002) |
-| pro | wc_min_max_quantities_after_override_settings (Admin/MetaBoxes.php:33) | J39 in the pro state draws the panel; the save is PHPUnit (T002) |
+| pro | product_cat_add_form_fields (Admin/MetaBoxes.php:31) | PHPUnit; the browser does not walk this |
+| pro | wc_min_max_quantities_override_settings_bottom (Admin/MetaBoxes.php:32) | J39 in the pro state draws the panel; the save is PHPUnit |
+| pro | wc_min_max_quantities_after_override_settings (Admin/MetaBoxes.php:33) | J39 in the pro state draws the panel; the save is PHPUnit |
 | pro | woocommerce_product_after_variable_attributes (Admin/MetaBoxes.php:34) | J71 |

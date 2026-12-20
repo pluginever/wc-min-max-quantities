@@ -84,7 +84,7 @@ class CartTest extends TestCase {
 	// Breaks: the rule key lost when the role's limits are sliced from the saved role.
 	// Why: anything that explains a limit (the limits list, M5's Debug Bar) would not know it came from the role.
 	public function testRoleLimitsNameTheirRule(): void {
-		$this->markTestSkipped( 'T005: Cart.php set_product_limits sets rule to role, then returns wp_array_slice_assoc of the saved role, which has no rule key.' );
+		$this->markTestSkipped( 'Cart.php set_product_limits sets rule to role, then returns wp_array_slice_assoc of the saved role, which has no rule key.' );
 
 		$product = $this->factories->simple_product();
 		$this->factories->role_limits( 'customer', array( 'min_qty' => '12' ) );
@@ -606,7 +606,7 @@ class CartTest extends TestCase {
 	 * @dataProvider products_notice_cases
 	 */
 	public function testCategoryProductsNoticeTextIsShown( string $option, string $template, string $expected ): void {
-		$this->markTestSkipped( 'T005: the field saves wcmmq_{min,max}_products_qty_notice but includes/Cart.php:458,468 reads wcmmq_{min,max}_cat_products_notice.' );
+		$this->markTestSkipped( 'the field saves wcmmq_{min,max}_products_qty_notice but includes/Cart.php:458,468 reads wcmmq_{min,max}_cat_products_notice.' );
 		$this->assert_notice_shown( $option, $template, $expected );
 	}
 
@@ -697,7 +697,7 @@ class CartTest extends TestCase {
 	// Breaks: get_option( 'wcmmq_min_qty_notice' ) without a default in check_cart_items.
 	// Why: a store that never opened the translations tab would show an empty error and block checkout with no reason given.
 	public function testUnsavedQuantityNoticesFallBackToTheirDefault(): void {
-		$this->markTestSkipped( 'T005: includes/Cart.php:360,370 read wcmmq_{min,max}_qty_notice with no default; the cart check adds no notice at all.' );
+		$this->markTestSkipped( 'includes/Cart.php:360,370 read wcmmq_{min,max}_qty_notice with no default; the cart check adds no notice at all.' );
 		delete_option( 'wcmmq_min_qty_notice' );
 		update_option( 'wcmmq_min_qty', '3' );
 		$product = $this->factories->simple_product( array( 'name' => 'Widget' ) );

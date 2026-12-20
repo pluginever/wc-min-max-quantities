@@ -75,7 +75,7 @@ class CartTest extends TestCase {
 
 	// Tests: a step that does not divide the maximum leaves the input step at 1.
 	// Breaks: the divisibility check removed.
-	// Why: pinned as today's enforcement; T004 keeps it and only warns on save.
+	// Why: pinned as today's enforcement.
 	public function testAStepThatDoesNotDivideTheMaximumFallsBackToOne(): void {
 		$product = $this->factories->simple_product();
 		$this->set_global_limits( array( 'min_qty' => 0, 'max_qty' => 10, 'step' => 3 ) );
@@ -115,7 +115,7 @@ class CartTest extends TestCase {
 	// Breaks: the grouped type check.
 	// Why: the readme lists grouped products as supported.
 	public function testAGroupedProductDoesNotGetTheStepAsMinimum(): void {
-		$this->markTestSkipped( 'T004: set_quantity_args() checks is_type( \'group\' ), so a grouped product gets min_value = step.' );
+		$this->markTestSkipped( 'set_quantity_args() checks is_type( \'group\' ), so a grouped product gets min_value = step.' );
 
 		$child   = $this->factories->simple_product();
 		$grouped = $this->factories->grouped_product( array( $child->get_id() ) );
@@ -375,7 +375,7 @@ class CartTest extends TestCase {
 	// Breaks: comparing formatted price strings.
 	// Why: the maximum order amount is a free feature.
 	public function testTheOrderMaximumTotalIsCheckedAtAddToCart(): void {
-		$this->markTestSkipped( 'T004: add_to_cart_validation() compares (int) of two HTML price strings, both 0, so the add passes.' );
+		$this->markTestSkipped( 'add_to_cart_validation() compares (int) of two HTML price strings, both 0, so the add passes.' );
 
 		$a = $this->factories->simple_product();
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'max_cart_total' => 50 ) );
@@ -480,7 +480,7 @@ class CartTest extends TestCase {
 	// Breaks: the int cast on the order amounts.
 	// Why: the settings field accepts decimals.
 	public function testTheCartCheckKeepsDecimalOrderAmounts(): void {
-		$this->markTestSkipped( 'T004: min_total is cast to int, so a 49.99 minimum is enforced as 49 and a 49.50 cart passes.' );
+		$this->markTestSkipped( 'min_total is cast to int, so a 49.99 minimum is enforced as 49 and a 49.50 cart passes.' );
 
 		$product = $this->factories->simple_product( array( 'regular_price' => '9.90' ) );
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'min_cart_total' => '49.99' ) );
@@ -490,7 +490,7 @@ class CartTest extends TestCase {
 
 	// Tests: an excluded product is not checked itself but still counts toward the order quantity; an all-excluded cart is not checked.
 	// Breaks: either behaviour changed.
-	// Why: pinned for T004, which decides against the readme.
+	// Why: pinned as today's enforcement.
 	public function testExcludedProductsCountTowardOrderLimitsUnlessTheCartIsAllExcluded(): void {
 		$excluded = $this->factories->simple_product();
 		$normal   = $this->factories->simple_product();
@@ -599,7 +599,7 @@ class CartTest extends TestCase {
 	// Breaks: the cleanup of foreign notices.
 	// Why: other errors are printed by WooCommerce itself, so they show twice.
 	public function testTheCartErrorsPrintOnlyOurNotices(): void {
-		$this->markTestSkipped( 'T004: output_errors() unsets $notice[ $i ] instead of $notices[ $i ], so foreign notices are printed too.' );
+		$this->markTestSkipped( 'output_errors() unsets $notice[ $i ] instead of $notices[ $i ], so foreign notices are printed too.' );
 
 		wcmmq_add_cart_notice( 'Ours.' );
 		wc_add_notice( 'Theirs.', 'error' );

@@ -16,8 +16,7 @@ test.describe( 'Min Max Quantities settings', () => {
 		// Given WooCommerce is active
 		// When I open WooCommerce > Min Max Quantities
 		// Then the settings screen opens at the General tab
-		// And the footer reads "Version" followed by the installed version
-		// And the footer thanks me and links to the wordpress.org review page
+		// And the sidebar reaches the bottom of the screen, with no WordPress footer under it
 	} );
 
 	test.fixme( 'administrator sees only the General tab and the Documentation link in the tab bar', async () => {
@@ -108,13 +107,13 @@ test.describe( 'Min Max Quantities settings', () => {
 		// Then after reloading, the field holds 49.99
 	} );
 
-	test.fixme( 'administrator is told when a step does not divide the maximum (T004)', async () => {
+	test.fixme( 'administrator is told when a step does not divide the maximum', async () => {
 		// Given I am on the General tab
 		// When I enter a maximum quantity of 10 and a step of 3 and save
 		// Then I see a message that the step will be ignored because 10 is not a multiple of 3
 	} );
 
-	test.fixme( 'administrator sees the premium card in the settings sidebar without false claims (T006)', async () => {
+	test.fixme( 'administrator sees the premium card in the settings sidebar without false claims', async () => {
 		// Given Pro is not active
 		// When I open the settings screen
 		// Then the sidebar shows a Premium Features card with a Get Premium button
