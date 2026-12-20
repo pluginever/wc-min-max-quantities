@@ -16,6 +16,7 @@ import { __ } from '@wordpress/i18n';
 import { Logo } from '../components';
 import { vars } from './app';
 import { getUpgradeUrl, upgradeIcon } from './components';
+import AppSidebar from './sidebar';
 
 export default function Root() {
 	useRouteTitle();
@@ -29,7 +30,7 @@ export default function Root() {
 					<Button
 						unstyled
 						href="#/"
-						label={ __( 'Settings', 'wc-min-max-quantities' ) }
+						label={ __( 'Rules', 'wc-min-max-quantities' ) }
 					>
 						<Logo width={ 32 } height={ 32 } />
 					</Button>
@@ -72,6 +73,9 @@ export default function Root() {
 			/>
 			<Layout.Content>
 				<Layout>
+					<Layout.Aside bordered>
+						<AppSidebar />
+					</Layout.Aside>
 					<Layout.Content>
 						<Outlet />
 					</Layout.Content>

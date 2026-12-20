@@ -14,7 +14,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { app, vars } from '../../../app';
+import { app, vars } from '../../app';
 
 const BENEFITS = [
 	__(

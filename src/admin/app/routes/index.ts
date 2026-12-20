@@ -20,8 +20,22 @@ export const routes = [
 		path: '/',
 		position: 9,
 		beforeLoad: () => {
-			throw redirect( { to: '/settings', replace: true } );
+			throw redirect( { to: '/rules', replace: true } );
 		},
+	},
+	{
+		id: 'rules',
+		title: __( 'Rules', 'wc-min-max-quantities' ),
+		path: '/rules',
+		position: 10,
+		lazy: () => import( './rules' ),
+	},
+	{
+		id: 'rules.edit',
+		title: __( 'Rules', 'wc-min-max-quantities' ),
+		path: '/rules/$rule',
+		position: 11,
+		lazy: () => import( './rules/edit' ),
 	},
 	{
 		id: 'settings',
@@ -56,11 +70,17 @@ export const routes = [
 		lazy: () => import( './settings/group' ),
 	},
 	{
-		id: 'settings.accounting',
-		parent: 'settings',
+		id: 'accounting',
 		title: __( 'Accounting', 'wc-min-max-quantities' ),
-		path: 'accounting',
-		position: 150,
-		lazy: () => import( './settings/accounting' ),
+		path: '/accounting',
+		position: 9040,
+		lazy: () => import( './accounting' ),
+	},
+	{
+		id: 'upgrade',
+		title: __( 'Upgrade to Pro', 'wc-min-max-quantities' ),
+		path: '/upgrade',
+		position: 9050,
+		lazy: () => import( './upgrade' ),
 	},
 ];

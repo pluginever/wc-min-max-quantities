@@ -25,9 +25,10 @@ class Settings extends B8\Settings {
 
 		return array(
 			'general'  => array(
-				'title'       => __( 'Settings', 'wc-min-max-quantities' ),
+				'title'       => __( 'General', 'wc-min-max-quantities' ),
 				'description' => __( 'Limits for each product and for the whole cart.', 'wc-min-max-quantities' ),
 				'icon'        => $this->app->assets_url( 'icons/general.svg' ),
+				'parent'      => 'settings',
 				'priority'    => 10,
 				'fields'      => array(
 					'product_limits' => array(
@@ -115,6 +116,7 @@ class Settings extends B8\Settings {
 				'title'       => __( 'Advanced', 'wc-min-max-quantities' ),
 				'description' => __( 'What happens to your data when the plugin is deleted.', 'wc-min-max-quantities' ),
 				'icon'        => $this->app->assets_url( 'icons/advanced.svg' ),
+				'parent'      => 'settings',
 				'priority'    => 200,
 				'fields'      => array(
 					'data'        => array(
