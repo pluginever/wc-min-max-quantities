@@ -128,7 +128,7 @@ class Settings extends Controller {
 		$changed = array_diff_assoc( $limits, $stored );
 		$errors  = array();
 
-		foreach ( array( 'qty', 'cart_qty', 'cart_total' ) as $limit ) {
+		foreach ( array( 'qty', 'total', 'cart_qty', 'cart_total' ) as $limit ) {
 			$minimum = "min_{$limit}";
 			$maximum = "max_{$limit}";
 

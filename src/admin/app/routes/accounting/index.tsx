@@ -67,9 +67,12 @@ const BENEFIT_COLUMNS = 'repeat( auto-fit, minmax( min( 100%, 300px ), 1fr ) )';
 
 const SCREENSHOT = { overflow: 'hidden' };
 
+// Kept outside the screen: canInstallAccounting stays as the page loaded it.
+let wasInstalled = false;
+
 export default function Accounting() {
 	const [ installing, setInstalling ] = useState( false );
-	const [ installed, setInstalled ] = useState( false );
+	const [ installed, setInstalled ] = useState( wasInstalled );
 
 	const install = async () => {
 		setInstalling( true );
@@ -80,6 +83,7 @@ export default function Accounting() {
 				method: 'POST',
 				data: { slug: 'wp-ever-accounting', status: 'active' },
 			} );
+			wasInstalled = true;
 			setInstalled( true );
 			app.toast.success(
 				__( 'Ever Accounting is ready.', 'wc-min-max-quantities' )

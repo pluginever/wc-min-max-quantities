@@ -43,7 +43,16 @@ const COLUMNS: DataTableColumn< Row >[] = [
 		width: 96,
 		render: ( free: boolean ) => (
 			<Text muted={ ! free }>
-				<Icon icon={ free ? check : minus } size={ 16 } />
+				<Icon
+					icon={ free ? check : minus }
+					size={ 16 }
+					role="img"
+					aria-label={
+						free
+							? __( 'Included', 'wc-min-max-quantities' )
+							: __( 'Not included', 'wc-min-max-quantities' )
+					}
+				/>
 			</Text>
 		),
 	},
@@ -54,7 +63,12 @@ const COLUMNS: DataTableColumn< Row >[] = [
 		width: 96,
 		render: () => (
 			<Text intent="promo">
-				<Icon icon={ check } size={ 16 } />
+				<Icon
+					icon={ check }
+					size={ 16 }
+					role="img"
+					aria-label={ __( 'Included', 'wc-min-max-quantities' ) }
+				/>
 			</Text>
 		),
 	},
@@ -127,9 +141,11 @@ export default function Upgrade() {
 											<Badge key={ line }>{ line }</Badge>
 										) ) }
 										<Icon icon={ arrowRight } size={ 16 } />
-										<Badge intent="promo">
-											{ situation.then }
-										</Badge>
+										{ situation.then.map( ( line ) => (
+											<Badge key={ line } intent="promo">
+												{ line }
+											</Badge>
+										) ) }
 									</Stack>
 								</Feature.Footer>
 							</Feature.Body>

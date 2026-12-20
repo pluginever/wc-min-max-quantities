@@ -20,7 +20,7 @@ export const SITUATIONS: {
 	title: string;
 	description: string;
 	when: string[];
-	then: string;
+	then: string[];
 }[] = [
 	{
 		id: 'cases',
@@ -31,7 +31,10 @@ export const SITUATIONS: {
 			'wc-min-max-quantities'
 		),
 		when: [ __( 'Category is Wine', 'wc-min-max-quantities' ) ],
-		then: __( 'Sell in sixes', 'wc-min-max-quantities' ),
+		then: [
+			__( 'Sell in sixes', 'wc-min-max-quantities' ),
+			__( 'Counted together', 'wc-min-max-quantities' ),
+		],
 	},
 	{
 		id: 'wholesale',
@@ -45,7 +48,7 @@ export const SITUATIONS: {
 			__( 'Role is Wholesale', 'wc-min-max-quantities' ),
 			__( 'Category is T-shirts', 'wc-min-max-quantities' ),
 		],
-		then: __( 'Minimum 50', 'wc-min-max-quantities' ),
+		then: [ __( 'Minimum 50', 'wc-min-max-quantities' ) ],
 	},
 	{
 		id: 'release',
@@ -59,7 +62,7 @@ export const SITUATIONS: {
 			__( 'Category is Sneakers', 'wc-min-max-quantities' ),
 			__( 'Country is Germany', 'wc-min-max-quantities' ),
 		],
-		then: __( 'Maximum 2', 'wc-min-max-quantities' ),
+		then: [ __( 'Maximum 2', 'wc-min-max-quantities' ) ],
 	},
 	{
 		id: 'weekend',
@@ -73,7 +76,10 @@ export const SITUATIONS: {
 			__( 'Day is Saturday', 'wc-min-max-quantities' ),
 			__( 'Cart is under 200', 'wc-min-max-quantities' ),
 		],
-		then: __( 'Minimum 6', 'wc-min-max-quantities' ),
+		then: [
+			__( 'Minimum 6', 'wc-min-max-quantities' ),
+			__( 'Counted together', 'wc-min-max-quantities' ),
+		],
 	},
 ];
 

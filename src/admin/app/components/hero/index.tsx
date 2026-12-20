@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { Heading, Stack, Text } from '@byteever/ui';
+import { Stack, Text } from '@byteever/ui';
 import type { ReactNode } from 'react';
 
 /**
@@ -46,13 +46,14 @@ export function Hero( {
 					<Text weight="semibold" muted>
 						{ eyebrow }
 					</Text>
-					<Heading
+					<Text
+						render={ <h1 /> }
 						weight="semibold"
 						lineHeight="tight"
 						className="wcmmq-hero__title"
 					>
 						{ title }
-					</Heading>
+					</Text>
 					<Text size="lg" muted>
 						{ description }
 					</Text>

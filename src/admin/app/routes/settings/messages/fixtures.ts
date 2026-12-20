@@ -274,8 +274,7 @@ export const FIELDS: SettingsSchema = {
 		),
 		visible: {
 			field: 'enable_product_message',
-			operator: 'eq',
-			value: 'yes',
+			operator: 'is_true',
 		},
 		section: 'product_page',
 	},
@@ -301,8 +300,7 @@ export const FIELDS: SettingsSchema = {
 		],
 		visible: {
 			field: 'enable_product_message',
-			operator: 'eq',
-			value: 'yes',
+			operator: 'is_true',
 		},
 		section: 'product_page',
 	},
@@ -312,8 +310,7 @@ export const FIELDS: SettingsSchema = {
 		default: __( 'Minimum quantity', 'wc-min-max-quantities' ),
 		visible: {
 			field: 'enable_product_message',
-			operator: 'eq',
-			value: 'yes',
+			operator: 'is_true',
 		},
 		section: 'product_page',
 	},
@@ -323,8 +320,7 @@ export const FIELDS: SettingsSchema = {
 		default: __( 'Maximum quantity', 'wc-min-max-quantities' ),
 		visible: {
 			field: 'enable_product_message',
-			operator: 'eq',
-			value: 'yes',
+			operator: 'is_true',
 		},
 		section: 'product_page',
 	},

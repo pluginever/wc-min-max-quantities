@@ -80,7 +80,7 @@ export function RuleScene( { wide }: SceneProps ) {
 		<Cards
 			wide={ wide }
 			label={ __(
-				'A rule that sells wine in cases of six, and a cart that needs one more bottle.',
+				'A rule that sells wine in mixed cases of six, and a cart that needs one more bottle.',
 				'wc-min-max-quantities'
 			) }
 			setup={
@@ -113,6 +113,12 @@ export function RuleScene( { wide }: SceneProps ) {
 						</Text>
 						<Badge intent="promo">
 							{ __( 'Sell in sixes', 'wc-min-max-quantities' ) }
+						</Badge>
+						<Badge intent="promo">
+							{ __(
+								'Counted together',
+								'wc-min-max-quantities'
+							) }
 						</Badge>
 					</Stack>
 				</Stack>

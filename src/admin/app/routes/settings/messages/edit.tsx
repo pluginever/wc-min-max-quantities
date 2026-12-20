@@ -15,7 +15,7 @@ import { circleAlert, Icon, sparkles } from '@byteever/ui/icons';
 /**
  * WordPress dependencies
  */
-import { useRef, useState } from '@wordpress/element';
+import { flushSync, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -28,20 +28,23 @@ import type { Message } from './types';
 type EditProps = {
 	message: Message;
 	value: string;
+	canSave: boolean;
 	onSave: ( text: string ) => Promise< void >;
 	onUpgrade: () => void;
 	onClose: () => void;
 };
 
 /**
- * Get a message as a shopper reads it, with example values in place of its placeholders.
+ * Get a message as a shopper reads it: no HTML tags, example values in place of its placeholders.
  *
  * @since 3.0.0
  * @param {string} text Message text.
  * @return {string} The filled message.
  */
 export function fillMessage( text: string ): string {
-	return text.replace(
+	const { body } = new DOMParser().parseFromString( text, 'text/html' );
+
+	return ( body.textContent ?? '' ).replace(
 		/\{(\w+)\}/g,
 		( tag, name ) => PLACEHOLDERS[ name ]?.example ?? tag
 	);
@@ -54,6 +57,7 @@ export function fillMessage( text: string ): string {
  * @param {EditProps}                 props           Component props.
  * @param {Message}                   props.message   The message.
  * @param {string}                    props.value     The wording in use.
+ * @param {boolean}                   props.canSave   Whether the installed Pro can store the wording.
  * @param {(text: string) => Promise} props.onSave    Called with the new wording.
  * @param {() => void}                props.onUpgrade Called when a free user tries to save.
  * @param {() => void}                props.onClose   Called once the dialog closes.
@@ -62,6 +66,7 @@ export function fillMessage( text: string ): string {
 export default function Edit( {
 	message,
 	value,
+	canSave,
 	onSave,
 	onUpgrade,
 	onClose,
@@ -74,10 +79,11 @@ export default function Edit( {
 		const start = control.current?.selectionStart ?? text.length;
 		const end = control.current?.selectionEnd ?? text.length;
 
-		setText(
-			`${ text.slice( 0, start ) }{${ name }}${ text.slice( end ) }`
-		);
+		const before = `${ text.slice( 0, start ) }{${ name }}`;
+
+		flushSync( () => setText( before + text.slice( end ) ) );
 		control.current?.focus();
+		control.current?.setSelectionRange( before.length, before.length );
 	};
 
 	const submit = () => {
@@ -98,7 +104,8 @@ export default function Edit( {
 			okButtonProps={
 				vars.isPro
 					? {
-							disabled: text === value || ! text.trim(),
+							disabled:
+								! canSave || text === value || ! text.trim(),
 							loading: saving,
 							onClick: submit,
 						}

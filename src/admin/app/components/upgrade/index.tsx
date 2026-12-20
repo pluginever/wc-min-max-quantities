@@ -2,7 +2,7 @@
  * External dependencies
  */
 import { Button, Heading, Modal, Stack, Text } from '@byteever/ui';
-import { sparkles } from '@byteever/ui/icons';
+import { check, Icon, sparkles } from '@byteever/ui/icons';
 import type { IconNode } from '@byteever/ui/icons';
 import type { ReactNode } from 'react';
 
@@ -24,8 +24,8 @@ type UpgradeProps = {
 	description: string;
 	medium: string;
 	content?: string;
+	benefits: string[];
 	visual?: ReactNode;
-	children?: ReactNode;
 	onClose: () => void;
 };
 
@@ -73,8 +73,8 @@ export function getUpgradeUrl( medium: string, content?: string ): string {
  * @param {string}       props.description Why it matters to them.
  * @param {string}       props.medium      The screen or spot that offers Pro.
  * @param {string}       props.content     The module or feature offered there.
+ * @param {string[]}     props.benefits    What they get, one line each.
  * @param {ReactNode}    props.visual      Picture across the top.
- * @param {ReactNode}    props.children    Preview of the feature.
  * @param {() => void}   props.onClose     Called once the dialog closes.
  * @return {Element} The dialog.
  */
@@ -83,8 +83,8 @@ export function Upgrade( {
 	description,
 	medium,
 	content,
+	benefits,
 	visual = <RuleScene wide />,
-	children,
 	onClose,
 }: UpgradeProps ) {
 	return (
@@ -92,7 +92,6 @@ export function Upgrade( {
 			open
 			hideHeader
 			footer={ null }
-			initialFocus={ false }
 			onOpenChange={ ( next ) => ! next && onClose() }
 			contentLabel={ title }
 		>
@@ -109,7 +108,16 @@ export function Upgrade( {
 					</Heading>
 					<Text muted>{ description }</Text>
 				</Stack>
-				{ children }
+				<Stack vertical gap="sm" align="start">
+					{ benefits.map( ( benefit ) => (
+						<Stack key={ benefit } gap="sm" align="start">
+							<Text intent="promo">
+								<Icon icon={ check } size={ 16 } />
+							</Text>
+							<Text>{ benefit }</Text>
+						</Stack>
+					) ) }
+				</Stack>
 				<Stack vertical gap="xs" align="stretch">
 					<Button
 						variant="solid"

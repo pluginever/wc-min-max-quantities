@@ -13,10 +13,9 @@ import {
 	Page,
 	Stack,
 	Switch,
-	Text,
 	type RuleSet,
 } from '@byteever/ui';
-import { check, Icon, listFilter, sparkles, zap } from '@byteever/ui/icons';
+import { Icon, listFilter, sparkles, zap } from '@byteever/ui/icons';
 
 /**
  * WordPress dependencies
@@ -136,19 +135,9 @@ function RuleForm( { id }: RuleFormProps ) {
 					) }
 					medium="rules"
 					content="save"
+					benefits={ BENEFITS }
 					onClose={ () => setOffer( false ) }
-				>
-					<Stack vertical gap="sm" align="start">
-						{ BENEFITS.map( ( benefit ) => (
-							<Stack key={ benefit } gap="sm" align="start">
-								<Text intent="promo">
-									<Icon icon={ check } size={ 16 } />
-								</Text>
-								<Text>{ benefit }</Text>
-							</Stack>
-						) ) }
-					</Stack>
-				</Upgrade>
+				/>
 			) }
 			<Stack vertical gap="lg">
 				<Card>

@@ -12,11 +12,10 @@ import {
 	SettingsForm,
 	Show,
 	Stack,
-	Text,
 	useBeforeUnload,
 	useSettingsForm,
 } from '@byteever/ui';
-import { check, Icon, sparkles } from '@byteever/ui/icons';
+import { sparkles } from '@byteever/ui/icons';
 
 /**
  * WordPress dependencies
@@ -52,7 +51,7 @@ const BENEFITS = [
 export default function Messages() {
 	const [ editing, setEditing ] = useState< Message | null >( null );
 	const [ offer, setOffer ] = useState( false );
-	const { values, isLoading, save } = useSettings(
+	const { fields, values, isLoading, error, save } = useSettings(
 		app.data.store,
 		'messages'
 	);
@@ -62,10 +61,12 @@ export default function Messages() {
 		resetOptions: { keepDirtyValues: true },
 		onSubmit: async ( data ) => {
 			await notifySave( save( data ) );
+			form.reset( data, { keepDirtyValues: false } );
 		},
 	} );
+	const canSave = ! isLoading && Object.keys( fields ).length > 0;
 
-	useBeforeUnload( vars.isPro && form.formState.isDirty );
+	useBeforeUnload( canSave && form.formState.isDirty );
 
 	const getText = ( message: Message ) =>
 		String( values[ message.id ] ?? message.text );
@@ -85,7 +86,7 @@ export default function Messages() {
 						tone="primary"
 						onClick={ form.submit }
 						loading={ form.formState.isSubmitting }
-						disabled={ isLoading || ! form.formState.isDirty }
+						disabled={ ! canSave || ! form.formState.isDirty }
 					>
 						{ __( 'Save changes', 'wc-min-max-quantities' ) }
 					</Button>
@@ -130,6 +131,46 @@ export default function Messages() {
 						) }
 					</Alert>
 				</Show>
+				<Show when={ vars.isPro && Boolean( error ) }>
+					<Alert
+						intent="danger"
+						description={ __(
+							'The messages below are the defaults, not your own. Reload the page to try again.',
+							'wc-min-max-quantities'
+						) }
+					>
+						{ __(
+							'Your messages could not be loaded',
+							'wc-min-max-quantities'
+						) }
+					</Alert>
+				</Show>
+				<Show
+					when={ vars.isPro && ! isLoading && ! error && ! canSave }
+				>
+					<Alert
+						intent="warning"
+						description={
+							<>
+								{ __(
+									'Your version of Pro cannot save messages from this screen. Shoppers keep seeing the wording you already have.',
+									'wc-min-max-quantities'
+								) }{ ' ' }
+								<Link href="plugins.php">
+									{ __(
+										'Update Pro',
+										'wc-min-max-quantities'
+									) }
+								</Link>
+							</>
+						}
+					>
+						{ __(
+							'Update Min Max Quantities Pro to edit messages',
+							'wc-min-max-quantities'
+						) }
+					</Alert>
+				</Show>
 				{ GROUPS.map( ( group ) => (
 					<Card key={ group.id } title={ group.title }>
 						<Card.Section flush>
@@ -141,6 +182,7 @@ export default function Messages() {
 											<Button
 												key="edit"
 												size="small"
+												disabled={ isLoading }
 												aria-label={ sprintf(
 													/* translators: 1: message name, 2: group of limits. */
 													__(
@@ -179,6 +221,7 @@ export default function Messages() {
 				<Edit
 					message={ editing }
 					value={ getText( editing ) }
+					canSave={ canSave }
 					onSave={ ( text ) =>
 						notifySave( save( { [ editing.id ]: text } ) ).then(
 							() => setEditing( null ),
@@ -204,20 +247,10 @@ export default function Messages() {
 					) }
 					medium="messages"
 					content="save"
+					benefits={ BENEFITS }
 					visual={ <MessageScene wide /> }
 					onClose={ () => setOffer( false ) }
-				>
-					<Stack vertical gap="sm" align="start">
-						{ BENEFITS.map( ( benefit ) => (
-							<Stack key={ benefit } gap="sm" align="start">
-								<Text intent="promo">
-									<Icon icon={ check } size={ 16 } />
-								</Text>
-								<Text>{ benefit }</Text>
-							</Stack>
-						) ) }
-					</Stack>
-				</Upgrade>
+				/>
 			) }
 		</Page>
 	);

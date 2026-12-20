@@ -128,6 +128,17 @@ class SettingsTest extends TestCase {
 		$this->assertSame( '<strong>{product_name}</strong> comes in {min_qty}s.', get_option( 'wcmmq_min_qty_notice' ) );
 	}
 
+	// Tests: a maximum product total below the minimum is refused on its own field.
+	// Breaks: 'total' left out of the limits free's get_limit_errors compares.
+	// Why: no quantity could meet both totals, so no shopper could buy the product.
+	public function testMaximumTotalBelowTheMinimumIsRefused(): void {
+		$response = $this->request( 'POST', array( 'min_total' => '50', 'max_total' => '10' ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( array( 'max_total' ), array_keys( $response->get_data()['data']['params'] ) );
+		$this->assertEquals( 0, get_option( 'wcmmq_min_total' ) );
+	}
+
 	// Tests: the multi vendor switch is left out when no vendor plugin is active.
 	// Breaks: the class_exists check in get_general_fields.
 	// Why: the switch would show on stores where it does nothing.
