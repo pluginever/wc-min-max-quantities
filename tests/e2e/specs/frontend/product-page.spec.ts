@@ -123,7 +123,7 @@ test.describe( 'Product page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro' ),
-			"T005, with Pro on: adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
+			"With Pro on:adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
 		);
 
 		const product = await addSimpleProduct( api );
@@ -234,7 +234,7 @@ test.describe( 'Product page', () => {
 		// And the cart keeps 4 items
 	} );
 
-	test.fixme( 'customer cannot add past the maximum order amount (T004)', async () => {
+	test.fixme( 'customer cannot add past the maximum order amount', async () => {
 		// Given a maximum order total of 50 and 40 worth of products in the cart
 		// When I add a product that costs 20
 		// Then I see "The maximum allowed order total is" followed by 50
@@ -252,7 +252,7 @@ test.describe( 'Product page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro' ),
-			"T005, with Pro on: adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
+			"With Pro on:adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
 		);
 
 		const product = await addSimpleProduct( api, {
@@ -313,13 +313,13 @@ test.describe( 'Product page', () => {
 		} );
 	} );
 
-	test.fixme( 'customer sees only one notice for one violation (T004)', async () => {
+	test.fixme( 'customer sees only one notice for one violation', async () => {
 		// Given a global minimum of 3
 		// When I add 1 of a product to the cart
 		// Then the minimum notice appears exactly once
 	} );
 
-	test.fixme( 'customer adding with AJAX and a quantity of 0 does not break the cart (T004)', async () => {
+	test.fixme( 'customer adding with AJAX and a quantity of 0 does not break the cart', async () => {
 		// Given a global minimum of 3
 		// When the product page sends an AJAX add to cart with a quantity of 0
 		// Then the cart does not receive a product whose id is 0 or the quantity
@@ -415,14 +415,14 @@ test.describe( 'Product page', () => {
 		// Then the quantity input reads 3
 	} );
 
-	test.fixme( 'customer can add two variations that together reach the parent minimum (T004)', async () => {
+	test.fixme( 'customer can add two variations that together reach the parent minimum', async () => {
 		// Given a variable product whose parent has a minimum of 4
 		// When I add 2 of the Small variation
 		// And I add 2 of the Large variation
 		// Then both adds succeed with no notice and the cart holds 4
 	} );
 
-	test( 'customer sees each child of a grouped product use its own limits (T004)', async ( {
+	test( 'customer sees each child of a grouped product use its own limits', async ( {
 		api,
 		productPage,
 	} ) => {

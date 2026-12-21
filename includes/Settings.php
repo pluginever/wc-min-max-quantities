@@ -24,13 +24,17 @@ class Settings extends B8\Settings {
 		$blank = __( 'Leave it at 0 for no limit.', 'wc-min-max-quantities' );
 
 		return array(
-			'general' => array(
-				'title'  => __( 'General', 'wc-min-max-quantities' ),
-				'fields' => array(
+			'general'  => array(
+				'title'       => __( 'General', 'wc-min-max-quantities' ),
+				'description' => __( 'Limits for each product and for the whole cart.', 'wc-min-max-quantities' ),
+				'icon'        => $this->app->assets_url( 'icons/general.svg' ),
+				'parent'      => 'settings',
+				'priority'    => 10,
+				'fields'      => array(
 					'product_limits' => array(
-						'type'  => 'section',
-						'title' => __( 'Product Limits', 'wc-min-max-quantities' ),
-						'help'  => __( 'Set the minimum and maximum limits for products. Restrictions will be applied to every product individually.', 'wc-min-max-quantities' ),
+						'type'        => 'section',
+						'title'       => __( 'Product Limits', 'wc-min-max-quantities' ),
+						'description' => __( 'Set the minimum and maximum limits for products. Restrictions will be applied to every product individually.', 'wc-min-max-quantities' ),
 					),
 					'min_qty'        => array(
 						'type'     => 'number',
@@ -60,9 +64,9 @@ class Settings extends B8\Settings {
 						'section'  => 'product_limits',
 					),
 					'cart_limits'    => array(
-						'type'  => 'section',
-						'title' => __( 'Cart Limits', 'wc-min-max-quantities' ),
-						'help'  => __( 'Set the minimum and maximum limits for the order. Restrictions will be applied to the order total.', 'wc-min-max-quantities' ),
+						'type'        => 'section',
+						'title'       => __( 'Cart Limits', 'wc-min-max-quantities' ),
+						'description' => __( 'Set the minimum and maximum limits for the order. Restrictions will be applied to the order total.', 'wc-min-max-quantities' ),
 					),
 					'min_cart_qty'   => array(
 						'type'     => 'number',
@@ -105,6 +109,30 @@ class Settings extends B8\Settings {
 						'step'     => 'any',
 						'sanitize' => 'number',
 						'section'  => 'cart_limits',
+					),
+				),
+			),
+			'advanced' => array(
+				'title'       => __( 'Advanced', 'wc-min-max-quantities' ),
+				'description' => __( 'What happens to your data when the plugin is deleted.', 'wc-min-max-quantities' ),
+				'icon'        => $this->app->assets_url( 'icons/advanced.svg' ),
+				'parent'      => 'settings',
+				'priority'    => 200,
+				'fields'      => array(
+					'data'        => array(
+						'type'        => 'section',
+						'title'       => __( 'Danger zone', 'wc-min-max-quantities' ),
+						'description' => __( 'Removed data cannot be recovered.', 'wc-min-max-quantities' ),
+						'intent'      => 'danger',
+					),
+					'delete_data' => array(
+						'type'       => 'switch',
+						'label'      => __( 'Uninstall', 'wc-min-max-quantities' ),
+						'help'       => __( 'Deletes every limit and setting. Deactivating the plugin leaves everything in place.', 'wc-min-max-quantities' ),
+						'default'    => 'no',
+						'sanitize'   => 'yes_no',
+						'section'    => 'data',
+						'capability' => 'manage_options',
 					),
 				),
 			),

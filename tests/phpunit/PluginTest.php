@@ -44,10 +44,10 @@ class PluginTest extends TestCase {
 		$this->assertSame( 20, has_action( 'woocommerce_check_cart_items', array( 'PluginEver\MinMaxQuantities\Cart', 'check_cart_items' ) ) );
 	}
 
-	// Tests: the Plugins screen row gets Settings first and Go Pro while Pro is inactive, and no Go Pro once Pro is active.
+	// Tests: the Plugins screen row gets Settings first and Get Pro while Pro is inactive, and no Get Pro once Pro is active.
 	// Breaks: plugin_action_links unhooked or the Pro check inverted.
-	// Why: Settings is how owners find the screen; Go Pro must vanish for paying customers.
-	public function testTheActionLinksShowSettingsAndGoProOnlyWithoutPro(): void {
+	// Why: Settings is how owners find the screen; Get Pro must vanish for paying customers.
+	public function testTheActionLinksShowSettingsAndGetProOnlyWithoutPro(): void {
 		$links = apply_filters( 'plugin_action_links_' . plugin_basename( WCMMQ_FILE ), array( 'deactivate' => 'x' ) );
 		$this->assertSame( array( 'settings', 'go_pro', 'deactivate' ), array_keys( $links ) );
 		$this->assertStringContainsString( 'page=wc-min-max-quantities', $links['settings'] );
@@ -69,18 +69,14 @@ class PluginTest extends TestCase {
 	// Breaks: Admin dropped from the components, its is_admin() check inverted, or a child component dropped.
 	// Why: the admin tests register components themselves; this proves the plugin does it too.
 	public function testTheAdminBootAttachesEveryAdminComponent(): void {
-		$this->assertFalse( $this->hooked( 'admin_init', 'PluginEver\\MinMaxQuantities\\Admin\\Notices' ) );
+		$this->assertFalse( $this->hooked( 'admin_menu', 'PluginEver\\MinMaxQuantities\\Admin\\Menu' ) );
 		set_current_screen( 'dashboard' );
 		do_action( 'woocommerce_loaded' );
 
 		$expected = array(
-			'Admin'     => array( 'admin_enqueue_scripts', 'enqueue_scripts' ),
-			'Menu'      => array( 'admin_menu', 'register_menu' ),
-			'Settings'  => array( 'wc_min_max_quantities_admin_pages', '' ),
-			'MetaBoxes' => array( 'woocommerce_product_options_general_product_data', '' ),
-			'Actions'   => array( 'woocommerce_process_product_meta', '' ),
-			'Notices'   => array( 'admin_init', 'admin_notices' ),
-			'Feedback'  => array( 'wp_ajax_wc_min_max_quantities_feedback', '' ),
+			'Admin'    => array( 'admin_enqueue_scripts', 'enqueue_scripts' ),
+			'Menu'     => array( 'admin_menu', 'register_menu' ),
+			'Products' => array( 'woocommerce_process_product_meta', 'save_fields' ),
 		);
 		foreach ( $expected as $class => $hook ) {
 			$this->assertNotFalse( $this->hooked( $hook[0], 'PluginEver\\MinMaxQuantities\\Admin\\' . $class, $hook[1] ), $class );
@@ -94,6 +90,6 @@ class PluginTest extends TestCase {
 		set_current_screen( 'front' );
 		do_action( 'woocommerce_loaded' );
 
-		$this->assertFalse( $this->hooked( 'admin_init', 'PluginEver\\MinMaxQuantities\\Admin\\Notices' ) );
+		$this->assertFalse( $this->hooked( 'admin_menu', 'PluginEver\\MinMaxQuantities\\Admin\\Menu' ) );
 	}
 }

@@ -4,7 +4,7 @@
 namespace PluginEver\MinMaxQuantities\Tests\Premium;
 
 /**
- * Tests for the global functions in includes/functions.php.
+ * Tests for the deprecated functions, which answer from the limits service.
  *
  * @since   1.3.2
  * @package PluginEver\MinMaxQuantities\Tests\Premium
@@ -51,7 +51,6 @@ class FunctionsTest extends TestCase {
 	// Breaks: reading $user->roles when get_user_by() returns false.
 	// Why: any code calling the function for a visitor that is not signed in would warn, or fatal on PHP 8 with strict handlers.
 	public function testGuestGetsDefaultRoleLimitsWithoutNotice(): void {
-		$this->markTestSkipped( 'T005: includes/functions.php:79 reads $user->roles on false for a guest.' );
 		$this->factories->role_limits( 'customer', array( 'enable_limits' => 'yes', 'min_qty' => '3' ) );
 		wp_set_current_user( 0 );
 
@@ -125,5 +124,24 @@ class FunctionsTest extends TestCase {
 
 		update_option( 'wcmmq_ignore_category_limits', 'yes' );
 		$this->assertFalse( wcmmq_pro_get_category_limits( $category ) );
+	}
+
+	// Tests: a guest gets no role limits, even when a filter enables them by default.
+	// Breaks: the guest check in get_role_limits() going missing.
+	// Why: role limits are for customers with a role, so a guest keeps the store's limits.
+	public function testGuestHasNoRoleLimits(): void {
+		add_filter(
+			'wc_min_max_quantities_default_role_limits',
+			static function ( $limits ) {
+				$limits['enable_limits'] = 'yes';
+				return $limits;
+			}
+		);
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 'no', wc_min_max_quantities()->pro_limits->get_role_limits()['enable_limits'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
+		$this->assertSame( 'yes', wc_min_max_quantities()->pro_limits->get_role_limits()['enable_limits'] );
 	}
 }

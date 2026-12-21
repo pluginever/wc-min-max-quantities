@@ -1,6 +1,7 @@
 includes:
 	- phpstan-baseline.neon
 	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+	- vendor/phpstan/phpstan-deprecation-rules/rules.neon
 
 parameters:
 	treatPhpDocTypesAsCertain: false
@@ -25,3 +26,9 @@ parameters:
 	scanFiles:
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 	reportUnmatchedIgnoredErrors: true
+	ignoreErrors:
+		# Pro binds these services and is not installed during analysis.
+		-
+			message: '#\$(pro_limits|rules) contains unknown class#'
+			identifier: class.notFound
+			path: includes/Plugin.php

@@ -80,19 +80,17 @@ class CartTest extends TestCase {
 		$this->assertEquals( 12, $limits['min_qty'] );
 	}
 
-	// Tests: limits that come from a role say so in their rule.
-	// Breaks: the rule key lost when the role's limits are sliced from the saved role.
-	// Why: anything that explains a limit (the limits list, M5's Debug Bar) would not know it came from the role.
+	// Tests: limits that come from a converted role say they came from a rule.
+	// Breaks: the rule key lost when a rule's limits are applied.
+	// Why: anything that explains a limit (the limits list, M5's Debug Bar) would not know where it came from.
 	public function testRoleLimitsNameTheirRule(): void {
-		$this->markTestSkipped( 'T005: Cart.php set_product_limits sets rule to role, then returns wp_array_slice_assoc of the saved role, which has no rule key.' );
-
 		$product = $this->factories->simple_product();
 		$this->factories->role_limits( 'customer', array( 'min_qty' => '12' ) );
 		$this->factories->sign_in( 'customer' );
 		$limits = array( 'step' => 0, 'min_qty' => 2, 'max_qty' => 0, 'rule' => 'global', 'min_total' => 0, 'max_total' => 0 );
 
 		$limits = apply_filters( 'wc_min_max_quantities_product_limits', $limits, $product->get_id(), 0 );
-		$this->assertSame( 'role', $limits['rule'] );
+		$this->assertSame( 'rule', $limits['rule'] );
 	}
 
 	// Tests: the cart limits filter gives a signed-in customer the cart limits of their role.
@@ -104,18 +102,31 @@ class CartTest extends TestCase {
 		$limits = array( 'min_qty' => 0, 'max_qty' => 0, 'min_total' => 0, 'max_total' => 0, 'rule' => 'global' );
 
 		$limits = apply_filters( 'wc_min_max_quantities_cart_limits', $limits );
-		$this->assertSame( array( 4, 'role' ), array( $limits['min_qty'], $limits['rule'] ) );
+		$this->assertSame( array( 4, 'rule' ), array( $limits['min_qty'], $limits['rule'] ) );
 	}
 
 	// Tests: the category limits filter drops category limits for a role set to ignore them, and keeps them otherwise.
-	// Breaks: apply_category_limits no longer hooked to wc_min_max_quantity_pro_category_limits.
+	// Breaks: apply_category_limits no longer hooked to wc_min_max_quantities_pro_category_limits.
 	// Why: a role told to ignore category limits would still be held to them.
 	public function testCategoryLimitsFilterHonoursRoleIgnore(): void {
 		$this->factories->sign_in( 'customer' );
-		$this->assertSame( array( 'min_qty' => 3 ), apply_filters( 'wc_min_max_quantity_pro_category_limits', array( 'min_qty' => 3 ), 1 ) );
+		$this->assertSame( array( 'min_qty' => 3 ), apply_filters( 'wc_min_max_quantities_pro_category_limits', array( 'min_qty' => 3 ), 1 ) );
 
 		$this->factories->role_limits( 'customer', array( 'ignore_cat_limits' => 'yes' ) );
-		$this->assertFalse( apply_filters( 'wc_min_max_quantity_pro_category_limits', array( 'min_qty' => 3 ), 1 ) );
+		$this->assertFalse( apply_filters( 'wc_min_max_quantities_pro_category_limits', array( 'min_qty' => 3 ), 1 ) );
+	}
+
+	// Tests: the category limits filter of 1.0.0 to 1.3.2 still changes the limits, with a deprecation notice.
+	// Breaks: its name missing from the deprecated filters map.
+	// Why: a store's own code for this filter would stop working without a word.
+	public function testOldCategoryLimitsFilterStillWorks(): void {
+		$this->setExpectedDeprecated( 'wc_min_max_quantity_pro_category_limits' );
+		$category = $this->factories->category( array( 'category_limits' => 'yes', 'min_cat_qty' => '3' ) );
+		add_filter( 'wc_min_max_quantity_pro_category_limits', static function ( $limits, $category_id ) use ( $category ) {
+			return $category === $category_id ? array_merge( $limits, array( 'min_qty' => 7.0 ) ) : $limits;
+		}, 10, 2 );
+
+		$this->assertSame( 7.0, wc_min_max_quantities()->pro_limits->get_category_limits( $category )['min_qty'] );
 	}
 
 	// Tests: the allow combination filter turns on for a role set to allow it, and passes the value through otherwise.
@@ -253,7 +264,7 @@ class CartTest extends TestCase {
 		$this->factories->sign_in( 'customer' );
 
 		$this->assertEquals( 7, $this->limits( $listed->get_id() )['min_qty'] );
-		$this->assertSame( array( 'step' => 0, 'min_qty' => 0, 'max_qty' => 0, 'rule' => 0, 'min_total' => 0, 'max_total' => 0 ), $this->limits( $unlisted->get_id() ) );
+		$this->assertEquals( array( 'step' => 0, 'min_qty' => 0, 'max_qty' => 0, 'rule' => 'rule', 'min_total' => 0, 'max_total' => 0 ), $this->limits( $unlisted->get_id() ) );
 	}
 
 	// Tests: a guest gets the product's limits even when a role has limits, and no PHP notice is raised.
@@ -280,7 +291,7 @@ class CartTest extends TestCase {
 		$this->factories->role_limits( 'customer', array( 'min_cart_qty' => '10', 'max_cart_qty' => '50', 'min_cart_total' => '100', 'max_cart_total' => '900' ) );
 		$this->factories->sign_in( 'customer' );
 
-		$this->assertSame( array( 'min_qty' => 10, 'max_qty' => 50, 'min_total' => 100, 'max_total' => 900, 'rule' => 'role' ), wcmmq_get_cart_limits() );
+		$this->assertSame( array( 'min_qty' => 10, 'max_qty' => 50, 'min_total' => 100, 'max_total' => 900, 'rule' => 'rule' ), wcmmq_get_cart_limits() );
 	}
 
 	// Tests: with a coupon applied, the minimum order total becomes the "minimum total after discount" setting.
@@ -494,10 +505,10 @@ class CartTest extends TestCase {
 		}
 
 		$expected = array(
-			1 => array( "You must purchase at least 2 products from the $name category." ),
+			1 => array( "You must purchase at least 2 different products from the $name category." ),
 			2 => array(),
 			3 => array(),
-			4 => array( "You can purchase a maximum of 3 products from the $name category." ),
+			4 => array( "You can purchase a maximum of 3 different products from the $name category." ),
 		);
 		foreach ( $expected as $count => $notices ) {
 			WC()->cart->empty_cart();
@@ -606,7 +617,6 @@ class CartTest extends TestCase {
 	 * @dataProvider products_notice_cases
 	 */
 	public function testCategoryProductsNoticeTextIsShown( string $option, string $template, string $expected ): void {
-		$this->markTestSkipped( 'T005: the field saves wcmmq_{min,max}_products_qty_notice but includes/Cart.php:458,468 reads wcmmq_{min,max}_cat_products_notice.' );
 		$this->assert_notice_shown( $option, $template, $expected );
 	}
 
@@ -697,13 +707,26 @@ class CartTest extends TestCase {
 	// Breaks: get_option( 'wcmmq_min_qty_notice' ) without a default in check_cart_items.
 	// Why: a store that never opened the translations tab would show an empty error and block checkout with no reason given.
 	public function testUnsavedQuantityNoticesFallBackToTheirDefault(): void {
-		$this->markTestSkipped( 'T005: includes/Cart.php:360,370 read wcmmq_{min,max}_qty_notice with no default; the cart check adds no notice at all.' );
 		delete_option( 'wcmmq_min_qty_notice' );
 		update_option( 'wcmmq_min_qty', '3' );
 		$product = $this->factories->simple_product( array( 'name' => 'Widget' ) );
 		$this->add_to_cart( $product->get_id(), 2 );
 
 		$this->assertSame( array( 'The minimum allowed quantity for ' . $product->get_formatted_name() . ' is 3.' ), $this->check_cart() );
+	}
+
+	// Tests: Pro still finds its limits when an earlier filter answers false.
+	// Breaks: set_product_limits or apply_cart_limits merging into something that is not an array.
+	// Why: a store with such a snippet would get a fatal error on every shop, product and cart page.
+	public function testAnEarlierFilterThatAnswersFalseIsNotFatal(): void {
+		add_filter( 'wc_min_max_quantities_product_limits', '__return_false' );
+		add_filter( 'wc_min_max_quantities_cart_limits', '__return_false' );
+		$product = $this->factories->simple_product();
+		$this->factories->role_limits( 'customer', array( 'min_qty' => '12', 'min_cart_qty' => '4' ) );
+		$this->factories->sign_in( 'customer' );
+
+		$this->assertEquals( 12, $this->limits( $product->get_id() )['min_qty'] );
+		$this->assertSame( 4, wcmmq_get_cart_limits()['min_qty'] );
 	}
 
 	/**

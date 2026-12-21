@@ -22,7 +22,7 @@ Thumbs.db
 # ───────────────────────────────
 # Custom Exclusions
 # ───────────────────────────────
-/assets/build/
+/build/
 .sdd/
 .phpunit.result.cache
 /.wp-env.override.json

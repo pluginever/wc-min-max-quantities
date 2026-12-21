@@ -70,14 +70,14 @@ test.describe( 'Block cart, mini-cart and express checkout', () => {
 		// Then the line moves between 3 and 6 by 3
 	} );
 
-	test.fixme( 'customer is told when a block cart line is under its minimum (T004)', async () => {
+	test.fixme( 'customer is told when a block cart line is under its minimum', async () => {
 		// Given a global minimum of 3 and a line of 1 added before the limit was set
 		// When I open the block cart page
 		// Then I see "The minimum required quantity for the product is 3."
 		// And the block cart does not silently raise the line
 	} );
 
-	test.fixme( 'customer cannot check out from the mini-cart while a limit is broken (T004)', async ( {
+	test.fixme( 'customer cannot check out from the mini-cart while a limit is broken', async ( {
 		api,
 		productPage,
 		shopPage,
@@ -87,7 +87,7 @@ test.describe( 'Block cart, mini-cart and express checkout', () => {
 		// When I open the mini-cart drawer
 		// Then I see the minimum notice or no usable Checkout button
 
-		// T004: the drawer offers a usable Checkout button and no notice (no Store API cart hook in Cart.php:33-35).
+		// The drawer offers a usable Checkout button and no notice (no Store API cart hook in Cart.php:33-35).
 		const product = await addSimpleProduct( api );
 
 		await test.step( 'The shopper holds 3 and the minimum rises to 4', async () => {

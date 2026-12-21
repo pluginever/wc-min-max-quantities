@@ -22,7 +22,7 @@ test.describe( 'Category fields', () => {
 	test.fixme( 'administrator sees the category limit fields appear when Category limits is ticked', async () => {
 		// Given the category edit form is open
 		// When I tick Category limits
-		// Then I see Minimum category quantity, Maximum category quantity, Minimum category total, Maximum category total, Minimum products and Maximum products
+		// Then I see Minimum quantity, Maximum quantity, Minimum total, Maximum total, Minimum products and Maximum products
 	} );
 
 	test.fixme( 'administrator adds a category with limits and sees them saved', async () => {
@@ -101,7 +101,7 @@ test.describe( 'Category fields', () => {
 		// Then the minimum of 4 is still saved
 	} );
 
-	test.fixme( 'administrator renames a category by Quick Edit and keeps its limits (T005)', async () => {
+	test.fixme( 'administrator renames a category by Quick Edit and keeps its limits', async () => {
 		// Given Bulk has Product limits and Category limits ticked
 		// When I rename it with Quick Edit on the categories list
 		// Then both switches are still ticked

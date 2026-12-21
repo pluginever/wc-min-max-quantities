@@ -21,6 +21,7 @@ package-lock.json
 package.json
 packages/
 tests/
+tsconfig.json
 
 # ───────────────────────────────
 # Catch All ( Miscellaneous )
@@ -44,4 +45,4 @@ tests/
 # ───────────────────────────────
 # Custom Exclusions
 # ───────────────────────────────
-/assets/src/
+/src/
