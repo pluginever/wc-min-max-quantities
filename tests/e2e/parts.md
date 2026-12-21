@@ -38,14 +38,14 @@ Acceptance:
 
 | Folder | States |
 |---|---|
-| `01-storefront` | free, pro, free-blocks, pro-blocks |
-| `02-admin` | free, pro |
-| `03-pro` | pro |
-| `04-pro-storefront` | pro, pro-blocks |
-| `05-wcfm` | wcfm |
-| `06-multivendorx` | multivendorx |
-| `07-redis` | redis |
-| `08-upgrades` | free, pro |
+| `frontend` | free, pro, free-blocks, pro-blocks |
+| `admin` | free, pro |
+| `premium` | pro |
+| `pro-storefront` | pro, pro-blocks |
+| `wcfm` | wcfm |
+| `multivendorx` | multivendorx |
+| `redis` | redis |
+| `upgrades` | free, pro |
 
 ## Whole suite
 
