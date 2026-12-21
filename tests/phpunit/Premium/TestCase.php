@@ -47,6 +47,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 		if ( null === WC()->cart ) {
 			WC()->initialize_cart();
 		}
+		WC()->customer = new \WC_Customer( get_current_user_id(), true );
 		WC()->cart->empty_cart();
 		wc_clear_notices();
 		// Enqueued assets live in globals the WP test case does not reset.
@@ -150,6 +151,27 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Read a rule back from its post.
+	 *
+	 * @param int $id Rule ID.
+	 * @return array|null Name, status, priority, conditions and actions, or null when there is no rule.
+	 */
+	protected function stored_rule( int $id ): ?array {
+		$post = get_post( $id );
+		if ( ! $post || 'wcmmq_rule' !== $post->post_type ) {
+			return null;
+		}
+
+		return array(
+			'name'       => $post->post_title,
+			'status'     => 'publish' === $post->post_status ? 'active' : 'inactive',
+			'priority'   => (int) $post->menu_order,
+			'conditions' => get_post_meta( $id, '_wcmmq_conditions', true ),
+			'actions'    => get_post_meta( $id, '_wcmmq_actions', true ),
+		);
+	}
+
 	protected function load_admin(): void {
 		set_current_screen( 'dashboard' );
 		$this->boot_free_admin();

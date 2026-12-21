@@ -18,7 +18,7 @@ class PluginTest extends TestCase {
 	// Why: Pro depends on free's classes and hooks by name, so the suite must prove the load order.
 	public function testFreeLoadedBeforePro(): void {
 		$this->assertGreaterThan( 0, did_action( 'wc_min_max_quantities_loaded' ) );
-		$this->assertSame( '1.3.2', $this->plugin_version() );
+		$this->assertSame( '1.4.0', $this->plugin_version() );
 		$this->assertTrue( defined( 'WCMMQ_PRO_VERSION' ) );
 	}
 

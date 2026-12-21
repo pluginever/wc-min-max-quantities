@@ -137,7 +137,6 @@ class ActionsTest extends TestCase {
 	// Breaks: a capability check in save_role.
 	// Why: admin-post.php runs for any signed-in user; without a capability check only the nonce stands between a customer and store limits.
 	public function testSaveRoleRefusesUserWithoutCapability(): void {
-		$this->markTestSkipped( 'includes/Admin/Actions.php:42 save_role has no current_user_can() check; a customer with the nonce saves role limits.' );
 		$this->factories->sign_in( 'customer' );
 		try {
 			$this->post_role( array( '_wpnonce' => wp_create_nonce( 'wcmmq_save_role' ), 'role' => 'customer', 'wcmmq_limit_type' => 'store_wide', 'wcmmq_max_qty' => '1' ) );
@@ -183,7 +182,6 @@ class ActionsTest extends TestCase {
 	// Breaks: a capability check in search_products and search_categories.
 	// Why: the nonce is printed only in wp-admin (includes/Admin/Admin.php:69), so any signed-in user who can reach wp-admin and read it could list every product, drafts included.
 	public function testSearchRefusesUserWithoutCapability(): void {
-		$this->markTestSkipped( 'includes/Admin/Actions.php:93 and :142 check the nonce but not current_user_can(); a customer with the nonce gets a draft product.' );
 		$this->factories->sign_in( 'customer' );
 		$this->factories->simple_product( array( 'name' => 'Secret Draft', 'status' => 'draft' ) );
 

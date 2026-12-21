@@ -27,8 +27,8 @@ parameters:
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 	reportUnmatchedIgnoredErrors: true
 	ignoreErrors:
-		# Pro binds this service and is not installed during analysis.
+		# Pro binds these services and is not installed during analysis.
 		-
-			message: '#\$pro_limits contains unknown class#'
+			message: '#\$(pro_limits|rules) contains unknown class#'
 			identifier: class.notFound
 			path: includes/Plugin.php

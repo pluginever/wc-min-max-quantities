@@ -57,8 +57,6 @@ class AdminTest extends TestCase {
 	// Breaks: the stylesheet enqueued outside the in_array guard.
 	// Why: our styles have no business on other screens.
 	public function testOtherScreensDoNotGetTheStylesheet(): void {
-		$this->markTestSkipped( 'Admin.php enqueues the stylesheet before its screen check, so it loads on every admin screen.' );
-
 		$this->load_admin();
 		do_action( 'admin_enqueue_scripts', 'edit.php' );
 
