@@ -1,7 +1,7 @@
 # E2E suite
 
-Browser tests for Min Max Quantities free and Pro. `journeys.md` says what is tested, `parts.md` says what each part
-must do, and this page says how to work in the suite.
+Browser tests for Min Max Quantities free and Pro. Each spec file covers one page, `parts.md` says what each part of
+the suite must do, and this page says how to work in it.
 
 ## Run a test
 
@@ -10,7 +10,7 @@ npm run test:smoke
 npm run test:e2e:free
 npm run test:e2e:pro
 npm run test:e2e -- --project "redis:*"
-npm run test:e2e -- --project "free:*" --grep J4
+npm run test:e2e -- --project "free:*" --grep "Settings link"
 ```
 
 One state per command: all states share one site. The run saves the site's Pro, theme and cart pages to
@@ -29,14 +29,15 @@ The runner starts `.wp-env.test.json` on port 8951. For the pro states, add Pro 
 
 ## Where a test goes
 
-One folder per area in `specs/`, matching the sections of `journeys.md`. A screen's locators live in its page object in
-`utils/pages/`, which reaches a spec as a fixture from `utils/test.js`.
+One folder per area in `specs/`, one `.spec.ts` file per page, holding every test about that page. A screen's locators
+live in its page object in `utils/pages/`, which reaches a spec as a fixture from `utils/test.js`.
 
 ## Write a test
 
-- The title is `J4 | Sentence a person would say @smoke`, starting with the journey ID.
+- The title is a sentence a person would say, starting with who does it: `administrator sees the Settings link ...`.
+- Below the title, the Given, When and Then lines as comments.
 - A spec imports only from `utils/` and holds no locator. `npm run lint:js` fails on both.
-- Each thing the person does is one `test.step`. Settings a journey is not about are set with `api.setOptions`.
+- Each thing the person does is one `test.step`. Settings the test is not about are set with `api.setOptions`.
 
 ## Tags
 
