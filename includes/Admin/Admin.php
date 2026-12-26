@@ -46,9 +46,36 @@ class Admin extends Component {
 	 * @return void
 	 */
 	public function register(): void {
+		add_action( 'admin_init', array( $this, 'add_notices' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'register_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_filter( 'debug_information', array( $this, 'debug_information' ) );
+	}
+
+	/**
+	 * Ask the owner of Pro 1.x to update it, because its settings tabs no longer show.
+	 *
+	 * @since 3.0.0
+	 * @return void
+	 */
+	public function add_notices(): void {
+		if ( ! $this->app->is_pro_active() || isset( $this->app->pro_limits ) ) {
+			return;
+		}
+
+		$this->app->notices->add(
+			array(
+				'id'      => 'wcmmq_update_pro',
+				'type'    => 'warning',
+				'message' => __( 'Update Min Max Quantities Pro to manage its settings from the new admin screen. Your existing limits will keep working.', 'wc-min-max-quantities' ),
+				'actions' => array(
+					array(
+						'label' => __( 'Update Pro', 'wc-min-max-quantities' ),
+						'href'  => admin_url( 'plugins.php' ),
+					),
+				),
+			)
+		);
 	}
 
 	/**

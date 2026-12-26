@@ -28,6 +28,7 @@ class AdminTest extends TestCase {
 		parent::setUp();
 		// Core and WooCommerce callbacks on this hook need a full admin request; only ours runs here.
 		remove_all_actions( 'admin_enqueue_scripts' );
+		remove_all_actions( 'admin_init' );
 		$this->boot_component( Admin::class );
 		$this->boot_component( Menu::class );
 		add_filter( 'wc_min_max_quantities_screen_ids', fn() => array( $this->screen_id ) );
@@ -61,6 +62,25 @@ class AdminTest extends TestCase {
 		do_action( 'admin_enqueue_scripts', $this->screen_id );
 
 		$this->assertTrue( wp_style_is( 'wcmmq-admin', 'enqueued' ) );
+	}
+
+	// Tests: an administrator with Pro 1.x active is asked once to update it, and not when Pro adds its limits service.
+	// Breaks: the notice dropped, or shown with the current Pro or without Pro.
+	// Why: the settings tabs of Pro 1.x are gone, and nothing else tells its owner where they went.
+	public function testOldProIsAskedToUpdate(): void {
+		$this->as_admin();
+		$this->queued_notices();
+
+		do_action( 'admin_init' );
+		$this->assertNotContains( 'wcmmq_update_pro', $this->queued_notices() );
+
+		update_option( 'active_plugins', array( 'wc-min-max-quantities-pro/wc-min-max-quantities-pro.php' ) );
+		do_action( 'admin_init' );
+		$this->assertContains( 'wcmmq_update_pro', $this->queued_notices() );
+
+		$this->dismiss_notice( 'wcmmq_update_pro' );
+		do_action( 'admin_init' );
+		$this->assertNotContains( 'wcmmq_update_pro', $this->queued_notices() );
 	}
 
 	// Tests: the Accounting screen is offered to an administrator, and not to a shop manager.
