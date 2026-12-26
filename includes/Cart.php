@@ -421,6 +421,15 @@ class Cart extends B8\Component {
 			return false;
 		}
 
+		/**
+		 * Filters whether a product can be added to the cart, once every limit has passed.
+		 *
+		 * @since 1.1.0
+		 * @param bool      $pass         Whether the product can be added.
+		 * @param int       $product_id   Product ID.
+		 * @param int|float $quantity     Quantity being added.
+		 * @param int       $variation_id Variation ID, 0 when there is none.
+		 */
 		return $this->app->apply_filters( 'add_to_cart_validation', $pass, $product_id, $quantity, $variation_id );
 	}
 
