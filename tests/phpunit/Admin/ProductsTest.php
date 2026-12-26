@@ -126,8 +126,6 @@ class ProductsTest extends TestCase {
 	// Breaks: storing a negative limit as typed.
 	// Why: a negative maximum silently means no maximum.
 	public function testANegativeQuantityIsRefused(): void {
-		$this->markTestSkipped( 'save_fields() stores -3 as typed; the field has min=0 only in the browser.' );
-
 		$product = $this->factories->simple_product();
 		$saved   = $this->submit( $product->get_id(), array( '_wcmmq_max_qty' => '-3' ) );
 		$this->assertGreaterThanOrEqual( 0, (float) $saved->get_meta( '_wcmmq_max_qty' ) );

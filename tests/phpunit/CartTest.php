@@ -115,8 +115,6 @@ class CartTest extends TestCase {
 	// Breaks: the grouped type check.
 	// Why: the readme lists grouped products as supported.
 	public function testAGroupedProductDoesNotGetTheStepAsMinimum(): void {
-		$this->markTestSkipped( 'set_quantity_args() checks is_type( \'group\' ), so a grouped product gets min_value = step.' );
-
 		$child   = $this->factories->simple_product();
 		$grouped = $this->factories->grouped_product( array( $child->get_id() ) );
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 2 ) );
@@ -375,8 +373,6 @@ class CartTest extends TestCase {
 	// Breaks: comparing formatted price strings.
 	// Why: the maximum order amount is a free feature.
 	public function testTheOrderMaximumTotalIsCheckedAtAddToCart(): void {
-		$this->markTestSkipped( 'add_to_cart_validation() compares (int) of two HTML price strings, both 0, so the add passes.' );
-
 		$a = $this->factories->simple_product();
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'max_cart_total' => 50 ) );
 		$this->put( $a->get_id(), 6 );
@@ -479,8 +475,6 @@ class CartTest extends TestCase {
 	// Breaks: the int cast on the order amounts.
 	// Why: the settings field accepts decimals.
 	public function testTheCartCheckKeepsDecimalOrderAmounts(): void {
-		$this->markTestSkipped( 'min_total is cast to int, so a 49.99 minimum is enforced as 49 and a 49.50 cart passes.' );
-
 		$product = $this->factories->simple_product( array( 'regular_price' => '9.90' ) );
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'min_cart_total' => '49.99' ) );
 		$this->put( $product->get_id(), 5 );
@@ -598,8 +592,6 @@ class CartTest extends TestCase {
 	// Breaks: the cleanup of foreign notices.
 	// Why: other errors are printed by WooCommerce itself, so they show twice.
 	public function testTheCartErrorsPrintOnlyOurNotices(): void {
-		$this->markTestSkipped( 'output_errors() unsets $notice[ $i ] instead of $notices[ $i ], so foreign notices are printed too.' );
-
 		wcmmq_add_cart_notice( 'Ours.' );
 		wc_add_notice( 'Theirs.', 'error' );
 
