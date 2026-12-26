@@ -43,7 +43,7 @@ export default function Rules() {
 		<Page
 			title={ __( 'Rules', 'wc-min-max-quantities' ) }
 			subtitle={ __(
-				'Limits for the products, categories and customers you choose.',
+				'Set quantity limits for specific products, categories and customers.',
 				'wc-min-max-quantities'
 			) }
 			actions={
@@ -64,7 +64,7 @@ export default function Rules() {
 						description={
 							<>
 								{ __(
-									'Combine conditions such as category, customer role, country, cart total and day of the week, then set the minimum, maximum or step. The five rules below are samples you can open and edit. Rules save and run with Pro.',
+									'Set a minimum, maximum or quantity step by category, customer role, country, cart subtotal or day of the week. Open a sample rule below to see how it works.',
 									'wc-min-max-quantities'
 								) }{ ' ' }
 								<Link
@@ -81,7 +81,7 @@ export default function Rules() {
 						}
 					>
 						{ __(
-							'Any limit you can describe, you can build as a rule',
+							'Create advanced quantity rules with Pro',
 							'wc-min-max-quantities'
 						) }
 					</Alert>

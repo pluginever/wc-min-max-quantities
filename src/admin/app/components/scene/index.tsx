@@ -88,7 +88,7 @@ export function RuleScene( { wide }: SceneProps ) {
 					<Stack justify="between" align="center">
 						<Text weight="semibold">
 							{ __(
-								'Mixed case of six',
+								'Wine by the case',
 								'wc-min-max-quantities'
 							) }
 						</Text>
@@ -112,13 +112,10 @@ export function RuleScene( { wide }: SceneProps ) {
 							{ __( 'Then', 'wc-min-max-quantities' ) }
 						</Text>
 						<Badge intent="promo">
-							{ __( 'Sell in sixes', 'wc-min-max-quantities' ) }
+							{ __( 'Quantity step 6', 'wc-min-max-quantities' ) }
 						</Badge>
 						<Badge intent="promo">
-							{ __(
-								'Counted together',
-								'wc-min-max-quantities'
-							) }
+							{ __( 'Count together', 'wc-min-max-quantities' ) }
 						</Badge>
 					</Stack>
 				</Stack>
@@ -172,7 +169,7 @@ export function MessageScene( { wide }: SceneProps ) {
 		<Cards
 			wide={ wide }
 			label={ __(
-				'A message written by the store owner, and the same message shown to a shopper.',
+				'A custom error message, and the same message shown to a customer in the cart.',
 				'wc-min-max-quantities'
 			) }
 			setup={
@@ -184,7 +181,7 @@ export function MessageScene( { wide }: SceneProps ) {
 						<Badge intent="promo">
 							{ __( 'Product name', 'wc-min-max-quantities' ) }
 						</Badge>{ ' ' }
-						{ __( 'ships in cases of', 'wc-min-max-quantities' ) }{ ' ' }
+						{ __( 'is sold in cases of', 'wc-min-max-quantities' ) }{ ' ' }
 						<Badge intent="promo">
 							{ __( 'Minimum', 'wc-min-max-quantities' ) }
 						</Badge>
@@ -211,7 +208,7 @@ export function MessageScene( { wide }: SceneProps ) {
 						</Text>
 						<Text weight="medium">
 							{ __(
-								'Merlot ships in cases of 6',
+								'Merlot is sold in cases of 6',
 								'wc-min-max-quantities'
 							) }
 						</Text>
@@ -229,7 +226,7 @@ const FACTS = [
 ];
 
 /**
- * A store order, and what Ever Accounting knows about the customer behind it.
+ * An invoice, and the customer it was sent to.
  *
  * @since 3.0.0
  * @return {Element} The picture.
@@ -238,25 +235,22 @@ export function OrderScene() {
 	return (
 		<Cards
 			label={ __(
-				'A store order, and the customer behind it: what they have spent, how often they order and what they owe.',
+				'An invoice, and the customer’s sales, invoices and unpaid balance.',
 				'wc-min-max-quantities'
 			) }
 			setup={
 				<Stack vertical gap="md" align="stretch">
 					<Stack justify="between" align="center">
 						<Text weight="semibold">
-							{ __( 'Order #1042', 'wc-min-max-quantities' ) }
+							{ __( 'Invoice #1042', 'wc-min-max-quantities' ) }
 						</Text>
 						<Status intent="info">
-							{ __( 'Processing', 'wc-min-max-quantities' ) }
+							{ __( 'Sent', 'wc-min-max-quantities' ) }
 						</Status>
 					</Stack>
 					<Stack justify="between" align="center">
 						<Text muted>
-							{ __(
-								'Case of six, mixed',
-								'wc-min-max-quantities'
-							) }
+							{ __( 'Wine, case of 6', 'wc-min-max-quantities' ) }
 						</Text>
 						<Text weight="medium">84.50</Text>
 					</Stack>

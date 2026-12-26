@@ -87,11 +87,11 @@ export default function Upgrade() {
 						'wc-min-max-quantities'
 					) }
 					title={ __(
-						'Any limit you can describe, Pro can enforce',
+						'Set the right quantity limits for every customer',
 						'wc-min-max-quantities'
 					) }
 					description={ __(
-						'Combine what is in the cart, who is buying, where they are and what day it is. Pro holds every order to it, so you never have to chase a customer about a quantity again.',
+						'Create rules by product, category, customer role, country, cart subtotal or day of the week. Add limits for variations and categories, and write your own error messages.',
 						'wc-min-max-quantities'
 					) }
 					action={
@@ -168,13 +168,13 @@ export default function Upgrade() {
 						<Stack vertical gap="xs" align="start">
 							<Heading size="2xl" weight="semibold">
 								{ __(
-									'Keep everything you have already set up',
+									'Get more control with Min Max Quantities Pro',
 									'wc-min-max-quantities'
 								) }
 							</Heading>
 							<Text muted>
 								{ __(
-									'Your current limits carry over when you upgrade.',
+									'Upgrade any time. Your existing limits and settings stay in place.',
 									'wc-min-max-quantities'
 								) }
 							</Text>

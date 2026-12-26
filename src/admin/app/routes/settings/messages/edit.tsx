@@ -149,7 +149,7 @@ export default function Edit( {
 				</Stack>
 				<Stack vertical gap="sm" align="stretch">
 					<Text weight="medium">
-						{ __( 'What shoppers see', 'wc-min-max-quantities' ) }
+						{ __( 'Preview', 'wc-min-max-quantities' ) }
 					</Text>
 					<Paper variant="subtle" intent="danger" padding="md">
 						<Stack gap="sm" align="start">

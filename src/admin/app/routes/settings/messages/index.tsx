@@ -37,15 +37,18 @@ const BANNER_LINK = { color: 'var(--b8-color-promo-text)' };
 
 const BENEFITS = [
 	__(
-		'Rewrite every product, cart and category message',
+		'Customize all product, cart and category messages',
 		'wc-min-max-quantities'
 	),
-	__( 'Product names and limits filled in for you', 'wc-min-max-quantities' ),
 	__(
-		'Limits shown on the product page, before anyone hits one',
+		'Add the product name and limit to any message',
 		'wc-min-max-quantities'
 	),
-	__( 'Rules that combine any conditions you need', 'wc-min-max-quantities' ),
+	__( 'Show quantity limits on the product page', 'wc-min-max-quantities' ),
+	__(
+		'Create rules by category, customer role and country',
+		'wc-min-max-quantities'
+	),
 ];
 
 export default function Messages() {
@@ -75,7 +78,7 @@ export default function Messages() {
 		<Page
 			title={ __( 'Messages', 'wc-min-max-quantities' ) }
 			subtitle={ __(
-				'What shoppers read when an order is outside your limits.',
+				'Customize the messages customers see when they reach a limit.',
 				'wc-min-max-quantities'
 			) }
 			maxWidth="narrow"
@@ -109,7 +112,7 @@ export default function Messages() {
 						description={
 							<>
 								{ __(
-									'A shopper who hits a limit is one clear sentence away from fixing the order. Open any message, put it in your own words and see how it reads. Your wording goes live with Pro.',
+									'Tell customers exactly what to change so they can complete their order. Edit any message below to preview it.',
 									'wc-min-max-quantities'
 								) }{ ' ' }
 								<Link
@@ -126,7 +129,7 @@ export default function Messages() {
 						}
 					>
 						{ __(
-							'Turn “you can’t” into “here’s how”',
+							'Write your own error messages with Pro',
 							'wc-min-max-quantities'
 						) }
 					</Alert>
@@ -135,7 +138,7 @@ export default function Messages() {
 					<Alert
 						intent="danger"
 						description={ __(
-							'The messages below are the defaults, not your own. Reload the page to try again.',
+							'The default messages are shown below. Reload the page to try again.',
 							'wc-min-max-quantities'
 						) }
 					>
@@ -153,7 +156,7 @@ export default function Messages() {
 						description={
 							<>
 								{ __(
-									'Your version of Pro cannot save messages from this screen. Shoppers keep seeing the wording you already have.',
+									'Your current messages will keep working until you update.',
 									'wc-min-max-quantities'
 								) }{ ' ' }
 								<Link href="plugins.php">
@@ -238,11 +241,11 @@ export default function Messages() {
 			{ offer && (
 				<Upgrade
 					title={ __(
-						'Say it the way you would in your shop',
+						'Upgrade to Pro to save your messages',
 						'wc-min-max-quantities'
 					) }
 					description={ __(
-						'Pro puts your own words on every limit, so shoppers know what to change and finish the order.',
+						'Replace the default messages with clear instructions that match your store.',
 						'wc-min-max-quantities'
 					) }
 					medium="messages"

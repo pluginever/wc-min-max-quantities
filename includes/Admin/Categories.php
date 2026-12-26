@@ -156,7 +156,7 @@ class Categories extends Component {
 				<?php
 				printf(
 					/* translators: 1: opening link tag 2: closing link tag */
-					esc_html__( '%1$sUpgrade to Pro%2$s to control how much customers can buy from this category.', 'wc-min-max-quantities' ),
+					esc_html__( '%1$sUpgrade to Pro%2$s to set quantity limits for this category.', 'wc-min-max-quantities' ),
 					'<a href="' . esc_url( $upgrade_url ) . '" target="_blank" rel="noopener noreferrer">',
 					'</a>'
 				);

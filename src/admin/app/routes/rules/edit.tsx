@@ -34,22 +34,13 @@ import { RULES } from './fixtures';
 const EMPTY: RuleSet = { match: 'all', rules: [] };
 
 const BENEFITS = [
+	__( 'Combine multiple conditions in one rule', 'wc-min-max-quantities' ),
 	__(
-		'Combine as many conditions as the situation needs',
+		'Set different limits for guests, retail and wholesale customers',
 		'wc-min-max-quantities'
 	),
-	__(
-		'Different limits for guests, members and wholesale buyers',
-		'wc-min-max-quantities'
-	),
-	__(
-		'Mixed cases, with every matching product counted together',
-		'wc-min-max-quantities'
-	),
-	__(
-		'Your own wording for the messages shoppers see',
-		'wc-min-max-quantities'
-	),
+	__( 'Apply one limit across a group of products', 'wc-min-max-quantities' ),
+	__( 'Write your own error messages', 'wc-min-max-quantities' ),
 ];
 
 export default function RuleEdit() {
@@ -126,11 +117,11 @@ function RuleForm( { id }: RuleFormProps ) {
 			{ offer && (
 				<Upgrade
 					title={ __(
-						'Your rule is ready. Put it to work.',
+						'Upgrade to Pro to save this rule',
 						'wc-min-max-quantities'
 					) }
 					description={ __(
-						'Pro saves it and holds every order to it, on the product page, in the cart and at checkout.',
+						'Apply your rules automatically on the product page, in the cart and at checkout.',
 						'wc-min-max-quantities'
 					) }
 					medium="rules"

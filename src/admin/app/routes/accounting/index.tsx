@@ -3,12 +3,12 @@
  */
 import { Button, Feature, Grid, Image, Page, Paper, Stack } from '@byteever/ui';
 import {
+	chartColumn,
 	contactRound,
 	download,
 	fileText,
 	Icon,
 	receipt,
-	shoppingBag,
 } from '@byteever/ui/icons';
 
 /**
@@ -26,38 +26,38 @@ import { Hero, OrderScene } from '../../components';
 
 const BENEFITS = [
 	{
-		id: 'customers',
-		icon: contactRound,
-		title: __( 'Find your best customers', 'wc-min-max-quantities' ),
+		id: 'invoices',
+		icon: fileText,
+		title: __( 'Send professional invoices', 'wc-min-max-quantities' ),
 		description: __(
-			'See what each customer has spent with you and when they last ordered. Look after the ones who keep you in business.',
-			'wc-min-max-quantities'
-		),
-	},
-	{
-		id: 'orders',
-		icon: shoppingBag,
-		title: __( 'Know who you are packing for', 'wc-min-max-quantities' ),
-		description: __(
-			'Open an order and see who they are, what they have spent and whether they owe you money.',
+			'Create, print and share invoices with taxes and discounts, in your customer’s currency.',
 			'wc-min-max-quantities'
 		),
 	},
 	{
 		id: 'expenses',
 		icon: receipt,
-		title: __( 'See where the money goes', 'wc-min-max-quantities' ),
+		title: __( 'Track your expenses', 'wc-min-max-quantities' ),
 		description: __(
-			'Stock, shipping, ads, rent. Record what the store costs you and watch it add up by category.',
+			'Record stock, shipping and advertising costs, and see how much you spend in each category.',
 			'wc-min-max-quantities'
 		),
 	},
 	{
-		id: 'invoices',
-		icon: fileText,
-		title: __( 'Get paid for the big orders', 'wc-min-max-quantities' ),
+		id: 'customers',
+		icon: contactRound,
+		title: __( 'Manage your customers', 'wc-min-max-quantities' ),
 		description: __(
-			'Send a proper invoice to the buyer who wants to pay by bank transfer, as many as you like.',
+			'Keep contact details, invoices and payments together for each customer.',
+			'wc-min-max-quantities'
+		),
+	},
+	{
+		id: 'reports',
+		icon: chartColumn,
+		title: __( 'See your profit', 'wc-min-max-quantities' ),
+		description: __(
+			'Follow your sales, expenses and profit with clear reports.',
 			'wc-min-max-quantities'
 		),
 	},
@@ -86,7 +86,10 @@ export default function Accounting() {
 			wasInstalled = true;
 			setInstalled( true );
 			app.toast.success(
-				__( 'Ever Accounting is ready.', 'wc-min-max-quantities' )
+				__(
+					'Ever Accounting is installed and active.',
+					'wc-min-max-quantities'
+				)
 			);
 		} catch ( error ) {
 			app.toast.error(
@@ -107,16 +110,13 @@ export default function Accounting() {
 				className="wcmmq-accounting"
 			>
 				<Hero
-					eyebrow={ __(
-						'Ever Accounting, our free plugin',
-						'wc-min-max-quantities'
-					) }
+					eyebrow={ __( 'Ever Accounting', 'wc-min-max-quantities' ) }
 					title={ __(
-						'You know what you sold. Now see who keeps you in business.',
+						'Free accounting and invoicing for your business',
 						'wc-min-max-quantities'
 					) }
 					description={ __(
-						'Ever Accounting sits next to WooCommerce and shows what every customer is worth, what the store costs you and who still owes you money.',
+						'Track income and expenses, send invoices and see your profit, all from your WordPress dashboard. You don’t need any accounting knowledge to get started.',
 						'wc-min-max-quantities'
 					) }
 					action={
@@ -142,7 +142,7 @@ export default function Accounting() {
 								onClick={ install }
 							>
 								{ __(
-									'Install it free',
+									'Install for free',
 									'wc-min-max-quantities'
 								) }
 							</Button>

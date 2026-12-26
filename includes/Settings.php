@@ -114,7 +114,7 @@ class Settings extends B8\Settings {
 			),
 			'advanced' => array(
 				'title'       => __( 'Advanced', 'wc-min-max-quantities' ),
-				'description' => __( 'What happens to your data when the plugin is deleted.', 'wc-min-max-quantities' ),
+				'description' => __( 'Manage plugin data on uninstall.', 'wc-min-max-quantities' ),
 				'icon'        => $this->app->assets_url( 'icons/advanced.svg' ),
 				'parent'      => 'settings',
 				'priority'    => 200,
@@ -122,13 +122,13 @@ class Settings extends B8\Settings {
 					'data'        => array(
 						'type'        => 'section',
 						'title'       => __( 'Danger zone', 'wc-min-max-quantities' ),
-						'description' => __( 'Removed data cannot be recovered.', 'wc-min-max-quantities' ),
+						'description' => __( 'This action cannot be undone.', 'wc-min-max-quantities' ),
 						'intent'      => 'danger',
 					),
 					'delete_data' => array(
 						'type'       => 'switch',
 						'label'      => __( 'Uninstall', 'wc-min-max-quantities' ),
-						'help'       => __( 'Deletes every limit and setting. Deactivating the plugin leaves everything in place.', 'wc-min-max-quantities' ),
+						'help'       => __( 'Remove all limits and settings when you delete the plugin. Deactivating it will not remove any data.', 'wc-min-max-quantities' ),
 						'default'    => 'no',
 						'sanitize'   => 'yes_no',
 						'section'    => 'data',

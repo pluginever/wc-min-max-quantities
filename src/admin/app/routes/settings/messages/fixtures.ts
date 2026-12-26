@@ -35,11 +35,11 @@ export const PLACEHOLDERS: Record< string, Placeholder > = {
 		example: '6',
 	},
 	min_total: {
-		label: __( 'Minimum spend', 'wc-min-max-quantities' ),
+		label: __( 'Minimum total', 'wc-min-max-quantities' ),
 		example: '50.00',
 	},
 	max_total: {
-		label: __( 'Maximum spend', 'wc-min-max-quantities' ),
+		label: __( 'Maximum total', 'wc-min-max-quantities' ),
 		example: '500.00',
 	},
 	min_cart_qty: {
@@ -67,11 +67,11 @@ export const PLACEHOLDERS: Record< string, Placeholder > = {
 		example: '24',
 	},
 	min_cat_total: {
-		label: __( 'Minimum spend', 'wc-min-max-quantities' ),
+		label: __( 'Minimum total', 'wc-min-max-quantities' ),
 		example: '80.00',
 	},
 	max_cat_total: {
-		label: __( 'Maximum spend', 'wc-min-max-quantities' ),
+		label: __( 'Maximum total', 'wc-min-max-quantities' ),
 		example: '800.00',
 	},
 	min_products_qty: {
@@ -118,7 +118,7 @@ export const GROUPS: { id: string; title: string; messages: Message[] }[] = [
 			},
 			{
 				id: 'min_total_notice',
-				title: __( 'Minimum spend', 'wc-min-max-quantities' ),
+				title: __( 'Minimum total', 'wc-min-max-quantities' ),
 				text: __(
 					'The minimum allowed total price for {product_name} is {min_total}.',
 					'wc-min-max-quantities'
@@ -127,7 +127,7 @@ export const GROUPS: { id: string; title: string; messages: Message[] }[] = [
 			},
 			{
 				id: 'max_total_notice',
-				title: __( 'Maximum spend', 'wc-min-max-quantities' ),
+				title: __( 'Maximum total', 'wc-min-max-quantities' ),
 				text: __(
 					'The maximum allowed total price for {product_name} is {max_total}.',
 					'wc-min-max-quantities'
@@ -202,7 +202,7 @@ export const GROUPS: { id: string; title: string; messages: Message[] }[] = [
 			},
 			{
 				id: 'min_cat_total_notice',
-				title: __( 'Minimum spend', 'wc-min-max-quantities' ),
+				title: __( 'Minimum total', 'wc-min-max-quantities' ),
 				text: __(
 					'You must purchase at least {min_cat_total} worth of products from the {category_name} category.',
 					'wc-min-max-quantities'
@@ -211,7 +211,7 @@ export const GROUPS: { id: string; title: string; messages: Message[] }[] = [
 			},
 			{
 				id: 'max_cat_total_notice',
-				title: __( 'Maximum spend', 'wc-min-max-quantities' ),
+				title: __( 'Maximum total', 'wc-min-max-quantities' ),
 				text: __(
 					'You can purchase a maximum of {max_cat_total} worth of products from the {category_name} category.',
 					'wc-min-max-quantities'
@@ -251,7 +251,7 @@ export const FIELDS: SettingsSchema = {
 		type: 'section',
 		title: __( 'Product page', 'wc-min-max-quantities' ),
 		description: __(
-			'Tell shoppers the limits before they add to cart.',
+			'Show customers the limits before they add a product to the cart.',
 			'wc-min-max-quantities'
 		),
 	},
@@ -259,7 +259,7 @@ export const FIELDS: SettingsSchema = {
 		type: 'switch',
 		label: __( 'Show limits', 'wc-min-max-quantities' ),
 		help: __(
-			'Lists the minimum, maximum and step on each product page.',
+			'Display the product’s limits on its page.',
 			'wc-min-max-quantities'
 		),
 		default: 'yes',
