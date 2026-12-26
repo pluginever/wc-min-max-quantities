@@ -26,6 +26,9 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'wc\\_min\\_m
 // Remove product level limits.
 $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_wcmmq\\_%' ESCAPE '\\\\'" );
 
+// Remove category level limits.
+$wpdb->query( "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE '\\_wcmmq\\_%' ESCAPE '\\\\'" );
+
 // Remove plugin transients (single-site).
 $wpdb->query(
 	"DELETE FROM {$wpdb->options}
