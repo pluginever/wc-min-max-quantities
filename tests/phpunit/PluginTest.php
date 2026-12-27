@@ -50,7 +50,7 @@ class PluginTest extends TestCase {
 	public function testTheActionLinksShowSettingsAndGetProOnlyWithoutPro(): void {
 		$links = apply_filters( 'plugin_action_links_' . plugin_basename( WCMMQ_FILE ), array( 'deactivate' => 'x' ) );
 		$this->assertSame( array( 'settings', 'go_pro', 'deactivate' ), array_keys( $links ) );
-		$this->assertStringContainsString( 'page=wc-min-max-quantities', $links['settings'] );
+		$this->assertStringContainsString( 'page=wc-min-max-quantities#/settings/general', $links['settings'] );
 
 		update_option( 'active_plugins', array( 'wc-min-max-quantities-pro/wc-min-max-quantities-pro.php' ) );
 		$links = apply_filters( 'plugin_action_links_' . plugin_basename( WCMMQ_FILE ), array() );

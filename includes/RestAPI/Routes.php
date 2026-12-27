@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles the REST routes.
  *
- * @since   2.5.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities\RestAPI
  *
  * @extends Component<\PluginEver\MinMaxQuantities\Plugin>
@@ -21,7 +21,7 @@ class Routes extends Component {
 	/**
 	 * Register hooks.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function register(): void {
@@ -31,7 +31,7 @@ class Routes extends Component {
 	/**
 	 * Register the REST routes.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param Router $router The router.
 	 * @return void
 	 */

@@ -32,6 +32,7 @@ final class Plugin extends B8\App {
 	protected array $components = array(
 		Installer::class,
 		Cart::class,
+		Blocks::class,
 		Admin\Admin::class,
 		Integrations\Integrations::class,
 		RestAPI\Routes::class,
@@ -51,6 +52,9 @@ final class Plugin extends B8\App {
 		$this->bind( 'settings', Settings::class );
 		$this->alias( Integrations\Integrations::class, 'integrations' );
 
+		// Shop managers open the plugin screen, which reads the notices.
+		$this->notices->capability( 'manage_woocommerce' );
+
 		// Limits pass through filters that can depend on the current user, so they must not outlive the request.
 		wp_cache_add_non_persistent_groups( array( 'wc-min-max-quantities' ) );
 
@@ -62,7 +66,7 @@ final class Plugin extends B8\App {
 	/**
 	 * Install the plugin on activation.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function activate(): void {

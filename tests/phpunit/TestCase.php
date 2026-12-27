@@ -88,6 +88,18 @@ abstract class TestCase extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Sell in decimal quantities, the way WooCommerce lets a store do it.
+	 *
+	 * @since 3.0.0
+	 * @return void
+	 */
+	protected function sell_decimal_quantities(): void {
+		remove_filter( 'woocommerce_stock_amount', 'intval' );
+		add_filter( 'woocommerce_stock_amount', 'floatval' );
+		wp_cache_flush();
+	}
+
+	/**
 	 * Save product-level limits as the product screen does, with Override Global ticked.
 	 *
 	 * @since 2.4.4

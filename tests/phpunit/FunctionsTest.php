@@ -150,14 +150,14 @@ class FunctionsTest extends TestCase {
 	|--------------------------------------------------------------------------
 	*/
 
-	// Tests: the cart limits are the four order options, read as whole numbers.
+	// Tests: the cart limits are the four order options, the amounts with their decimals.
 	// Breaks: an option renamed or a key of the returned array renamed.
 	// Why: the order minimum and maximum are free features listed in the readme.
 	public function testTheCartLimitsAreTheFourOrderOptions(): void {
 		$this->set_global_limits( array( 'min_cart_qty' => 2, 'max_cart_qty' => 10, 'min_cart_total' => 50, 'max_cart_total' => 500 ) );
 
 		$this->assertSame(
-			array( 'min_qty' => 2, 'max_qty' => 10, 'min_total' => 50, 'max_total' => 500 ),
+			array( 'min_qty' => 2, 'max_qty' => 10, 'min_total' => 50.0, 'max_total' => 500.0 ),
 			wcmmq_get_cart_limits()
 		);
 	}

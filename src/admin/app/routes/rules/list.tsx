@@ -12,7 +12,7 @@ import {
 	type DataTableAction,
 	type DataTableColumn,
 } from '@byteever/ui';
-import { copy, pencil, trash } from '@byteever/ui/icons';
+import { pencil } from '@byteever/ui/icons';
 
 /**
  * WordPress dependencies
@@ -32,7 +32,7 @@ type ListProps = {
 };
 
 /**
- * The rules list: search, table, row and bulk actions.
+ * The rules list: search, table and row actions.
  *
  * @since 3.0.0
  * @param {ListProps} props          Component props.
@@ -79,30 +79,6 @@ export default function List( { onAction }: ListProps ) {
 				icon: pencil,
 				priority: 20,
 				callback: ( keys ) => onAction( 'edit', keys ),
-			},
-			{
-				id: 'duplicate',
-				label: __( 'Duplicate', 'wc-min-max-quantities' ),
-				icon: copy,
-				priority: 30,
-				callback: ( keys ) => onAction( 'duplicate', keys ),
-			},
-			{
-				id: 'delete',
-				label: __( 'Delete', 'wc-min-max-quantities' ),
-				icon: trash,
-				destructive: true,
-				bulk: true,
-				confirm: {
-					title: __( 'Delete the rules?', 'wc-min-max-quantities' ),
-					description: __(
-						'This cannot be undone.',
-						'wc-min-max-quantities'
-					),
-					okText: __( 'Delete', 'wc-min-max-quantities' ),
-				},
-				callback: ( keys, _rows, clear ) =>
-					onAction( 'delete', keys ).then( clear ),
 			},
 		],
 		[ onAction ]

@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { useRequest } from '@byteever/ui';
+import { Page, useRequest } from '@byteever/ui';
 
 /**
  * WordPress dependencies
@@ -13,8 +13,8 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { app, vars } from '../../app';
-import { Notices as AlertNotices, type Notice } from '../../components';
+import { app, vars } from './app';
+import { Notices as AlertNotices, type Notice } from './components';
 
 const PATH = `/${ vars.rest.namespace }/notices`;
 
@@ -42,12 +42,17 @@ export default function Notices() {
 		);
 	};
 
+	const notices = ( record ?? [] ).filter(
+		( notice ) => ! dismissed.includes( String( notice.id ) )
+	);
+
+	if ( ! notices.length ) {
+		return null;
+	}
+
 	return (
-		<AlertNotices
-			notices={ ( record ?? [] ).filter(
-				( notice ) => ! dismissed.includes( String( notice.id ) )
-			) }
-			onDismiss={ close }
-		/>
+		<Page padding="sm">
+			<AlertNotices notices={ notices } onDismiss={ close } />
+		</Page>
 	);
 }

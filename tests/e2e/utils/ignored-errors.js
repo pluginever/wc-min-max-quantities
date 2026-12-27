@@ -27,4 +27,12 @@ module.exports = [
 		match: /^failed request on \S+: GET \S+ net::ERR_ABORTED$/,
 		reason: 'Leaving a page cancels the GET requests still in flight on it.',
 	},
+	{
+		match: /^failed request on \S+\/checkout\/: POST \S+\/wc\/store\/v1\/batch\S* net::ERR_ABORTED$/,
+		reason: 'The block checkout saves the address in the background, and moving on to the order-received page cancels a save still in flight.',
+	},
+	{
+		match: /console warning on \S+: Accessing the synchronous event\.currentTarget property in a store action/,
+		reason: "The overlayCloseDrawer action of WooCommerce's mini-cart script; neither plugin has an Interactivity API store.",
+	},
 ];

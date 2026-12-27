@@ -6,7 +6,7 @@ const { StorePage } = require( './store-page' );
 /**
  * The shop page: the product loop and its add-to-cart buttons.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class ShopPage extends StorePage {
 	product = ( name ) =>

@@ -48,7 +48,10 @@ export const SITUATIONS: {
 			__( 'Role is Wholesale', 'wc-min-max-quantities' ),
 			__( 'Category is T-shirts', 'wc-min-max-quantities' ),
 		],
-		then: [ __( 'Minimum 50', 'wc-min-max-quantities' ) ],
+		then: [
+			__( 'Minimum 50', 'wc-min-max-quantities' ),
+			__( 'Count together', 'wc-min-max-quantities' ),
+		],
 	},
 	{
 		id: 'release',
@@ -62,7 +65,10 @@ export const SITUATIONS: {
 			__( 'Category is Sneakers', 'wc-min-max-quantities' ),
 			__( 'Country is Germany', 'wc-min-max-quantities' ),
 		],
-		then: [ __( 'Maximum 2', 'wc-min-max-quantities' ) ],
+		then: [
+			__( 'Maximum 2', 'wc-min-max-quantities' ),
+			__( 'Count together', 'wc-min-max-quantities' ),
+		],
 	},
 	{
 		id: 'weekend',

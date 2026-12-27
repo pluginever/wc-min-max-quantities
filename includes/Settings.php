@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin settings.
  *
- * @since   2.5.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities
  *
  * @extends B8\Settings<Plugin>
@@ -17,11 +17,16 @@ class Settings extends B8\Settings {
 	/**
 	 * Define the plugin settings.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return array<string, mixed> Settings definition keyed by group.
 	 */
 	protected function define_settings(): array {
 		$blank = __( 'Leave it at 0 for no limit.', 'wc-min-max-quantities' );
+		// WooCommerce sells whole quantities unless the store filters woocommerce_stock_amount.
+		$step     = 1 === wc_stock_amount( 1 ) ? 1 : 'any';
+		$quantity = static function ( $value ) {
+			return max( 0, wc_stock_amount( $value ) );
+		};
 
 		return array(
 			'general'  => array(
@@ -42,7 +47,8 @@ class Settings extends B8\Settings {
 						'help'     => __( 'Set minimum quantity for each product.', 'wc-min-max-quantities' ) . ' ' . $blank,
 						'default'  => 0,
 						'min'      => 0,
-						'sanitize' => 'absint',
+						'step'     => $step,
+						'sanitize' => $quantity,
 						'section'  => 'product_limits',
 					),
 					'max_qty'        => array(
@@ -51,7 +57,8 @@ class Settings extends B8\Settings {
 						'help'     => __( 'Set maximum quantity for each product.', 'wc-min-max-quantities' ) . ' ' . $blank,
 						'default'  => 0,
 						'min'      => 0,
-						'sanitize' => 'absint',
+						'step'     => $step,
+						'sanitize' => $quantity,
 						'section'  => 'product_limits',
 					),
 					'step'           => array(
@@ -60,7 +67,8 @@ class Settings extends B8\Settings {
 						'help'     => __( 'Each time the quantity is changed, it will be increased or decreased by this value.', 'wc-min-max-quantities' ) . ' ' . $blank,
 						'default'  => 0,
 						'min'      => 0,
-						'sanitize' => 'absint',
+						'step'     => $step,
+						'sanitize' => $quantity,
 						'section'  => 'product_limits',
 					),
 					'cart_limits'    => array(
@@ -75,7 +83,8 @@ class Settings extends B8\Settings {
 						'tooltip'  => __( 'This will be calculated by adding the quantity of all products in the cart.', 'wc-min-max-quantities' ),
 						'default'  => 0,
 						'min'      => 0,
-						'sanitize' => 'absint',
+						'step'     => $step,
+						'sanitize' => $quantity,
 						'section'  => 'cart_limits',
 					),
 					'max_cart_qty'   => array(
@@ -85,7 +94,8 @@ class Settings extends B8\Settings {
 						'tooltip'  => __( 'This will be calculated by adding the quantity of all products in the cart.', 'wc-min-max-quantities' ),
 						'default'  => 0,
 						'min'      => 0,
-						'sanitize' => 'absint',
+						'step'     => $step,
+						'sanitize' => $quantity,
 						'section'  => 'cart_limits',
 					),
 					'min_cart_total' => array(
@@ -118,6 +128,7 @@ class Settings extends B8\Settings {
 				'icon'        => $this->app->assets_url( 'icons/advanced.svg' ),
 				'parent'      => 'settings',
 				'priority'    => 200,
+				'capability'  => 'manage_options',
 				'fields'      => array(
 					'data'        => array(
 						'type'        => 'section',

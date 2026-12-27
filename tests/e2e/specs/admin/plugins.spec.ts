@@ -31,7 +31,7 @@ test.describe( 'Plugins screen', () => {
 			await expect( pluginsScreen.page ).toHaveURL(
 				/page=wc-min-max-quantities/
 			);
-			await expect( pluginsScreen.heading( NAME ) ).toBeVisible();
+			await expect( pluginsScreen.heading( 'General' ) ).toBeVisible();
 		} );
 	} );
 

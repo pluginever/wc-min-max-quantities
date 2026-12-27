@@ -65,10 +65,11 @@ class Admin extends Component {
 
 		$this->app->notices->add(
 			array(
-				'id'      => 'wcmmq_update_pro',
-				'type'    => 'warning',
-				'message' => __( 'Update Min Max Quantities Pro to manage its settings from the new admin screen. Your existing limits will keep working.', 'wc-min-max-quantities' ),
-				'actions' => array(
+				'id'         => 'wcmmq_update_pro',
+				'type'       => 'warning',
+				'capability' => 'manage_options',
+				'message'    => __( 'Update Min Max Quantities Pro to manage its settings from the new admin screen. Your existing limits will keep working.', 'wc-min-max-quantities' ),
+				'actions'    => array(
 					array(
 						'label' => __( 'Update Pro', 'wc-min-max-quantities' ),
 						'href'  => admin_url( 'plugins.php' ),
@@ -87,8 +88,6 @@ class Admin extends Component {
 	public function register_assets(): void {
 		$this->app->scripts->register_script( 'wcmmq-admin', 'admin.js' );
 		$this->app->scripts->register_style( 'wcmmq-admin', 'style-admin.css' );
-
-		wp_localize_script( 'wcmmq-admin', 'wcmmq_admin_vars', $this->get_admin_vars() );
 	}
 
 	/**
@@ -117,6 +116,7 @@ class Admin extends Component {
 		$preload_paths = $this->app->apply_filters( 'rest_api_preload_paths', array( "/{$namespace}/notices" ) );
 		$preload_data  = array_reduce( $preload_paths, 'rest_preload_api_request', array() );
 
+		wp_localize_script( 'wcmmq-admin', 'wcmmq_admin_vars', $this->get_admin_vars() );
 		wp_enqueue_script( 'wcmmq-admin' );
 		wp_enqueue_style( 'wcmmq-admin' );
 		wp_add_inline_script(

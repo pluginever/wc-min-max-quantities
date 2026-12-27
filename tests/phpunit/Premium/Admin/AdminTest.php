@@ -13,34 +13,41 @@ use PluginEver\MinMaxQuantities\Tests\Premium\TestCase;
  */
 class AdminTest extends TestCase {
 
+	// Tests: the script that clears the Add category form loads on the category list.
+	// Breaks: the script dropped from the category list.
+	// Why: WordPress leaves ticked boxes after a category is added, so the next category would be saved with limits nobody chose.
+	public function testTheFormResetScriptLoadsOnTheCategoryList(): void {
+		$this->load_admin();
+		do_action( 'admin_enqueue_scripts', 'edit-tags.php' );
+
+		$this->assertTrue( wp_script_is( 'wcmmq-pro-admin', 'enqueued' ) );
+	}
+
 	/**
-	 * Screens that get the admin script and its nonce.
+	 * Screens without an Add category form.
 	 *
 	 * @return array
 	 */
-	public function screens(): array {
+	public function screens_without_the_form(): array {
 		return array(
 			'user edit'     => array( 'user-edit.php' ),
 			'profile'       => array( 'profile.php' ),
 			'settings page' => array( 'woocommerce_page_wc-min-max-quantities' ),
-			'category list' => array( 'edit-tags.php' ),
 			'category edit' => array( 'term.php' ),
 		);
 	}
 
-	// Tests: the product and category search script, with the ajax nonce, loads on each listed screen.
-	// Breaks: a screen dropped from the list in Admin::enqueue_scripts, or the localized vars renamed.
-	// Why: the roles tab and category product pickers would not search.
+	// Tests: the settings, profile and category edit screens do not get Pro's script.
+	// Breaks: one of these screens added back to Admin::enqueue_scripts.
+	// Why: free draws the settings screen, and Pro's script crashed on it for want of a library it does not load.
 	/**
-	 * @dataProvider screens
+	 * @dataProvider screens_without_the_form
 	 */
-	public function testSearchScriptOnListedScreens( string $hook ): void {
+	public function testScreensWithoutTheFormDoNotGetTheScript( string $hook ): void {
 		$this->load_admin();
 		do_action( 'admin_enqueue_scripts', $hook );
 
-		$this->assertTrue( wp_script_is( 'wcmmq-pro-admin', 'enqueued' ) );
-		$this->assertStringContainsString( 'var wcmmq_pro_admin_vars = {"ajaxurl"', wp_scripts()->get_data( 'wcmmq-pro-admin', 'data' ) );
-		$this->assertTrue( wp_style_is( 'wcmmq-pro-admin', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'wcmmq-pro-admin', 'enqueued' ) );
 	}
 
 	// Tests: another admin screen gets neither the script nor the stylesheet.

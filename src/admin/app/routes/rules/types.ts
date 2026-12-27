@@ -12,7 +12,7 @@ export type Rule = {
 	actions?: RuleSet;
 };
 
-export type Action = 'add' | 'edit' | 'duplicate' | 'delete';
+export type Action = 'add' | 'edit';
 
 export type OnAction = (
 	action: Action,

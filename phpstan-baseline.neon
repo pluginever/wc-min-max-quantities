@@ -91,12 +91,6 @@ parameters:
 			path: includes/Cart.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 2
-			path: includes/Cart.php
-
-		-
 			message: '#^Parameter \#1 \$message of function wc_kses_notice expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -116,12 +110,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$function of function call_user_func expects callable\(\)\: mixed, array\{\$this\(PluginEver\\MinMaxQuantities\\Installer\), string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/Installer.php
-
-		-
-			message: '#^Parameter \#2 \$version2 of function version_compare expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/Installer.php

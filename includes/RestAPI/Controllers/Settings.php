@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Settings REST controller.
  *
- * @since   2.5.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities\RestAPI\Controllers
  *
  * @extends Controller<Plugin>
@@ -31,18 +31,24 @@ class Settings extends Controller {
 	/**
 	 * Get the settings.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Groups, fields and values.
 	 */
 	public function get_items( $request ): WP_REST_Response {
 		$settings = $this->app->settings;
 		$stored   = $settings->get_values();
+		$private  = array_flip( self::PRIVATE_KEYS );
+		$groups   = array();
 		$fields   = array();
 		$values   = array();
 
+		foreach ( array_filter( $settings->get_groups(), array( $this, 'is_available' ) ) as $name => $group ) {
+			$groups[ $name ] = array_diff_key( $group, $private );
+		}
+
 		foreach ( $this->get_settings() as $name => $field ) {
-			$fields[ $name ] = array_diff_key( $field, array_flip( self::PRIVATE_KEYS ) );
+			$fields[ $name ] = array_diff_key( $field, $private );
 
 			if ( array_key_exists( $name, $stored ) ) {
 				$values[ $name ] = $stored[ $name ];
@@ -51,7 +57,7 @@ class Settings extends Controller {
 
 		return rest_ensure_response(
 			array(
-				'groups' => (object) $settings->get_groups(),
+				'groups' => (object) $groups,
 				'fields' => (object) $fields,
 				'values' => (object) $values,
 			)
@@ -61,7 +67,7 @@ class Settings extends Controller {
 	/**
 	 * Save the settings.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error The settings as they now stand, or the fields that were refused.
 	 */
@@ -102,16 +108,22 @@ class Settings extends Controller {
 	 * @return array<string, array<string, mixed>> Fields keyed by name.
 	 */
 	protected function get_settings(): array {
-		return array_filter(
-			$this->app->settings->get_fields(),
-			static function ( $field ) {
-				if ( isset( $field['show_in_rest'] ) && false === $field['show_in_rest'] ) {
-					return false;
-				}
+		return array_filter( $this->app->settings->get_fields(), array( $this, 'is_available' ) );
+	}
 
-				return empty( $field['capability'] ) || current_user_can( $field['capability'] );
-			}
-		);
+	/**
+	 * Whether the current user may reach a settings group or field.
+	 *
+	 * @since 3.0.0
+	 * @param array<string, mixed> $item Group or field.
+	 * @return bool True when the user may reach it.
+	 */
+	protected function is_available( array $item ): bool {
+		if ( false === ( $item['show_in_rest'] ?? true ) ) {
+			return false;
+		}
+
+		return empty( $item['capability'] ) || current_user_can( $item['capability'] );
 	}
 
 	/**
@@ -139,7 +151,14 @@ class Settings extends Controller {
 		}
 
 		foreach ( array( 'min_qty', 'max_qty' ) as $name ) {
-			if ( ! isset( $errors[ $name ] ) && array_intersect_key( $changed, array_flip( array( $name, 'step' ) ) ) && $limits['step'] > 0 && fmod( $limits[ $name ], $limits['step'] ) > 0 ) {
+			if ( isset( $errors[ $name ] ) || ! array_intersect_key( $changed, array_flip( array( $name, 'step' ) ) ) ) {
+				continue;
+			}
+
+			// A minimum below the step is met by the first step.
+			$is_met = 'min_qty' === $name && $limits[ $name ] < $limits['step'];
+
+			if ( ! $is_met && ! $this->app->limits->is_multiple_of( $limits[ $name ], $limits['step'] ) ) {
 				// translators: 1: the quantity field's label, 2: the step field's label.
 				$errors[ $name ] = sprintf( __( '%1$s must be a multiple of %2$s.', 'wc-min-max-quantities' ), $fields[ $name ]['label'], $fields['step']['label'] );
 			}

@@ -27,7 +27,7 @@ const AREAS = {
 /**
  * Builds the Playwright projects from the state and area tables.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @return {Object[]} The projects.
  */
 const buildProjects = () => [

@@ -4,7 +4,7 @@
  * Plugin URI:           https://pluginever.com/woocommerce-min-max-quantities-pro/
  * Description:          The plugin allows you to Set minimum and maximum allowable product quantities and price per product and order.
  * Version:              2.4.6
- * Requires at least:    6.4
+ * Requires at least:    6.6
  * Tested up to:         7.2
  * Requires PHP:         7.4
  * Author:               PluginEver
@@ -50,7 +50,7 @@ Plugin::create(
 		'base_prefix'  => 'wcmmq',
 		'hook_prefix'  => 'wc_min_max_quantities',
 		'rest_version' => 'v1',
-		'settings_url' => admin_url( 'admin.php?page=wc-min-max-quantities' ),
+		'settings_url' => admin_url( 'admin.php?page=wc-min-max-quantities#/settings/general' ),
 	)
 );
 

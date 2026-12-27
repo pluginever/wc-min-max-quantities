@@ -104,12 +104,15 @@ class Products extends Component {
 
 			woocommerce_wp_text_input(
 				array(
-					'id'          => '_wcmmq_step',
-					'label'       => __( 'Quantity step', 'wc-min-max-quantities' ),
-					'description' => __( 'Enter a number that will increment or decrement every time a quantity is changed for this product.', 'wc-min-max-quantities' ),
-					'desc_tip'    => true,
-					'type'        => 'number',
-					'min'         => '0',
+					'id'                => '_wcmmq_step',
+					'label'             => __( 'Quantity step', 'wc-min-max-quantities' ),
+					'description'       => __( 'Enter a number that will increment or decrement every time a quantity is changed for this product.', 'wc-min-max-quantities' ),
+					'desc_tip'          => true,
+					'type'              => 'number',
+					'custom_attributes' => array(
+						'step' => 'any',
+						'min'  => '0',
+					),
 				)
 			);
 
@@ -149,7 +152,7 @@ class Products extends Component {
 		}
 
 		foreach ( array( '_wcmmq_min_qty', '_wcmmq_max_qty', '_wcmmq_step' ) as $key ) {
-			$value = isset( $_POST[ $key ] ) ? floatval( wp_unslash( $_POST[ $key ] ) ) : 0.0;
+			$value = isset( $_POST[ $key ] ) ? max( 0.0, floatval( wp_unslash( $_POST[ $key ] ) ) ) : 0.0;
 			$product->update_meta_data( $key, (string) $value );
 		}
 

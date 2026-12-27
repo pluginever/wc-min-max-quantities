@@ -164,7 +164,7 @@ class InstallerTest extends TestCase {
 	// Why: role customers must get the same cart after the update, and the old option is the way back.
 	public function testUpdate140ConvertsAStoreWideRole(): void {
 		$saved = array(
-			'wholesale_buyer' => array_merge( wcmmq_pro_get_default_role_limits(), array( 'enable_limits' => 'yes', 'limit_type' => 'store_wide', 'min_qty' => '12', 'max_qty' => '', 'step' => '6', 'min_total' => '49.5', 'min_cart_qty' => '24', 'max_cart_total' => '900', 'allow_combination' => 'yes', 'ignore_cat_limits' => 'yes' ) ),
+			'wholesale_buyer' => array_merge( wcmmq_pro_get_default_role_limits(), array( 'enable_limits' => 'yes', 'limit_type' => 'store_wide', 'min_qty' => '12', 'max_qty' => '', 'step' => '6', 'min_total' => '49.5', 'min_cart_qty' => '24', 'max_cart_total' => '899.99', 'allow_combination' => 'yes', 'ignore_cat_limits' => 'yes' ) ),
 			'shop_manager'    => array_merge( wcmmq_pro_get_default_role_limits(), array( 'enable_limits' => 'no', 'min_qty' => '3' ) ),
 		);
 		update_option( 'wcmmq_role_limits', $saved );
@@ -186,8 +186,8 @@ class InstallerTest extends TestCase {
 						array( 'action' => 'max_total', 'value' => 0.0 ),
 						array( 'action' => 'min_order_quantity', 'value' => 24 ),
 						array( 'action' => 'max_order_quantity', 'value' => 0 ),
-						array( 'action' => 'min_order_total', 'value' => 0 ),
-						array( 'action' => 'max_order_total', 'value' => 900 ),
+						array( 'action' => 'min_order_total', 'value' => 0.0 ),
+						array( 'action' => 'max_order_total', 'value' => 899.99 ),
 						array( 'action' => 'override_product_limits', 'value' => true ),
 						array( 'action' => 'combine_variations', 'value' => true ),
 						array( 'action' => 'ignore_category_limits', 'value' => true ),
@@ -263,6 +263,46 @@ class InstallerTest extends TestCase {
 
 		$this->assertCount( 1, $this->saved_rules() );
 		$this->assertSame( $this->plugin_version(), $this->db_version() );
+	}
+
+	// Tests: a store on Pro 1.1.7, which kept its version under another option, still gives a role its limits after the update.
+	// Breaks: install stamping the current version without reading the option used up to 1.1.7.
+	// Why: no update would run, and wholesale customers would lose their limits with no message.
+	public function testAStoreOn117KeepsItsRoleLimits(): void {
+		update_option( 'wcmmq_role_limits', array( 'customer' => array_merge( wcmmq_pro_get_default_role_limits(), array( 'enable_limits' => 'yes', 'limit_type' => 'store_wide', 'min_qty' => '7' ) ) ) );
+		delete_option( 'wcmmqpro_db_version' );
+		update_option( 'wc_min_max_quantities_pro_version', '1.1.7' );
+		$product = $this->factories->simple_product();
+
+		$this->installer()->check_update();
+
+		$this->factories->sign_in( 'customer' );
+		$this->assertSame( 7, $this->limits( $product->get_id() )['min_qty'] );
+		$this->assertSame( $this->plugin_version(), $this->db_version() );
+	}
+
+	// Tests: Pro's updates wait until free has moved every product, so a price limit from the oldest releases reaches the current key.
+	// Breaks: Pro updating before free on init, or while free still has product batches left.
+	// Why: free writes the keys Pro's update reads; run first, Pro finds nothing and the limits are lost.
+	public function testProUpdatesWaitForTheFreeUpdates(): void {
+		$product_id = $this->factories->simple_product()->get_id();
+		update_post_meta( $product_id, '_minmax_product_min_price', '40' );
+		update_option( 'wcmmq_db_version', '1.0.8' );
+		$this->set_db_version( '1.0.1' );
+		remove_all_actions( 'init' );
+		wc_min_max_quantities()->boot( array( \PluginEver\MinMaxQuantities\Installer::class ) );
+		$this->boot_pro();
+
+		do_action( 'init' );
+		$this->assertSame( '1.0.1', $this->db_version() );
+
+		for ( $i = 0; $i < 20 && $this->plugin_version() !== $this->db_version(); $i++ ) {
+			do_action( 'init' );
+		}
+
+		wp_cache_flush();
+		$this->assertSame( $this->plugin_version(), $this->db_version() );
+		$this->assertSame( '40', get_post_meta( $product_id, '_wcmmq_min_total', true ) );
 	}
 
 	// Tests: a site already on the current version is left alone by the init check.

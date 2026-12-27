@@ -3,9 +3,11 @@
  */
 import { useSettings } from '@byteever/data';
 import {
+	Alert,
 	Button,
 	Page,
 	SettingsForm,
+	Show,
 	Stack,
 	useBeforeUnload,
 	useSettingsForm,
@@ -20,7 +22,6 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { app } from '../../app';
-import Notices from './notices';
 import { notifySave } from './notify-save';
 
 /**
@@ -32,7 +33,7 @@ import { notifySave } from './notify-save';
  * @return {Element} The settings page.
  */
 export default function GroupForm( { group }: { group: string } ) {
-	const { groups, fields, values, isLoading, save } = useSettings(
+	const { groups, fields, values, isLoading, error, save } = useSettings(
 		app.data.store,
 		group
 	);
@@ -68,7 +69,20 @@ export default function GroupForm( { group }: { group: string } ) {
 			}
 		>
 			<Stack vertical gap="xl" align="stretch">
-				<Notices />
+				<Show when={ Boolean( error ) }>
+					<Alert
+						intent="danger"
+						description={ __(
+							'Reload the page to try again.',
+							'wc-min-max-quantities'
+						) }
+					>
+						{ __(
+							'Your settings could not be loaded',
+							'wc-min-max-quantities'
+						) }
+					</Alert>
+				</Show>
 				<SettingsForm form={ form } loading={ isLoading } />
 			</Stack>
 		</Page>

@@ -33,10 +33,25 @@ test.describe( 'Shop page', () => {
 		} );
 	} );
 
-	test.fixme( 'customer adds the step quantity from the shop page when there is no minimum', async () => {
-		// Given a step of 3 and no minimum
-		// When I click Add to cart on a simple product in the shop
-		// Then the cart holds 3 of it
+	test( 'customer adds the step quantity from the shop page when there is no minimum', async ( {
+		api,
+		shopPage,
+		cart,
+	} ) => {
+		const product = await addSimpleProduct( api );
+
+		await test.step( 'With a step of 4 the shopper adds from the shop', async () => {
+			api.setOptions( { wcmmq_min_qty: 0, wcmmq_step: 4 } );
+			await shopPage.open();
+			await shopPage.addToCart( product.name );
+		} );
+
+		await test.step( 'The cart holds 4', async () => {
+			await cart.open();
+			await expect( cart.lineQuantity( product.name ) ).toHaveValue(
+				'4'
+			);
+		} );
 	} );
 
 	test.fixme( 'customer tops up the cart line to the next valid quantity from the shop page', async () => {

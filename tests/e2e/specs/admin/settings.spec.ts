@@ -36,19 +36,11 @@ test.describe( 'Min Max Quantities settings', () => {
 	test( 'administrator opens every settings tab and saves a field that holds after a reload', async ( {
 		settings,
 	} ) => {
-		await settings.open( 'General' );
-
-		const tabs = ( await settings.tabNames() ).map( ( name ) =>
-			name.trim()
-		);
-
 		// The PHP log and the console are read after every step, so a tab that errors fails here.
-		for ( const tab of tabs ) {
+		for ( const tab of [ 'General', 'Messages', 'Advanced' ] ) {
 			await test.step( `The ${ tab } tab opens`, async () => {
 				await settings.open( tab );
-				await expect( settings.tab( tab ) ).toHaveClass(
-					/nav-tab-active/
-				);
+				await expect( settings.title( tab ) ).toBeVisible();
 			} );
 		}
 
@@ -101,10 +93,53 @@ test.describe( 'Min Max Quantities settings', () => {
 		// Then the field refuses the value because its lowest allowed value is 0
 	} );
 
-	test.fixme( 'administrator saves a minimum total with decimals and sees it unchanged', async () => {
+	test( 'administrator saves a minimum total with decimals and sees it unchanged', async ( {
+		settings,
+	} ) => {
 		// Given the global limits are empty
 		// When I enter a minimum total of 49.99 and save
 		// Then after reloading, the field holds 49.99
+
+		await settings.setGlobal( { wcmmq_min_cart_total: '49.99' } );
+		await expect( settings.saved() ).toBeVisible();
+		await settings.page.reload();
+		expect( await settings.value( 'wcmmq_min_cart_total' ) ).toBe(
+			'49.99'
+		);
+	} );
+
+	test( 'administrator of a store that sells decimals saves a step of 0.25', async ( {
+		api,
+		settings,
+	} ) => {
+		// Given WooCommerce sells decimal quantities
+		// When I enter a minimum of 0.5 and a step of 0.25 and save
+		// Then after reloading, the fields hold 0.5 and 0.25
+
+		api.setOptions( { wcmmq_e2e_decimals: 1 } );
+		await settings.setGlobal( {
+			wcmmq_min_qty: '0.5',
+			wcmmq_step: '0.25',
+		} );
+		await expect( settings.saved() ).toBeVisible();
+		await settings.page.reload();
+		expect( await settings.value( 'wcmmq_min_qty' ) ).toBe( '0.5' );
+		expect( await settings.value( 'wcmmq_step' ) ).toBe( '0.25' );
+	} );
+
+	test( 'administrator who goes back from an unsaved field lands on the screen the address names', async ( {
+		settings,
+	} ) => {
+		// Given I opened General from Messages and typed a minimum without saving
+		// When I press Back
+		// Then the Messages screen opens under its own address
+
+		await settings.open( 'Messages' );
+		await settings.tab( 'General' ).click();
+		await settings.input( 'wcmmq_min_qty' ).fill( '7' );
+		await settings.page.goBack();
+		await expect( settings.title( 'Messages' ) ).toBeVisible();
+		await expect( settings.page ).toHaveURL( /#\/settings\/messages$/ );
 	} );
 
 	test.fixme( 'administrator is told when a step does not divide the maximum', async () => {

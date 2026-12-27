@@ -53,6 +53,17 @@ class ProductsTest extends TestCase {
 		return wc_get_product( $id );
 	}
 
+	// Tests: each limit field takes any decimal from 0 up.
+	// Breaks: a field without the "any" step, which takes whole numbers only.
+	// Why: the browser refuses to save the whole product over a step of 0.5.
+	public function testEveryLimitFieldTakesDecimals(): void {
+		$html = $this->render( $this->factories->simple_product()->get_id() );
+
+		foreach ( array( '_wcmmq_min_qty', '_wcmmq_max_qty', '_wcmmq_step' ) as $id ) {
+			$this->assertMatchesRegularExpression( "/<input[^>]*id=\"{$id}\"[^>]*step=\"any\" min=\"0\"/", $html );
+		}
+	}
+
 	// Tests: the panel shows both boxes and the three limit fields with their saved values.
 	// Breaks: render_fields unhooked or a field id renamed.
 	// Why: the field ids are the meta the cart reads.

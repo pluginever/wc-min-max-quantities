@@ -29,6 +29,7 @@ import { __ } from '@wordpress/i18n';
 import { Logo } from '../components';
 import { app, vars } from './app';
 import { getUpgradeUrl, upgradeIcon } from './components';
+import Notices from './notices';
 
 const MENU = [
 	{
@@ -187,6 +188,7 @@ export default function Root() {
 						</Sidebar>
 					</Layout.Aside>
 					<Layout.Content>
+						<Notices />
 						<Outlet />
 					</Layout.Content>
 				</Layout>

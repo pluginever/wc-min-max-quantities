@@ -41,8 +41,19 @@ class ActionTest extends TestCase {
 	public function testEachOrderActionWritesItsKey(): void {
 		$this->assertSame( array( 'min_qty' => 2 ), $this->apply( 'min_order_quantity', '2' ) );
 		$this->assertSame( array( 'max_qty' => 9 ), $this->apply( 'max_order_quantity', '9' ) );
-		$this->assertSame( array( 'min_total' => 100 ), $this->apply( 'min_order_total', '100' ) );
-		$this->assertSame( array( 'max_total' => 800 ), $this->apply( 'max_order_total', '800' ) );
+		$this->assertSame( array( 'min_total' => 99.99 ), $this->apply( 'min_order_total', '99.99' ) );
+		$this->assertSame( array( 'max_total' => 800.0 ), $this->apply( 'max_order_total', '800' ) );
+	}
+
+	// Tests: a quantity action keeps 2.5 in a store that sells decimals and reads it as 2 in one that does not.
+	// Breaks: casting the value to a whole number.
+	// Why: a rule for 2.5 metres would ask for 2.
+	public function testAQuantityActionFollowsTheStoresQuantitySetting(): void {
+		$this->assertSame( array( 'min_qty' => 2 ), $this->apply( 'min_quantity', '2.5' ) );
+
+		remove_filter( 'woocommerce_stock_amount', 'intval' );
+		add_filter( 'woocommerce_stock_amount', 'floatval' );
+		$this->assertSame( array( 'min_qty' => 2.5 ), $this->apply( 'min_quantity', '2.5' ) );
 	}
 
 	// Tests: each switch action turns its flag on.

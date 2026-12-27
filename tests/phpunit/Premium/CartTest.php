@@ -150,11 +150,11 @@ class CartTest extends TestCase {
 		update_option( 'wcmmq_max_qty', '9' );
 		update_option( 'wcmmq_step', '1' );
 		update_option( 'wcmmq_min_total', '5' );
-		update_option( 'wcmmq_max_total', '500' );
+		update_option( 'wcmmq_max_total', '499.99' );
 		$product = $this->factories->simple_product();
 
 		$this->assertSame(
-			array( 'step' => 1, 'min_qty' => 2, 'max_qty' => 9, 'rule' => 'global', 'min_total' => 5, 'max_total' => 500 ),
+			array( 'step' => 1, 'min_qty' => 2, 'max_qty' => 9, 'rule' => 'global', 'min_total' => 5.0, 'max_total' => 499.99 ),
 			$this->limits( $product->get_id() )
 		);
 	}
@@ -169,7 +169,7 @@ class CartTest extends TestCase {
 
 		$limits = $this->limits( $product->get_id() );
 		$this->assertSame( 'category', $limits['rule'] );
-		$this->assertSame( array( 2, 4, 8, 10, 90 ), array( $limits['step'], $limits['min_qty'], $limits['max_qty'], $limits['min_total'], $limits['max_total'] ) );
+		$this->assertSame( array( 2, 4, 8, 10.0, 90.0 ), array( $limits['step'], $limits['min_qty'], $limits['max_qty'], $limits['min_total'], $limits['max_total'] ) );
 	}
 
 	// Tests: a product that ignores category rules falls back to the global limits.
@@ -197,7 +197,7 @@ class CartTest extends TestCase {
 		}
 
 		$this->assertSame(
-			array( 'step' => 3, 'min_qty' => 3, 'max_qty' => 6, 'rule' => 'product', 'min_total' => 20, 'max_total' => 60 ),
+			array( 'step' => 3, 'min_qty' => 3, 'max_qty' => 6, 'rule' => 'product', 'min_total' => 20.0, 'max_total' => 60.0 ),
 			$this->limits( $product->get_id() )
 		);
 	}
@@ -291,7 +291,7 @@ class CartTest extends TestCase {
 		$this->factories->role_limits( 'customer', array( 'min_cart_qty' => '10', 'max_cart_qty' => '50', 'min_cart_total' => '100', 'max_cart_total' => '900' ) );
 		$this->factories->sign_in( 'customer' );
 
-		$this->assertSame( array( 'min_qty' => 10, 'max_qty' => 50, 'min_total' => 100, 'max_total' => 900, 'rule' => 'rule' ), wcmmq_get_cart_limits() );
+		$this->assertSame( array( 'min_qty' => 10, 'max_qty' => 50, 'min_total' => 100.0, 'max_total' => 900.0, 'rule' => 'rule' ), wcmmq_get_cart_limits() );
 	}
 
 	// Tests: with a coupon applied, the minimum order total becomes the "minimum total after discount" setting.
@@ -299,12 +299,12 @@ class CartTest extends TestCase {
 	// Why: L13 would never apply.
 	public function testCouponSwitchesMinimumOrderTotalToAfterDiscount(): void {
 		update_option( 'wcmmq_min_cart_total', '20' );
-		update_option( 'wcmmq_min_total_after_discount', '100' );
-		$this->assertSame( 20, wcmmq_get_cart_limits()['min_total'] );
+		update_option( 'wcmmq_min_total_after_discount', '49.99' );
+		$this->assertSame( 20.0, wcmmq_get_cart_limits()['min_total'] );
 
 		$this->add_to_cart( $this->factories->simple_product()->get_id(), 1 );
 		$this->coupon( 'save10' );
-		$this->assertSame( 100, wcmmq_get_cart_limits()['min_total'] );
+		$this->assertSame( 49.99, wcmmq_get_cart_limits()['min_total'] );
 	}
 
 	// Tests: a role that ignores category limits gets no category limits.
@@ -312,7 +312,7 @@ class CartTest extends TestCase {
 	// Why: the role's "ignore category limits" switch would do nothing.
 	public function testRoleIgnoringCategoryLimitsGetsNone(): void {
 		$category = $this->factories->category( array( 'category_limits' => 'yes', 'min_cat_qty' => 3 ) );
-		$this->assertSame( 3.0, wcmmq_pro_get_category_limits( $category )['min_qty'] );
+		$this->assertSame( 3, wcmmq_pro_get_category_limits( $category )['min_qty'] );
 
 		$this->factories->role_limits( 'customer', array( 'ignore_cat_limits' => 'yes' ) );
 		$this->factories->sign_in( 'customer' );
@@ -491,6 +491,39 @@ class CartTest extends TestCase {
 			$this->add_to_cart( $product->get_id(), $quantity );
 			$this->assertSame( $expected, $this->check_cart(), "quantity $quantity" );
 		}
+	}
+
+	// Tests: in a store that sells decimals, 0.7 passes a step of 0.1 and 2.6 breaks a maximum of 2.5, named as 2.5.
+	// Breaks: check_limit comparing whole numbers or rounding the number in the notice.
+	// Why: a store selling by the metre could not use Pro.
+	public function testDecimalQuantityLimits(): void {
+		remove_filter( 'woocommerce_stock_amount', 'intval' );
+		add_filter( 'woocommerce_stock_amount', 'floatval' );
+		update_option( 'wcmmq_step', '0.1' );
+		update_option( 'wcmmq_max_qty', '2.5' );
+		$product = $this->factories->simple_product( array( 'name' => 'Cloth' ) );
+		$key     = WC()->cart->add_to_cart( $product->get_id(), 0.7 );
+		$this->assertSame( 0.7, WC()->cart->get_cart_item( $key )['quantity'] );
+		$this->assertSame( array(), $this->check_cart() );
+
+		WC()->cart->set_quantity( $key, 2.6 );
+		$notices = $this->check_cart();
+		$this->assertCount( 1, $notices );
+		$this->assertStringEndsWith( ' 2.5', $notices[0] );
+	}
+
+	// Tests: a category total of 1.10 + 2.20 passes a category maximum of 3.30.
+	// Breaks: check_limit comparing the raw sum, which is a hair above 3.30.
+	// Why: a shopper exactly at the limit is told to stay at the limit and cannot check out.
+	public function testACategoryTotalExactlyAtADecimalMaximumPasses(): void {
+		$category = $this->factories->category( array( 'category_limits' => 'yes', 'max_cat_total' => '3.30' ) );
+
+		foreach ( array( '1.10', '2.20' ) as $price ) {
+			$product = $this->factories->simple_product( array( 'regular_price' => $price, 'category_ids' => array( $category ) ) );
+			$this->add_to_cart( $product->get_id(), 1 );
+		}
+
+		$this->assertSame( array(), $this->check_cart() );
 	}
 
 	// Tests: the number of different products from a category: one below the minimum and one above the maximum are flagged.

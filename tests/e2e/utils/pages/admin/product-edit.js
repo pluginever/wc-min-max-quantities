@@ -6,7 +6,7 @@ const { BasePage } = require( './base-page' );
 /**
  * The product edit screen: the Min/Max fields in Product data, and Pro's fields on the variations panel.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class ProductEdit extends BasePage {
 	input = ( id ) => this.page.locator( `[name="${ id }"]` );
@@ -17,7 +17,7 @@ class ProductEdit extends BasePage {
 	/**
 	 * Where a variation sits in the panel, which lists the newest first.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} option The variation's attribute value, as Small.
 	 * @return {Promise<number>} Its place, from 0.
 	 */
@@ -42,7 +42,7 @@ class ProductEdit extends BasePage {
 	/**
 	 * Opens a product from Products, All Products.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name The product's name.
 	 */
 	open = async ( name ) => {
@@ -53,7 +53,7 @@ class ProductEdit extends BasePage {
 	/**
 	 * Fills Min/Max fields in Product data; a boolean ticks or clears a checkbox.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} values The values by field name, as _wcmmq_min_qty.
 	 */
 	fill = async ( values ) => {
@@ -69,7 +69,7 @@ class ProductEdit extends BasePage {
 	/**
 	 * Opens the Variations tab and expands every variation.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	openVariations = async () => {
 		await this.panel().locator( '.variations_tab a' ).click();
@@ -83,7 +83,7 @@ class ProductEdit extends BasePage {
 	/**
 	 * Fills one variation's fields; a boolean ticks or clears a checkbox.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} index  The variation's place in the panel.
 	 * @param {Object} values The values by field name, without the [index] suffix.
 	 */

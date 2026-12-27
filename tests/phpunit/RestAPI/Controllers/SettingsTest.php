@@ -10,14 +10,14 @@ use WP_REST_Server;
 /**
  * Tests the settings REST endpoint.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class SettingsTest extends TestCase {
 
 	/**
 	 * Start a REST server with the plugin routes.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function setUp(): void {
@@ -41,7 +41,7 @@ class SettingsTest extends TestCase {
 	/**
 	 * Send a request to the settings route.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param string               $method HTTP method.
 	 * @param array<string, mixed> $body   JSON body.
 	 * @return WP_REST_Response
@@ -127,6 +127,34 @@ class SettingsTest extends TestCase {
 		$this->assertFalse( get_option( 'wcmmq_min_qty' ) );
 	}
 
+	// Tests: the settings screen saves 2.5 with a step of 0.5 in a store that sells decimals; one that does not saves 2 and its fields take whole numbers only.
+	// Breaks: the absint rule, the field's step, or the check that the step divides the minimum.
+	// Why: the owner types 2.5 and gets 2 without a word.
+	public function testQuantitiesFollowTheStoresQuantitySetting(): void {
+		$this->as_admin();
+		$response = $this->request( 'POST', array( 'min_qty' => '2.5' ) );
+		$this->assertSame( '2', (string) get_option( 'wcmmq_min_qty' ) );
+		$this->assertSame( 1, $response->get_data()['fields']->min_qty['step'] );
+
+		$this->sell_decimal_quantities();
+		$this->reset_settings();
+		$response = $this->request( 'POST', array( 'min_qty' => '2.4', 'step' => '0.1' ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( '2.4', (string) get_option( 'wcmmq_min_qty' ) );
+		$this->assertSame( '0.1', (string) get_option( 'wcmmq_step' ) );
+		$this->assertSame( 'any', $response->get_data()['fields']->min_qty['step'] );
+	}
+
+	// Tests: a step of 3 is saved in a store whose minimum is 1.
+	// Breaks: asking a minimum below the step to be a multiple of it.
+	// Why: selling from 1 in steps of 3 starts at 3, which worked before; the owner would be stopped for nothing.
+	public function testAMinimumBelowTheStepIsSaved(): void {
+		$this->as_admin();
+		update_option( 'wcmmq_min_qty', 1 );
+		$this->assertSame( 200, $this->request( 'POST', array( 'step' => '3' ) )->get_status() );
+		$this->assertSame( '3', (string) get_option( 'wcmmq_step' ) );
+	}
+
 	// Tests: a maximum below its minimum and a quantity off the step are refused, each on its own field.
 	// Breaks: get_limit_errors not called, or comparing only the values sent.
 	// Why: such limits cannot be met, so no shopper could check out.
@@ -199,6 +227,7 @@ class SettingsTest extends TestCase {
 		$response = $this->request( 'POST', array( 'delete_data' => 'yes' ) );
 
 		$this->assertObjectNotHasProperty( 'delete_data', $response->get_data()['fields'] );
+		$this->assertObjectNotHasProperty( 'advanced', $response->get_data()['groups'] );
 		$this->assertFalse( get_option( 'wcmmq_delete_data' ) );
 
 		$this->as_admin();

@@ -208,7 +208,7 @@ class RulesTest extends TestCase {
 		update_option( 'wcmmq_max_cart_qty', '99' );
 		$this->factories->rule( array( 'actions' => array( array( 'action' => 'min_order_quantity', 'value' => 3 ), array( 'action' => 'min_order_total', 'value' => 40 ) ) ) );
 
-		$this->assertSame( array( 'min_qty' => 3, 'max_qty' => 0, 'min_total' => 40, 'max_total' => 0, 'rule' => 'rule' ), wcmmq_get_cart_limits() );
+		$this->assertSame( array( 'min_qty' => 3, 'max_qty' => 0, 'min_total' => 40.0, 'max_total' => 0.0, 'rule' => 'rule' ), wcmmq_get_cart_limits() );
 	}
 
 	// -- Count together -------------------------------------------------------

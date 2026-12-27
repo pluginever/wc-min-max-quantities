@@ -83,6 +83,19 @@ class AdminTest extends TestCase {
 		$this->assertNotContains( 'wcmmq_update_pro', $this->queued_notices() );
 	}
 
+	// Tests: a shop manager can read the notices, and is not asked to update Pro.
+	// Breaks: the notices going back to administrators only, or the update notice losing its own capability.
+	// Why: the plugin screen is open to shop managers, and its notices request would be refused.
+	public function testAShopManagerReadsTheNoticesWithoutTheUpdateNotice(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		update_option( 'active_plugins', array( 'wc-min-max-quantities-pro/wc-min-max-quantities-pro.php' ) );
+		do_action( 'admin_init' );
+		$response = rest_do_request( '/wcmmq/v1/notices' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertNotContains( 'wcmmq_update_pro', array_column( $response->get_data(), 'id' ) );
+	}
+
 	// Tests: the Accounting screen is offered to an administrator, and not to a shop manager.
 	// Breaks: the install_plugins check is dropped from get_admin_vars.
 	// Why: a shop manager would get an install button that WordPress refuses.
@@ -119,7 +132,7 @@ class AdminTest extends TestCase {
 			return $data;
 		};
 		add_filter( 'wc_min_max_quantities_admin_vars', $read );
-		$this->plugin->get( Admin::class )->register_assets();
+		do_action( 'admin_enqueue_scripts', $this->screen_id );
 		remove_filter( 'wc_min_max_quantities_admin_vars', $read );
 
 		return $vars;
