@@ -6,7 +6,7 @@ const { Settings } = require( './settings' );
 /**
  * Pro's role limits form on the Roles tab of the settings screen.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class RoleLimits extends Settings {
 	form = () =>
@@ -20,7 +20,7 @@ class RoleLimits extends Settings {
 	/**
 	 * Opens the Roles tab and the form for a new role.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	openNew = async () => {
 		await this.open( 'Roles' );
@@ -33,7 +33,7 @@ class RoleLimits extends Settings {
 	/**
 	 * Opens the Roles tab and one role's limits form.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name The role's name, as Customer.
 	 */
 	edit = async ( name ) => {
@@ -55,7 +55,7 @@ class RoleLimits extends Settings {
 	/**
 	 * Picks values in a search field, as products or categories.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string}   id    The field's name.
 	 * @param {string[]} names What to search for and pick.
 	 */

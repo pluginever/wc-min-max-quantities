@@ -145,7 +145,7 @@ test.describe( 'Pro settings', () => {
 		} );
 	} );
 
-	test.fixme( 'administrator sees the saved text of a category products notice used by the cart (T005)', async () => {
+	test.fixme( 'administrator sees the saved text of a category products notice used by the cart', async () => {
 		// Given the Translations tab has a changed Minimum products quantity text
 		// When a customer breaks that category limit
 		// Then the customer sees the changed text

@@ -6,7 +6,7 @@ const { BasePage } = require( './base-page' );
 /**
  * The Plugins screen, its rows, their links and the deactivation feedback form.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class PluginsScreen extends BasePage {
 	row = ( name ) =>

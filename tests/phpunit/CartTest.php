@@ -73,17 +73,17 @@ class CartTest extends TestCase {
 		$this->assertSame( array( 4, 12, 2 ), array( $args['min_value'], $args['max_value'], $args['step'] ) );
 	}
 
-	// Tests: a step that does not divide the maximum leaves the input step at 1.
-	// Breaks: the divisibility check removed.
-	// Why: pinned as today's enforcement; T004 keeps it and only warns on save.
-	public function testAStepThatDoesNotDivideTheMaximumFallsBackToOne(): void {
+	// Tests: limits off the step are moved to the nearest multiples inside them, and the box moves by the step.
+	// Breaks: sending the limits as saved, or a step of 1.
+	// Why: WooCommerce moves them the same way for the block cart, and the box must not offer a quantity the cart refuses.
+	public function testLimitsOffTheStepMoveToTheNearestMultiples(): void {
 		$product = $this->factories->simple_product();
-		$this->set_global_limits( array( 'min_qty' => 0, 'max_qty' => 10, 'step' => 3 ) );
 
-		$args = $this->input( wc_get_product( $product->get_id() ) );
-
-		$this->assertSame( 1, $args['step'] );
-		$this->assertSame( 3, $args['min_value'] );
+		foreach ( array( array( 0, 10, 3, 9 ), array( 5, 10, 6, 9 ), array( 2, 2, 3, 3 ) ) as list( $min, $max, $first, $last ) ) {
+			$this->set_global_limits( array( 'min_qty' => $min, 'max_qty' => $max, 'step' => 3 ) );
+			$args = $this->input( wc_get_product( $product->get_id() ) );
+			$this->assertSame( array( $first, $last, 3 ), array( $args['min_value'], $args['max_value'], $args['step'] ) );
+		}
 	}
 
 	// Tests: a minimum above the stock of a product that cannot backorder is lowered to the stock.
@@ -111,16 +111,20 @@ class CartTest extends TestCase {
 		$this->assertSame( 0, $this->input( wc_get_product( $product->get_id() ) )['min_value'] );
 	}
 
-	// Tests: a grouped product does not get the step as its minimum.
-	// Breaks: the grouped type check.
-	// Why: the readme lists grouped products as supported.
-	public function testAGroupedProductDoesNotGetTheStepAsMinimum(): void {
-		$this->markTestSkipped( 'T004: set_quantity_args() checks is_type( \'group\' ), so a grouped product gets min_value = step.' );
-
-		$child   = $this->factories->simple_product();
-		$grouped = $this->factories->grouped_product( array( $child->get_id() ) );
+	// Tests: a product on a grouped product's page keeps 0 as its minimum and moves by the step.
+	// Breaks: the check for the input name of a grouped product.
+	// Why: a shopper who wants one product of the group must be able to leave the others at 0.
+	public function testAGroupedProductRowDoesNotGetTheStepAsMinimum(): void {
+		$product = $this->factories->simple_product();
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 2 ) );
-		$this->assertSame( 0, $this->input( wc_get_product( $grouped->get_id() ) )['min_value'] );
+
+		$args = apply_filters(
+			'woocommerce_quantity_input_args',
+			array( 'input_name' => "quantity[{$product->get_id()}]", 'min_value' => 0, 'max_value' => -1, 'step' => 1 ),
+			wc_get_product( $product->get_id() )
+		);
+
+		$this->assertSame( array( 0, 2 ), array( $args['min_value'], $args['step'] ) );
 	}
 
 	/*
@@ -180,64 +184,14 @@ class CartTest extends TestCase {
 		$this->assertSame( 12, $this->cart()->get_cart_item( $key )['quantity'] );
 	}
 
-	// Tests: outside an ajax add to cart the product id passes through unchanged.
-	// Breaks: set_cart_quantity returning anything else on a normal request.
-	// Why: WooCommerce adds whatever id this filter returns.
-	public function testTheAddToCartProductIdIsUnchangedOutsideAjax(): void {
-		$product = $this->factories->simple_product();
-		$this->set_global_limits( array( 'min_qty' => 3 ) );
-
-		$this->assertSame( 10, $this->hooked( 'woocommerce_add_to_cart_product_id', 'PluginEver\\MinMaxQuantities\\Cart', 'set_cart_quantity' ) );
-		$this->assertSame( $product->get_id(), apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) );
-	}
-
-	/**
-	 * Run a callback inside WooCommerce's ajax add to cart, as a posted quantity.
-	 *
-	 * @param string   $quantity Posted quantity.
-	 * @param callable $callback Callback; its return value is returned.
-	 * @return mixed
-	 */
-	private function in_ajax_add_to_cart( string $quantity, callable $callback ) {
-		$_POST['quantity'] = $quantity;
-		$result            = null;
-		remove_all_actions( 'wc_ajax_add_to_cart' );
-		add_action(
-			'wc_ajax_add_to_cart',
-			static function () use ( $callback, &$result ) {
-				$result = $callback();
-			}
-		);
-		do_action( 'wc_ajax_add_to_cart' );
-
-		return $result;
-	}
-
-	// Tests: on an ajax add to cart with a non-numeric quantity the product id still comes through.
-	// Breaks: set_cart_quantity returning the quantity instead of the product id on the ajax endpoint.
-	// Why: WooCommerce validates and adds whatever id this filter returns; a zero id lost the real product.
-	public function testTheAddToCartProductIdSurvivesAnAjaxAddWithABadQuantity(): void {
-		$product = $this->factories->simple_product();
-		$this->set_global_limits( array( 'min_qty' => 3 ) );
-
-		$this->assertSame( $product->get_id(), $this->in_ajax_add_to_cart( 'abc', static fn() => apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ) ) );
-	}
-
-	// Tests: an ajax add of a real product with a non-numeric quantity is refused with the minimum notice, under unsaved settings.
-	// Breaks: the product id filter turning the id into 0, so validation builds its notice from no product.
+	// Tests: an add of a real product with a non-numeric quantity is refused with the minimum notice, under unsaved settings.
+	// Breaks: validation building its notice from no product.
 	// Why: any visitor could post quantity=abc for any product and get a fatal error page.
-	public function testAnAjaxAddOfARealProductWithABadQuantityIsRefusedWithoutAFatal(): void {
+	public function testAnAddWithABadQuantityIsRefusedWithoutAFatal(): void {
 		$product = $this->factories->simple_product( array( 'name' => 'Mug' ) );
 		array_map( 'delete_option', array( 'wcmmq_min_qty', 'wcmmq_max_qty', 'wcmmq_step' ) );
 
-		$passed = $this->in_ajax_add_to_cart(
-			'abc',
-			function () use ( $product ) {
-				return $this->validate( apply_filters( 'woocommerce_add_to_cart_product_id', $product->get_id() ), wc_stock_amount( 'abc' ) );
-			}
-		);
-
-		$this->assertFalse( $passed );
+		$this->assertFalse( $this->validate( $product->get_id(), wc_stock_amount( 'abc' ) ) );
 		$this->assertSame( array( sprintf( 'The minimum required quantity for Mug (#%d) is 1.', $product->get_id() ) ), $this->error_notices() );
 	}
 
@@ -375,13 +329,59 @@ class CartTest extends TestCase {
 	// Breaks: comparing formatted price strings.
 	// Why: the maximum order amount is a free feature.
 	public function testTheOrderMaximumTotalIsCheckedAtAddToCart(): void {
-		$this->markTestSkipped( 'T004: add_to_cart_validation() compares (int) of two HTML price strings, both 0, so the add passes.' );
-
 		$a = $this->factories->simple_product();
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'max_cart_total' => 50 ) );
 		$this->put( $a->get_id(), 6 );
 		$this->cart()->calculate_totals();
 		$this->assertFalse( $this->validate( $a->get_id(), 1 ) );
+	}
+
+	// Tests: the cart check and the add-to-cart validation do nothing when WooCommerce has not loaded the cart, and the old functions answer 0.
+	// Breaks: reading WC()->cart without checking it.
+	// Why: a floating cart or a REST request would stop the page with a fatal error.
+	public function testARequestWithoutACartIsLeftAlone(): void {
+		$product_id = $this->factories->simple_product()->get_id();
+		$cart       = WC()->cart;
+		WC()->cart  = null;
+
+		try {
+			do_action( 'woocommerce_check_cart_items' );
+			$this->assertTrue( apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, 1 ) );
+			$this->assertSame( array( 0, 0 ), array( wcmmq_get_cart_quantity( $product_id ), wcmmq_get_cart_total( $product_id ) ) );
+		} finally {
+			WC()->cart = $cart;
+		}
+	}
+
+	// Tests: the maximum order total reads the prices a discount plugin sets while WooCommerce calculates the totals.
+	// Breaks: reading the cart prices before the totals were calculated.
+	// Why: a cart of 6 discounted to 5 each is worth 30, and the shopper would be refused at 50.
+	public function testTheOrderMaximumTotalReadsDiscountedPrices(): void {
+		global $wp_actions;
+		$product = $this->factories->simple_product();
+		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'max_cart_total' => 50 ) );
+		$this->put( $product->get_id(), 6 );
+		add_action( 'woocommerce_before_calculate_totals', static fn( $cart ) => array_map( static fn( $item ) => $item['data']->set_price( 5 ), $cart->get_cart() ) );
+		unset( $wp_actions['woocommerce_before_calculate_totals'] );
+
+		$this->assertTrue( $this->validate( $product->get_id(), 1 ) );
+	}
+
+	// Tests: at add to cart a cart worth exactly the decimal maximum passes, and a product without a price does not stop it.
+	// Breaks: the total compared without rounding, or the price multiplied as an empty text.
+	// Why: 0.1 + 0.2 sums to just above 0.3 in PHP, and PHP 8 throws on an empty price.
+	public function testTheOrderMaximumTotalAtAddToCartSurvivesFloatsAndEmptyPrices(): void {
+		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'max_cart_total' => '0.3' ) );
+		foreach ( array( '0.1', '0.2', '5' ) as $price ) {
+			$product = $this->factories->simple_product( array( 'regular_price' => $price ) );
+			$this->put( $product->get_id(), 1 );
+		}
+		$this->cart()->calculate_totals();
+		foreach ( $this->cart()->cart_contents as $item ) {
+			'5' === $item['data']->get_price() && $item['data']->set_price( '' );
+		}
+
+		$this->assertTrue( $this->validate( $product->get_id(), 1 ) );
 	}
 
 	// Tests: wc_min_max_quantities_add_to_cart_validation decides last when every rule passed.
@@ -400,7 +400,6 @@ class CartTest extends TestCase {
 	public function testTheStoreApiRefusesAnAddBelowTheMinimum(): void {
 		$product = $this->factories->simple_product( array( 'name' => 'Mug', 'sku' => 'MUG' ) );
 		$this->set_global_limits( array( 'min_qty' => 3, 'step' => 0 ) );
-		remove_filter( 'woocommerce_add_to_cart_quantity', array( 'PluginEver\MinMaxQuantities\Cart', 'set_loop_add_to_cart_quantity' ), 10 );
 		add_filter( 'woocommerce_store_api_disable_nonce_check', '__return_true' );
 		$this->cart();
 
@@ -480,17 +479,51 @@ class CartTest extends TestCase {
 	// Breaks: the int cast on the order amounts.
 	// Why: the settings field accepts decimals.
 	public function testTheCartCheckKeepsDecimalOrderAmounts(): void {
-		$this->markTestSkipped( 'T004: min_total is cast to int, so a 49.99 minimum is enforced as 49 and a 49.50 cart passes.' );
-
 		$product = $this->factories->simple_product( array( 'regular_price' => '9.90' ) );
 		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'min_cart_total' => '49.99' ) );
 		$this->put( $product->get_id(), 5 );
 		$this->assertCount( 1, $this->check() );
 	}
 
+	// Tests: a cart worth exactly the decimal minimum passes, whatever the float sum.
+	// Breaks: the order total compared without rounding.
+	// Why: 4.99 + 19.99 + 24.95 sums to just under 49.93 in PHP.
+	public function testTheCartCheckPassesACartExactlyAtADecimalMinimum(): void {
+		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0, 'min_cart_total' => '49.93' ) );
+		foreach ( array( '4.99', '19.99', '24.95' ) as $price ) {
+			$this->put( $this->factories->simple_product( array( 'regular_price' => $price ) )->get_id(), 1 );
+		}
+		$this->assertCount( 0, $this->check() );
+	}
+
+	// Tests: the order amounts follow the store's price decimals and a filter's text value.
+	// Breaks: the rounding or the cast in get_cart_limits.
+	// Why: a store without decimals shows 50 for 49.99, and must not refuse a cart of 50.
+	public function testTheOrderAmountsAreRoundedToThePriceDecimals(): void {
+		update_option( 'woocommerce_price_num_decimals', 0 );
+		$this->set_global_limits( array( 'max_cart_total' => '49.99' ) );
+		$this->assertSame( 50.0, $this->plugin->limits->get_cart_limits()['max_total'] );
+
+		add_filter( 'wc_min_max_quantities_cart_limits', static fn( $limits ) => array_merge( $limits, array( 'min_total' => '49,99' ) ) );
+		$this->assertSame( 49.0, $this->plugin->limits->get_cart_limits()['min_total'] );
+	}
+
+	// Tests: a product without a price does not stop the cart check.
+	// Breaks: the price multiplied as an empty text.
+	// Why: PHP 8 throws on it, and the shopper gets an error page for the cart.
+	public function testTheCartCheckSurvivesAProductWithoutAPrice(): void {
+		$product = $this->factories->simple_product();
+		$this->set_global_limits( array( 'min_qty' => 0, 'step' => 0 ) );
+		$this->put( $product->get_id(), 1 );
+		foreach ( $this->cart()->cart_contents as $key => $item ) {
+			$this->cart()->cart_contents[ $key ]['data']->set_price( '' );
+		}
+		$this->assertCount( 0, $this->check() );
+	}
+
 	// Tests: an excluded product is not checked itself but still counts toward the order quantity; an all-excluded cart is not checked.
 	// Breaks: either behaviour changed.
-	// Why: pinned for T004, which decides against the readme.
+	// Why: pinned as today's enforcement.
 	public function testExcludedProductsCountTowardOrderLimitsUnlessTheCartIsAllExcluded(): void {
 		$excluded = $this->factories->simple_product();
 		$normal   = $this->factories->simple_product();
@@ -502,6 +535,158 @@ class CartTest extends TestCase {
 
 		$this->put( $normal->get_id(), 1 );
 		$this->assertCount( 1, $this->check() );
+	}
+
+	/*
+	|--------------------------------------------------------------------------
+	| Decimal quantities
+	|--------------------------------------------------------------------------
+	*/
+
+	// Tests: a store that sells whole quantities reads a saved 2.5 as 2, a store that sells decimals reads 2.5.
+	// Breaks: casting the limits instead of asking WooCommerce.
+	// Why: a store selling cloth by the metre would get a minimum of 2 where its owner typed 2.5.
+	public function testTheLimitsFollowTheStoresQuantitySetting(): void {
+		$product = $this->factories->simple_product();
+		$this->set_product_limits( $product->get_id(), array( 'min_qty' => '2.5', 'max_qty' => '7.5', 'step' => '0.5' ) );
+		$limits = wcmmq_get_product_limits( $product->get_id() );
+		$this->assertSame( array( 2, 7, 0 ), array( $limits['min_qty'], $limits['max_qty'], $limits['step'] ) );
+
+		$this->sell_decimal_quantities();
+		$limits = wcmmq_get_product_limits( $product->get_id() );
+		$this->assertSame( array( 2.5, 7.5, 0.5 ), array( $limits['min_qty'], $limits['max_qty'], $limits['step'] ) );
+	}
+
+	// Tests: with a minimum 0.5, maximum 2.5 and step 0.1, each quantity passes or fails at add to cart, and the notice names the decimal.
+	// Breaks: a cast, a % or a rounded number in the notice.
+	// Why: 0.3 / 0.1 is not a whole number in PHP, so a valid quantity would be refused.
+	public function testDecimalLimitsAreEnforcedAtAddToCart(): void {
+		$this->sell_decimal_quantities();
+		$product = $this->factories->simple_product();
+		$this->set_product_limits( $product->get_id(), array( 'min_qty' => '0.5', 'max_qty' => '2.5', 'step' => '0.1' ) );
+
+		foreach ( array( '0.4' => false, '0.5' => true, '0.7' => true, '0.75' => false, '2.5' => true, '2.6' => false ) as $quantity => $passes ) {
+			$this->assertSame( $passes, apply_filters( 'woocommerce_add_to_cart_validation', true, $product->get_id(), (float) $quantity ), "quantity $quantity" );
+		}
+
+		$notices = implode( ' ', wp_list_pluck( wc_get_notices( 'error' ), 'notice' ) );
+		foreach ( array( 'is 0.5.', 'is 2.5.', 'groups of 0.1.' ) as $text ) {
+			$this->assertStringContainsString( $text, $notices );
+		}
+	}
+
+	// Tests: with a step of 1 an add of 1.5 is refused, and with a step of 0.5 it passes.
+	// Breaks: casting the quantity to a whole number before the step check.
+	// Why: WooCommerce sells only multiples of the step, so the block cart would refuse what the product page took.
+	public function testADecimalQuantityMustBeAMultipleOfTheStep(): void {
+		$this->sell_decimal_quantities();
+		$product = $this->factories->simple_product();
+
+		foreach ( array( '1' => false, '0.5' => true ) as $step => $passes ) {
+			$this->set_product_limits( $product->get_id(), array( 'min_qty' => '1', 'step' => $step ) );
+			$this->assertSame( $passes, apply_filters( 'woocommerce_add_to_cart_validation', true, $product->get_id(), 1.5 ), "step $step" );
+		}
+	}
+
+	// Tests: two lines of 0.1 and 0.2 pass an order maximum of 0.3, and a third line breaks it.
+	// Breaks: comparing the raw sum, which is a hair above 0.3.
+	// Why: a shopper exactly at the limit could not check out.
+	public function testACartExactlyAtADecimalOrderMaximumPasses(): void {
+		$this->sell_decimal_quantities();
+		$this->set_global_limits( array( 'max_cart_qty' => '0.3' ) );
+		WC()->cart->add_to_cart( $this->factories->simple_product()->get_id(), 0.1 );
+		WC()->cart->add_to_cart( $this->factories->simple_product()->get_id(), 0.2 );
+		do_action( 'woocommerce_check_cart_items' );
+		$this->assertSame( 0, wc_notice_count( 'error' ) );
+
+		WC()->cart->add_to_cart( $this->factories->simple_product()->get_id(), 0.1 );
+		do_action( 'woocommerce_check_cart_items' );
+		$this->assertStringContainsString( '0.3', wc_get_notices( 'error' )[0]['notice'] );
+	}
+
+	// Tests: 0.1 in the cart and 0.2 more pass a product maximum of 0.3, at add to cart and on the cart page.
+	// Breaks: comparing the raw sum, which is a hair above 0.3.
+	// Why: a shopper exactly at the limit could not buy.
+	public function testAProductExactlyAtADecimalMaximumPasses(): void {
+		$this->sell_decimal_quantities();
+		$product = $this->factories->variable_product( 2 );
+		list( $first, $second ) = $product->get_children();
+		$this->set_global_limits( array( 'max_qty' => '0.3', 'step' => '0.1' ) );
+		$this->cart()->add_to_cart( $product->get_id(), 0.1, $first );
+
+		$this->assertTrue( apply_filters( 'woocommerce_add_to_cart_validation', true, $product->get_id(), 0.2, $second ) );
+		$this->cart()->add_to_cart( $product->get_id(), 0.2, $second );
+		$this->assertCount( 0, $this->check() );
+	}
+
+	// Tests: a filter that answers empty strings for the limits means no limit, on the product page and at add to cart.
+	// Breaks: dividing by the filtered value as it comes.
+	// Why: PHP 8 stops the product page with a fatal error.
+	public function testEmptyLimitsFromAFilterAreNoLimit(): void {
+		add_filter( 'wc_min_max_quantities_product_limits', static fn() => array( 'min_qty' => '', 'max_qty' => '', 'step' => '3', 'rule' => 'custom' ) );
+		$product = $this->factories->simple_product();
+
+		$args = apply_filters( 'woocommerce_quantity_input_args', array( 'input_name' => 'quantity', 'min_value' => 0, 'max_value' => -1, 'step' => 1 ), wc_get_product( $product->get_id() ) );
+		$this->assertSame( array( 3, -1, 3 ), array( $args['min_value'], $args['max_value'], $args['step'] ) );
+		$this->assertTrue( apply_filters( 'woocommerce_add_to_cart_validation', true, $product->get_id(), 3 ) );
+	}
+
+	// Tests: the quantity input, the shop button and an add below the minimum all carry the decimal limits.
+	// Breaks: absint on the way to the product page or the shop.
+	// Why: the shopper would be offered a quantity the cart refuses.
+	public function testTheProductPageAndShopCarryDecimalLimits(): void {
+		$this->sell_decimal_quantities();
+		$product = $this->factories->simple_product();
+		$this->set_product_limits( $product->get_id(), array( 'min_qty' => '0.6', 'max_qty' => '3', 'step' => '0.25' ) );
+		$this->assertSame( 0.75, apply_filters( 'woocommerce_add_to_cart_quantity', 0.1, $product->get_id() ) );
+
+		$this->set_product_limits( $product->get_id(), array( 'min_qty' => '0.5' ) );
+		$args = apply_filters( 'woocommerce_quantity_input_args', array( 'input_name' => 'quantity', 'min_value' => 0, 'max_value' => -1, 'step' => 1 ), wc_get_product( $product->get_id() ) );
+		$this->assertSame( array( 0.5, 3.0, 0.25 ), array( $args['min_value'], $args['max_value'], $args['step'] ) );
+		$this->assertStringContainsString( 'data-quantity="0.5"', apply_filters( 'woocommerce_loop_add_to_cart_link', '<a href="?add-to-cart=1">Add</a>', wc_get_product( $product->get_id() ) ) );
+	}
+
+	// Tests: with limits off the step, the quantity box starts at a buyable quantity and every quantity it offers passes at add to cart.
+	// Breaks: sending the minimum as saved, a step of 1, or an opening value between two steps.
+	// Why: the browser and the cart would each refuse what the other allows, so nobody could buy the product.
+	public function testADecimalMinimumOffTheStepLeavesABuyableQuantity(): void {
+		$this->sell_decimal_quantities();
+
+		foreach ( array( array( '0.5', '0', '1' ), array( '0.6', '3', '0.25' ), array( '0.6', '0', '0.3' ), array( '0.5', '2.9', '0.3' ) ) as list( $min, $max, $step ) ) {
+			$product = $this->factories->simple_product();
+			$this->set_product_limits( $product->get_id(), array( 'min_qty' => $min, 'max_qty' => $max, 'step' => $step ) );
+			$args = apply_filters( 'woocommerce_quantity_input_args', array( 'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1, 'max_value' => -1, 'step' => 1 ), wc_get_product( $product->get_id() ) );
+
+			$opening = max( $args['input_value'], $args['min_value'] );
+			foreach ( array( $opening, $args['min_value'], $args['min_value'] + $args['step'] ) as $quantity ) {
+				$this->assertTrue( apply_filters( 'woocommerce_add_to_cart_validation', true, $product->get_id(), $quantity ), "minimum $min, step $step, quantity $quantity" );
+			}
+		}
+	}
+
+	// Tests: on the cart page a line keeps the quantity the shopper holds, though it is off the step.
+	// Breaks: the opening value corrected outside the product page.
+	// Why: the cart would show a quantity the shopper does not have.
+	public function testACartLineOffTheStepKeepsItsQuantity(): void {
+		$this->sell_decimal_quantities();
+		$product = $this->factories->simple_product();
+		$this->set_product_limits( $product->get_id(), array( 'min_qty' => '0.6', 'step' => '0.3' ) );
+
+		$args = apply_filters( 'woocommerce_quantity_input_args', array( 'input_name' => 'cart[abc][qty]', 'input_value' => 1, 'min_value' => 0, 'max_value' => -1, 'step' => 1 ), wc_get_product( $product->get_id() ) );
+		$this->assertSame( 1, $args['input_value'] );
+	}
+
+	// Tests: a variation with a decimal minimum off the step starts at the first buyable quantity and moves by the step.
+	// Breaks: the variation data carrying the minimum as saved, or a step of 1.
+	// Why: choosing the variation would put a refused quantity in the box.
+	public function testAVariationMinimumOffTheStepStartsAtABuyableQuantity(): void {
+		$this->sell_decimal_quantities();
+		$product   = $this->factories->variable_product( 1 );
+		$variation = wc_get_product( $product->get_children()[0] );
+		$this->set_global_limits( array( 'min_qty' => '0.6', 'max_qty' => '2.9', 'step' => '0.25' ) );
+
+		$data = apply_filters( 'woocommerce_available_variation', array(), $product, $variation );
+		$this->assertSame( array( 0.75, 2.75, 0.25, 0.75 ), array( $data['min_qty'], $data['max_qty'], $data['step'], $data['input_value'] ) );
 	}
 
 	/*
@@ -540,7 +725,23 @@ class CartTest extends TestCase {
 
 		$this->set_global_limits( array( 'min_qty' => 0, 'max_qty' => 10, 'step' => 3 ) );
 		$data = wc_get_product( $product->get_id() )->get_available_variation( $variation );
-		$this->assertSame( array( 3, 1, 3 ), array( $data['min_qty'], $data['step'], $data['input_value'] ) );
+		$this->assertSame( array( 3, 9, 3, 3 ), array( $data['min_qty'], $data['max_qty'], $data['step'], $data['input_value'] ) );
+	}
+
+	// Tests: a variation with 3 in stock offers no more than 3, starts no higher, and offers its limits when it takes backorders.
+	// Breaks: reading the stock of the parent product.
+	// Why: the shopper could pick 10 and be refused by WooCommerce.
+	public function testAVariationFollowsItsOwnStock(): void {
+		$product   = $this->factories->variable_product( 1 );
+		$variation = wc_get_product( $product->get_children()[0] );
+		$variation->set_props( array( 'manage_stock' => true, 'stock_quantity' => 3 ) );
+		$this->set_global_limits( array( 'min_qty' => 4, 'max_qty' => 10 ) );
+
+		foreach ( array( 'no' => array( 3, 3 ), 'yes' => array( 4, 10 ) ) as $backorders => $limits ) {
+			$variation->set_backorders( $backorders );
+			$data = apply_filters( 'woocommerce_available_variation', array(), $product, $variation );
+			$this->assertSame( $limits, array( $data['min_qty'], $data['max_qty'] ) );
+		}
 	}
 
 	/*
@@ -578,6 +779,18 @@ class CartTest extends TestCase {
 		$this->assertSame( array( 2, 8, 2 ), array( $limits->minimum ?? $limits['minimum'], $limits->maximum ?? $limits['maximum'], $limits->multiple_of ?? $limits['multiple_of'] ) );
 	}
 
+	// Tests: with 3 in stock and a maximum of 10, the block cart stops at 3.
+	// Breaks: the maximum replacing the stock WooCommerce counted.
+	// Why: the shopper could raise the line past what the store has.
+	public function testTheStoreApiMaximumStaysWithinTheStock(): void {
+		$product = $this->factories->simple_product( array( 'manage_stock' => true, 'stock_quantity' => 3 ) );
+		$this->set_global_limits( array( 'max_qty' => 10 ) );
+		$this->put( $product->get_id(), 1 );
+
+		$limits = (array) rest_do_request( new \WP_REST_Request( 'GET', '/wc/store/v1/cart' ) )->get_data()['items'][0]['quantity_limits'];
+		$this->assertSame( 3, $limits['maximum'] );
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Errors
@@ -599,8 +812,6 @@ class CartTest extends TestCase {
 	// Breaks: the cleanup of foreign notices.
 	// Why: other errors are printed by WooCommerce itself, so they show twice.
 	public function testTheCartErrorsPrintOnlyOurNotices(): void {
-		$this->markTestSkipped( 'T004: output_errors() unsets $notice[ $i ] instead of $notices[ $i ], so foreign notices are printed too.' );
-
 		wcmmq_add_cart_notice( 'Ours.' );
 		wc_add_notice( 'Theirs.', 'error' );
 
@@ -609,6 +820,26 @@ class CartTest extends TestCase {
 		$html = ob_get_clean();
 		$this->assertStringContainsString( 'Ours.', $html );
 		$this->assertStringNotContainsString( 'Theirs.', $html );
+	}
+
+	// Tests: our notice prints on a block theme when another error was added before it.
+	// Breaks: the notices passed to the template with a gap in their keys.
+	// Why: the block notice template reads the first key, so the shopper would see an empty red box.
+	public function testTheCartErrorsPrintOurNoticeAfterAnotherOnABlockTheme(): void {
+		wc_add_notice( 'Theirs.', 'error' );
+		wcmmq_add_cart_notice( 'Ours.' );
+		add_filter(
+			'wc_get_template',
+			static fn( $template, $name ) => 'notices/error.php' === $name ? WC()->plugin_path() . '/templates/block-notices/error.php' : $template,
+			10,
+			2
+		);
+
+		ob_start();
+		do_action( 'woocommerce_cart_has_errors' );
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'wc-block-components-notice-banner', $html );
+		$this->assertStringContainsString( 'Ours.', $html );
 	}
 
 	/*

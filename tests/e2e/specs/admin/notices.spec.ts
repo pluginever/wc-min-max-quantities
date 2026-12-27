@@ -58,7 +58,7 @@ test.describe( 'Admin notices', () => {
 		} );
 	} );
 
-	test( 'administrator dismisses the upgrade notice and it stays gone (T006)', async ( {
+	test( 'administrator dismisses the upgrade notice and it stays gone', async ( {
 		api,
 		pluginsScreen,
 	} ) => {
@@ -100,19 +100,19 @@ test.describe( 'Admin notices', () => {
 		} );
 	} );
 
-	test.fixme( 'administrator dismisses the review notice and it stays gone (T006)', async () => {
+	test.fixme( 'administrator dismisses the review notice and it stays gone', async () => {
 		// Given the review notice is shown
 		// When I dismiss it
 		// Then it is gone on the next page load and after the clock moves a week
 	} );
 
-	test.fixme( 'administrator dismisses two notices in quick succession and both stay gone (T006)', async () => {
+	test.fixme( 'administrator dismisses two notices in quick succession and both stay gone', async () => {
 		// Given the upgrade and review notices are shown
 		// When I dismiss one and then the other within a second
 		// Then neither returns on the next page load
 	} );
 
-	test.fixme( 'administrator keeps a dismissal with a persistent object cache (T006)', async () => {
+	test.fixme( 'administrator keeps a dismissal with a persistent object cache', async () => {
 		// Given a persistent object cache is active and the upgrade notice is shown
 		// When I dismiss it and reload twice
 		// Then it does not return

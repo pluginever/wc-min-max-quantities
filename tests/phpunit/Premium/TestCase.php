@@ -47,6 +47,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 		if ( null === WC()->cart ) {
 			WC()->initialize_cart();
 		}
+		WC()->customer = new \WC_Customer( get_current_user_id(), true );
 		WC()->cart->empty_cart();
 		wc_clear_notices();
 		// Enqueued assets live in globals the WP test case does not reset.
@@ -150,10 +151,31 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Read a rule back from its post.
+	 *
+	 * @param int $id Rule ID.
+	 * @return array|null Name, status, priority, conditions and actions, or null when there is no rule.
+	 */
+	protected function stored_rule( int $id ): ?array {
+		$post = get_post( $id );
+		if ( ! $post || 'wcmmq_rule' !== $post->post_type ) {
+			return null;
+		}
+
+		return array(
+			'name'       => $post->post_title,
+			'status'     => 'publish' === $post->post_status ? 'active' : 'inactive',
+			'priority'   => (int) $post->menu_order,
+			'conditions' => get_post_meta( $id, '_wcmmq_conditions', true ),
+			'actions'    => get_post_meta( $id, '_wcmmq_actions', true ),
+		);
+	}
+
 	protected function load_admin(): void {
 		set_current_screen( 'dashboard' );
 		$this->boot_free_admin();
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 	}
 
 	/*
@@ -169,6 +191,16 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 */
 	protected function boot_free_admin(): void {
 		wc_min_max_quantities()->boot( array( \PluginEver\MinMaxQuantities\Admin\Admin::class ) );
+	}
+
+	/**
+	 * Boot Pro's components and integrations again, so each reads the settings and screen the test set.
+	 *
+	 * @return void
+	 */
+	protected function boot_pro(): void {
+		wc_min_max_quantities()->boot( $this->plugin->components );
+		wc_min_max_quantities()->integrations->register_integrations();
 	}
 
 	/**
@@ -204,7 +236,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 * @return string
 	 */
 	protected function db_version(): string {
-		return (string) $this->plugin->options->get_db_version();
+		return (string) get_option( 'wcmmqpro_db_version' );
 	}
 
 	/**
@@ -214,7 +246,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	protected function set_db_version( string $version ): void {
-		$this->plugin->options->update_db_version( $version, true );
+		update_option( 'wcmmqpro_db_version', $version );
 	}
 
 	/**
@@ -232,26 +264,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	protected function reset_settings(): void {
-		wc_min_max_quantities()->set( 'settings', new \PluginEver\MinMaxQuantities\B8\Services\Settings( wc_min_max_quantities() ) );
-	}
-
-	/**
-	 * Free's resolved settings page: each tab's fields keyed by id, titles and section ends left out.
-	 *
-	 * @return array<string, array<string, array>>
-	 */
-	protected function setting_fields(): array {
-		$resolved = array();
-		foreach ( wc_min_max_quantities()->settings->get_settings() as $group => $settings ) {
-			$resolved[ $group ] = array();
-			foreach ( $settings['fields'] as $field ) {
-				if ( ! in_array( $field['type'], array( 'title', 'sectionend' ), true ) ) {
-					$resolved[ $group ][ $field['id'] ] = $field;
-				}
-			}
-		}
-
-		return $resolved;
+		wc_min_max_quantities()->set( 'settings', new \PluginEver\MinMaxQuantities\Settings( wc_min_max_quantities() ) );
 	}
 
 	/**

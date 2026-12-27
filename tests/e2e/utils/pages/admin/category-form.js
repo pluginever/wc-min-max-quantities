@@ -6,7 +6,7 @@ const { BasePage } = require( './base-page' );
 /**
  * The product category add form and edit screen, with Pro's limit fields.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class CategoryForm extends BasePage {
 	input = ( id ) => this.page.locator( `[name="${ id }"]` );
@@ -19,7 +19,7 @@ class CategoryForm extends BasePage {
 	/**
 	 * Fills the open form's fields; a boolean ticks or clears a checkbox.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} values The values by field name.
 	 */
 	fill = async ( values ) => {
@@ -35,7 +35,7 @@ class CategoryForm extends BasePage {
 	/**
 	 * Adds a category with the add form.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name   The category's name.
 	 * @param {Object} values Its limit fields by name.
 	 */
@@ -52,7 +52,7 @@ class CategoryForm extends BasePage {
 	/**
 	 * Opens a category's edit screen from the list.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name The category's name.
 	 */
 	edit = async ( name ) => {

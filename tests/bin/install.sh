@@ -2,11 +2,19 @@
 
 set -e
 
-DB_NAME=${1:-wordpress_test}
+DB_NAME=${1:-wordpress_test_wcmmq}
 DB_USER=${2:-root}
-DB_PASS=${3:-''}
+DB_PASS=${3:-root}
 DB_HOST=${4:-localhost}
 WP_VERSION=${5:-latest}
+
+# prerequisites
+for cmd in wp mysql curl; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		echo "$cmd is required but not installed."
+		exit 1
+	fi
+done
 
 # wordpress-develop has no "latest" ref, and wp-cli downloads trunk as "nightly".
 if [ "$WP_VERSION" = latest ]; then
@@ -17,14 +25,6 @@ WP_DOWNLOAD=$WP_VERSION
 
 WP_TESTS_DIR=${WP_TESTS_DIR-/tmp/wordpress-tests-lib-wcmmq}
 WP_CORE_DIR=${WP_CORE_DIR-/tmp/wordpress}
-
-# prerequisites
-for cmd in wp mysql; do
-	if ! command -v "$cmd" >/dev/null 2>&1; then
-		echo "$cmd is required but not installed."
-		exit 1
-	fi
-done
 
 echo "Setting up WordPress test environment..."
 # Download WordPress.
@@ -64,11 +64,5 @@ EOF
 
 # Create/reset database.
 mysql --user="$DB_USER" --password="$DB_PASS" --host="$DB_HOST" -e "DROP DATABASE IF EXISTS $DB_NAME; CREATE DATABASE $DB_NAME;" 2>/dev/null || exit 1
-
-# Import test database schema.
-DUMP_FILE="$(dirname "$0")/../tests/Fixtures/schema.sql"
-if [ -f "$DUMP_FILE" ]; then
-	mysql --user="$DB_USER" --password="$DB_PASS" --host="$DB_HOST" "$DB_NAME" < "$DUMP_FILE" 2>/dev/null
-fi
 
 echo "Setup complete!"

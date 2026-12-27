@@ -1,0 +1,23 @@
+.wcmmq-hero {
+	align-items: center;
+	border-radius: var(--b8-radius-lg);
+	display: grid;
+	gap: var(--b8-space-4xl);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	padding: var(--b8-space-4xl);
+
+	&__copy {
+		--b8-color-text-muted: var(--wcmmq-color-ink-text-muted);
+
+		color: var(--b8-color-white);
+	}
+
+	&__title {
+		font-size: var(--b8-font-size-5xl);
+		text-wrap: balance;
+	}
+
+	@media screen and (max-width: 600px) {
+		padding: var(--b8-space-xl);
+	}
+}

@@ -88,6 +88,18 @@ abstract class TestCase extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Sell in decimal quantities, the way WooCommerce lets a store do it.
+	 *
+	 * @since 3.0.0
+	 * @return void
+	 */
+	protected function sell_decimal_quantities(): void {
+		remove_filter( 'woocommerce_stock_amount', 'intval' );
+		add_filter( 'woocommerce_stock_amount', 'floatval' );
+		wp_cache_flush();
+	}
+
+	/**
 	 * Save product-level limits as the product screen does, with Override Global ticked.
 	 *
 	 * @since 2.4.4
@@ -192,26 +204,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	protected function reset_settings(): void {
-		$this->plugin->set( 'settings', new \PluginEver\MinMaxQuantities\B8\Services\Settings( $this->plugin ) );
-	}
-
-	/**
-	 * Settings tabs, keyed by id.
-	 *
-	 * @return array<string, string>
-	 */
-	protected function setting_tabs(): array {
-		return $this->plugin->settings->get_groups();
-	}
-
-	/**
-	 * Field ids of a settings tab.
-	 *
-	 * @param string $tab Tab id.
-	 * @return array<int, string>
-	 */
-	protected function setting_ids( string $tab ): array {
-		return array_values( array_filter( wp_list_pluck( $this->plugin->settings->get_fields( $tab ), 'id' ) ) );
+		$this->plugin->set( 'settings', new \PluginEver\MinMaxQuantities\Settings( $this->plugin ) );
 	}
 
 	/**

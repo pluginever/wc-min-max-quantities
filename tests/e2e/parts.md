@@ -1,13 +1,13 @@
 # E2E suite: parts and acceptance criteria
 
-What each part of the suite must do to count as working. What gets tested lives in `journeys.md`.
+What each part of the suite must do to count as working. What gets tested lives in the spec files, one per page.
 
 ## Ground rules
 
 - The suite runs on its own wp-env site at `http://localhost:8951`, from `.wp-env.test.json`.
 - All tests live in this repository, Pro ones included. Pro joins the site through `.wp-env.test.override.json`.
-- A test states what should be true, taken from `journeys.md` and `readme.txt`, never from what the code does.
-- A red test is a finding. It is fixed in the product, and the test stays as written unless the journey changes.
+- A test states what should be true, taken from `readme.txt`, never from what the code does.
+- A red test is a finding. It is fixed in the product, and the test stays as written unless the feature changes.
 
 ## The system
 
@@ -15,7 +15,6 @@ What each part of the suite must do to count as working. What gets tested lives 
 - `utils/`: `test.js`, `cli.js`, `api.js`, `clock.js`, `urls.js`, `data/`, `pages/admin/`, `pages/public/`.
 - `e2e-helpers.php`: the one mu-plugin, mapped in by `.wp-env.test.json`: Pro's licence answer and the cache probe.
 - `setup.js`, `teardown.js`: site preflight, Pro, theme, cart pages, and restoring them.
-- `coverage.js`: lists every ID in `journeys.md` that no test title carries.
 
 Acceptance:
 
@@ -38,14 +37,14 @@ Acceptance:
 
 | Folder | States |
 |---|---|
-| `01-storefront` | free, pro, free-blocks, pro-blocks |
-| `02-admin` | free, pro |
-| `03-pro` | pro |
-| `04-pro-storefront` | pro, pro-blocks |
-| `05-wcfm` | wcfm |
-| `06-multivendorx` | multivendorx |
-| `07-redis` | redis |
-| `08-upgrades` | free, pro |
+| `frontend` | free, pro, free-blocks, pro-blocks |
+| `admin` | free, pro |
+| `premium` | pro |
+| `pro-storefront` | pro, pro-blocks |
+| `wcfm` | wcfm |
+| `multivendorx` | multivendorx |
+| `redis` | redis |
+| `upgrades` | free, pro |
 
 ## Whole suite
 

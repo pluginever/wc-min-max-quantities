@@ -48,15 +48,12 @@ if ( ! getenv( 'WCMMQP_TESTS_UNLICENSED' ) ) {
 	);
 }
 
-// The test database starts empty, so WooCommerce creates its tables before any test runs.
-tests_add_filter(
-	'setup_theme',
-	static function () {
-		WC_Install::install();
-	}
-);
+tests_add_filter( 'setup_theme', 'WC_Install::install' );
 
 require_once "{$_tests_dir}/includes/bootstrap.php";
+
+// WordPress read the roles before WooCommerce added its capabilities.
+wp_roles()->for_site();
 
 // Run the installers now that plugins_loaded has fired and services are bound.
 wc_min_max_quantities()->make( Installer::class )->install();

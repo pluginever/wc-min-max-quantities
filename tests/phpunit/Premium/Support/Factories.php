@@ -104,12 +104,13 @@ class Factories {
 			throw new \RuntimeException( $user_id->get_error_message() );
 		}
 		wp_set_current_user( $user_id );
+		WC()->customer = new \WC_Customer( $user_id, true );
 
 		return $user_id;
 	}
 
 	/**
-	 * Store role limits as the roles tab saves them.
+	 * Store role limits as the roles tab saved them, then convert them to rules as the 1.4.0 update does.
 	 *
 	 * @since 1.3.2
 	 * @param string $role   Role.
@@ -120,5 +121,39 @@ class Factories {
 		$all          = get_option( 'wcmmq_role_limits', array() );
 		$all[ $role ] = wp_parse_args( $limits, array_merge( wcmmq_pro_get_default_role_limits(), array( 'enable_limits' => 'yes', 'limit_type' => 'store_wide' ) ) );
 		update_option( 'wcmmq_role_limits', $all );
+
+		foreach ( get_posts( array( 'post_type' => 'wcmmq_rule', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+			wp_delete_post( $id, true );
+		}
+		wc_min_max_quantities()->make( \PluginEver\MinMaxQuantitiesPro\Installer::class )->update_1_4_0();
+	}
+
+	/**
+	 * Save a rule.
+	 *
+	 * @since 1.4.0
+	 * @param array $data Rule: name, status, priority, conditions, actions.
+	 * @return int Rule ID.
+	 */
+	public function rule( array $data ): int {
+		$rule = wc_min_max_quantities()->rules->sanitize( $data + array( 'name' => 'Rule ' . wp_generate_password( 6, false ) ) );
+		$id   = wp_insert_post(
+			array(
+				'post_type'   => 'wcmmq_rule',
+				'post_title'  => $rule['name'],
+				'post_status' => $rule['enabled'] ? 'publish' : 'draft',
+				'menu_order'  => $data['priority'] ?? 10,
+				'meta_input'  => array(
+					'_wcmmq_conditions' => $rule['conditions'],
+					'_wcmmq_actions'    => $rule['actions'],
+				),
+			),
+			true
+		);
+		if ( is_wp_error( $id ) ) {
+			throw new \RuntimeException( $id->get_error_message() );
+		}
+
+		return $id;
 	}
 }

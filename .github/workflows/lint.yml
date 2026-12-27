@@ -28,6 +28,28 @@ jobs:
           composer install --no-interaction
           vendor/bin/phpcs -q --report=checkstyle | cs2pr
 
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      - name: Setup github token
+        run: composer config -g github-oauth.github.com ${{ secrets.ACCESS_TOKEN }}
+
+      - name: Run PHPStan
+        run: |
+          composer install --no-interaction
+          composer phpstan -- --no-progress
+
   syntax:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest

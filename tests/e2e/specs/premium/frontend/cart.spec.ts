@@ -576,19 +576,19 @@ test.describe( 'Cart and checkout limits', () => {
 		// Then I see "Spend up to" with 100 as a price and "in Bulk"
 	} );
 
-	test.fixme( 'customer sees the custom text for the minimum category products notice (T005)', async () => {
+	test.fixme( 'customer sees the custom text for the minimum category products notice', async () => {
 		// Given the text "Pick {min_products_qty} kinds from {category_name}" for Minimum products quantity
 		// When I have 1 Bulk product in a cart with a Bulk minimum of 3 different products
 		// Then I see "Pick 3 kinds from Bulk"
 	} );
 
-	test.fixme( 'customer sees the custom text for the maximum category products notice (T005)', async () => {
+	test.fixme( 'customer sees the custom text for the maximum category products notice', async () => {
 		// Given the text "Pick up to {max_products_qty} kinds from {category_name}" for Maximum products quantity
 		// When I have 4 different Bulk products in a cart with a Bulk maximum of 3 different products
 		// Then I see "Pick up to 3 kinds from Bulk"
 	} );
 
-	test.fixme( 'customer sees the default notice texts when the Translations tab was never saved (T005)', async () => {
+	test.fixme( 'customer sees the default notice texts when the Translations tab was never saved', async () => {
 		// Given a store that has never saved the Translations tab
 		// When I break a product minimum quantity, a product maximum quantity and a category products limit
 		// Then each notice shows the text the Translations tab displays as its default and none is empty

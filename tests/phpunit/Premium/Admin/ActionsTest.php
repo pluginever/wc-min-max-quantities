@@ -137,7 +137,6 @@ class ActionsTest extends TestCase {
 	// Breaks: a capability check in save_role.
 	// Why: admin-post.php runs for any signed-in user; without a capability check only the nonce stands between a customer and store limits.
 	public function testSaveRoleRefusesUserWithoutCapability(): void {
-		$this->markTestSkipped( 'T005: includes/Admin/Actions.php:42 save_role has no current_user_can() check; a customer with the nonce saves role limits.' );
 		$this->factories->sign_in( 'customer' );
 		try {
 			$this->post_role( array( '_wpnonce' => wp_create_nonce( 'wcmmq_save_role' ), 'role' => 'customer', 'wcmmq_limit_type' => 'store_wide', 'wcmmq_max_qty' => '1' ) );
@@ -183,7 +182,6 @@ class ActionsTest extends TestCase {
 	// Breaks: a capability check in search_products and search_categories.
 	// Why: the nonce is printed only in wp-admin (includes/Admin/Admin.php:69), so any signed-in user who can reach wp-admin and read it could list every product, drafts included.
 	public function testSearchRefusesUserWithoutCapability(): void {
-		$this->markTestSkipped( 'T005: includes/Admin/Actions.php:93 and :142 check the nonce but not current_user_can(); a customer with the nonce gets a draft product.' );
 		$this->factories->sign_in( 'customer' );
 		$this->factories->simple_product( array( 'name' => 'Secret Draft', 'status' => 'draft' ) );
 
@@ -198,7 +196,7 @@ class ActionsTest extends TestCase {
 	// Why: category limits (L09, L10) set on the category screen would not stick.
 	public function testCategorySaveStoresLimits(): void {
 		$term  = wp_insert_term( 'Saved', 'product_cat' );
-		$_POST = array( 'wcmmq_category_limits' => 'yes', 'wcmmq_min_cat_qty' => '3', 'wcmmq_max_cat_total' => '9.5x' );
+		$_POST = array( 'wcmmq_category_limits_nonce' => wp_create_nonce( 'wcmmq_save_category_limits' ), 'wcmmq_category_limits' => 'yes', 'wcmmq_min_cat_qty' => '3', 'wcmmq_max_cat_total' => '9.5x' );
 		do_action( 'created_term', $term['term_id'], $term['term_taxonomy_id'], 'product_cat' );
 
 		$this->assertSame( 'no', get_term_meta( $term['term_id'], '_wcmmq_product_limits', true ) );
@@ -213,7 +211,7 @@ class ActionsTest extends TestCase {
 	// Why: tags would collect limit meta.
 	public function testCategorySaveIgnoresOtherTaxonomies(): void {
 		$term  = wp_insert_term( 'Tag', 'product_tag' );
-		$_POST = array( 'wcmmq_category_limits' => 'yes' );
+		$_POST = array( 'wcmmq_category_limits_nonce' => wp_create_nonce( 'wcmmq_save_category_limits' ), 'wcmmq_category_limits' => 'yes' );
 		do_action( 'created_term', $term['term_id'], $term['term_taxonomy_id'], 'product_tag' );
 
 		$this->assertSame( '', get_term_meta( $term['term_id'], '_wcmmq_category_limits', true ) );
@@ -225,7 +223,7 @@ class ActionsTest extends TestCase {
 	public function testCategoryEditStoresLimits(): void {
 		$term_id = $this->factories->category( array() );
 		$term    = get_term( $term_id, 'product_cat' );
-		$_POST   = array( 'wcmmq_product_limits' => 'yes', 'wcmmq_category_limits' => 'yes', 'wcmmq_max_cat_qty' => '8' );
+		$_POST   = array( 'wcmmq_category_limits_nonce' => wp_create_nonce( 'wcmmq_save_category_limits' ), 'wcmmq_product_limits' => 'yes', 'wcmmq_category_limits' => 'yes', 'wcmmq_max_cat_qty' => '8' );
 		do_action( 'edit_term', $term_id, $term->term_taxonomy_id, 'product_cat' );
 
 		$this->assertSame( 'yes', get_term_meta( $term_id, '_wcmmq_product_limits', true ) );
@@ -234,10 +232,9 @@ class ActionsTest extends TestCase {
 	}
 
 	// Tests: renaming a category without the limits form (quick edit, REST, import) keeps its limit switches.
-	// Breaks: category_fields_save writing 'no' when the fields were not posted.
+	// Breaks: the nonce check in category_fields_save, which only the limits form passes.
 	// Why: a quick edit of the name would silently switch off the category's limits.
 	public function testCategoryRenameKeepsLimitSwitches(): void {
-		$this->markTestSkipped( 'T005: includes/Admin/Actions.php:202-206 write "no" to both switches on every edit_term without the form fields; a rename switches the category limits off.' );
 		$term_id = $this->factories->category( array( 'category_limits' => 'yes', 'product_limits' => 'yes' ) );
 		$_POST   = array();
 		wp_update_term( $term_id, 'product_cat', array( 'name' => 'Renamed' ) );

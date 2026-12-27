@@ -67,21 +67,6 @@ class Factories {
 	}
 
 	/**
-	 * Create a saved grouped product holding the given children.
-	 *
-	 * @since 2.4.4
-	 * @param array<int, int> $children Child product IDs.
-	 * @return \WC_Product_Grouped
-	 */
-	public function grouped_product( array $children ): \WC_Product_Grouped {
-		$product = new \WC_Product_Grouped();
-		$product->set_props( array( 'name' => 'Grouped product', 'status' => 'publish', 'children' => $children ) );
-		$product->save();
-
-		return $product;
-	}
-
-	/**
 	 * Create a product category.
 	 *
 	 * @since 2.4.4

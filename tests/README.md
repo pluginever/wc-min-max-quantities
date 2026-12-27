@@ -19,7 +19,7 @@ its path. Pro gets a valid licence unless `WCMMQP_TESTS_UNLICENSED` is set.
 callbacks and limit lookup, so free's cart and limit tests fail with Pro loaded.
 
 The browser suite works the same way: a state in `e2e/playwright.config.js` lists the plugins it activates, and
-`e2e/specs/03-pro/` holds the browser tests only the Pro states run.
+`e2e/specs/premium/` holds the browser tests only the Pro states run.
 
 ## Folders
 
@@ -48,7 +48,7 @@ npm run test:smoke        # browser @smoke, free then Pro
   `phpunit/Premium/CartTest.php`.
 - Extend `TestCase` (`Premium\TestCase` for Pro). Fixtures come from `$this->factories`.
 - Name the behaviour: `testTheMinimumIsEnforcedAtAddToCart`. Above it, three lines: `// Tests:`, `// Breaks:`, `// Why:`.
-- A browser test starts with its journey number from `e2e/journeys.md`.
+- A browser test goes in the spec file of the page it is about, under `e2e/specs/`.
 
 ## A red test
 

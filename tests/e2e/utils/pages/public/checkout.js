@@ -6,7 +6,7 @@ const { StorePage } = require( './store-page' );
 /**
  * The checkout page, shortcode or block, and the order-received page it leads to.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class Checkout extends StorePage {
 	field = ( label ) => this.page.getByLabel( label, { exact: true } ).first();
@@ -30,7 +30,7 @@ class Checkout extends StorePage {
 	/**
 	 * Fills the billing address as a guest does.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} customer The customer's details.
 	 */
 	fillBilling = async ( customer ) => {
@@ -77,7 +77,7 @@ class Checkout extends StorePage {
 	/**
 	 * Places the order and waits for where the store sends the shopper.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	placeOrder = async () => {
 		await this.placeOrderButton().click();
@@ -87,7 +87,7 @@ class Checkout extends StorePage {
 	/**
 	 * The id of the order on the order-received page, for cleanup.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {number} The order's id.
 	 */
 	orderId = () =>

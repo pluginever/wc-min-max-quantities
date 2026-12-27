@@ -9,7 +9,7 @@ const { wp } = require( './cli' );
  * A tester cannot wait for the day or the week to turn and no screen runs these events, so this stands for the clock
  * alone: it seeds nothing and changes no option or date.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {string} hook The scheduled event.
  */
 const letTimePass = ( hook ) => {
@@ -19,7 +19,7 @@ const letTimePass = ( hook ) => {
 /**
  * The date a number of days from today, as the date fields take it.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {number} days Days after today, or before it when negative.
  * @return {string} The date as Y-m-d.
  */

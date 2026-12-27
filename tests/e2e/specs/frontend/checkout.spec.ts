@@ -135,7 +135,7 @@ test.describe( 'Checkout page', () => {
 	// Then I see the maximum order total notice naming 50
 	// And no order is created
 	orderLimit(
-		'customer cannot place an order above the maximum order amount (T004)',
+		'customer cannot place an order above the maximum order amount',
 		{
 			quantity: 6,
 			limits: { wcmmq_max_cart_total: 50 },

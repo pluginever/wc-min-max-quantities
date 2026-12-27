@@ -1,13 +1,13 @@
 /**
  * One screen of the WordPress admin.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class BasePage {
 	/**
 	 * Creates the screen.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} fixtures       The fixtures.
 	 * @param {Object} fixtures.page  The page.
 	 * @param {Object} fixtures.admin The admin fixture.
@@ -38,15 +38,20 @@ class BasePage {
 	/**
 	 * Walks the WordPress menu, as a person does from an admin screen.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} menu    The line of the WordPress menu.
 	 * @param {string} submenu The line under it, if the walk goes that far.
 	 * @return {Promise<void>} Resolves once the last line is clicked.
 	 */
 	goToWordPress = async ( menu, submenu ) => {
 		const nav = this.page.getByRole( 'navigation', { name: 'Main menu' } );
+		// WordPress adds a count to a line with updates waiting, as Plugins 1.
 		const line = ( name ) =>
-			nav.getByRole( 'link', { name, exact: true } ).first();
+			nav
+				.getByRole( 'link', {
+					name: new RegExp( `^${ name }(\\s+\\d.*)?$` ),
+				} )
+				.first();
 
 		// Not the dashboard: leaving it cancels its widgets' admin-ajax POSTs, which the watch rightly counts.
 		await this.admin.visitAdminPage( 'edit.php' );

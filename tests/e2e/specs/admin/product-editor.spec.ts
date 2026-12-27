@@ -146,7 +146,7 @@ test.describe( 'Product editor Min/Max panel', () => {
 		// Then the fields hold 0 and the product has no limit
 	} );
 
-	test.fixme( 'administrator is refused a maximum lower than the minimum (T004)', async ( {
+	test.fixme( 'administrator is refused a maximum lower than the minimum', async ( {
 		api,
 		productEdit,
 	} ) => {
@@ -155,7 +155,7 @@ test.describe( 'Product editor Min/Max panel', () => {
 		// Then I see a message on the maximum field
 		// And the saved values stay 3 and 8
 
-		// T004: Actions.php:34-41 saves any number, with no check of the maximum against the minimum.
+		// Admin\Products::save_fields() saves any number, with no check of the maximum against the minimum.
 		const product = await addSimpleProduct( api, {
 			meta_data: meta( {
 				_wcmmq_enable: 'yes',
@@ -181,14 +181,14 @@ test.describe( 'Product editor Min/Max panel', () => {
 		} );
 	} );
 
-	test.fixme( 'administrator is refused a negative maximum (T004)', async () => {
+	test.fixme( 'administrator is refused a negative maximum', async () => {
 		// Given Override Global is ticked
 		// When I enter a maximum of -3 and click Update
 		// Then I see a message on the maximum field
 		// And -3 is not saved
 	} );
 
-	test.fixme( 'administrator is told when a step does not divide the maximum (T004)', async () => {
+	test.fixme( 'administrator is told when a step does not divide the maximum', async () => {
 		// Given Override Global is ticked
 		// When I enter a maximum of 10 and a step of 3 and click Update
 		// Then I see a message that the step will be ignored

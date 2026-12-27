@@ -23,7 +23,7 @@ class ProductsTest extends TestCase {
 		update_option( 'wcmmq_enable_product_message', 'yes' );
 		update_option( 'wcmmq_product_message_position', $position );
 		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 	}
 
 	/**
@@ -60,6 +60,17 @@ class ProductsTest extends TestCase {
 			$this->render( $product, 'woocommerce_after_add_to_cart_form' )
 		);
 		$this->assertSame( '', $this->render( $product, 'woocommerce_before_add_to_cart_form' ) );
+	}
+
+	// Tests: with only the switch saved, the message opens with the default heading.
+	// Breaks: wcmmq_rules_conditions_message read without a default.
+	// Why: the settings screen saves only what changed, so switching the message on would print nothing.
+	public function testMessageFallsBackToTheDefaultHeading(): void {
+		$this->enable_message();
+		delete_option( 'wcmmq_rules_conditions_message' );
+		update_option( 'wcmmq_min_qty', '2' );
+
+		$this->assertStringContainsString( '<p>Please note the following rules and conditions:</p>', $this->render( $this->factories->simple_product() ) );
 	}
 
 	// Tests: the "before" position prints the message before the add to cart form and not after it.
@@ -108,9 +119,9 @@ class ProductsTest extends TestCase {
 		update_option( 'wcmmq_enable_product_message', 'no' );
 		update_option( 'wcmmq_rules_conditions_message', 'Please note:' );
 		update_option( 'wcmmq_min_qty', '2' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 
-		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( Products::class, 'add_variation_message' ) ) );
+		$this->assertFalse( has_filter( 'woocommerce_available_variation', array( wc_min_max_quantities()->make( Products::class ), 'add_variation_message' ) ) );
 		$this->assertSame( '', $this->render( $this->factories->simple_product() ) );
 	}
 
@@ -132,6 +143,66 @@ class ProductsTest extends TestCase {
 		wp_cache_flush();
 		$data = apply_filters( 'woocommerce_available_variation', array(), $product, $variation );
 		$this->assertArrayNotHasKey( 'wcmmq_message', $data );
+	}
+
+	// -- Filters ------------------------------------------------------------
+
+	/**
+	 * Filters of the limits message: old name and new name.
+	 *
+	 * @return array
+	 */
+	public function message_filters(): array {
+		return array(
+			'product text'   => array( 'wcmmq_product_rules_and_conditions_message', 'wc_min_max_quantities_product_rules_and_conditions_message' ),
+			'variation text' => array( 'wcmmq_product_variation_rules_and_conditions_message', 'wc_min_max_quantities_product_variation_rules_and_conditions_message' ),
+			'list rows'      => array( 'wcmmq_product_message_limits', 'wc_min_max_quantities_product_message_limits' ),
+			'list html'      => array( 'wcmmq_product_message_limits_html', 'wc_min_max_quantities_product_message_limits_html' ),
+		);
+	}
+
+	/**
+	 * Run a message filter by name and return what the product or variation shows.
+	 *
+	 * @param string $hook Filter to answer.
+	 * @return string
+	 */
+	protected function message_with( string $hook ): string {
+		$this->enable_message();
+		update_option( 'wcmmq_min_qty', '2' );
+		add_filter( $hook, static function ( $value, $id, $limits ) {
+			return is_array( $value ) ? array( array( 'label' => 'Changed ', 'value' => $limits['min_qty'], 'priority' => 0 ) ) : 'Changed 2';
+		}, 10, 3 );
+
+		if ( false === strpos( $hook, 'variation' ) ) {
+			return $this->render( $this->factories->simple_product() );
+		}
+
+		$product = $this->factories->variable_product( 1 );
+		wp_cache_flush();
+
+		return apply_filters( 'woocommerce_available_variation', array(), $product, wc_get_product( $product->get_children()[0] ) )['wcmmq_message'];
+	}
+
+	// Tests: each part of the message can be changed through a filter with the plugin's hook prefix.
+	// Breaks: a filter fired without $this->app, so it loses the prefix.
+	// Why: every other hook of the plugin starts with wc_min_max_quantities_.
+	/**
+	 * @dataProvider message_filters
+	 */
+	public function testMessageFiltersUseThePluginPrefix( string $old, string $new ): void {
+		$this->assertStringContainsString( 'Changed 2', $this->message_with( $new ) );
+	}
+
+	// Tests: the filter names of 1.1.6 to 1.3.2 still change the message, with a deprecation notice.
+	// Breaks: a name missing from the deprecated filters map.
+	// Why: a store's own code for these filters would stop working without a word.
+	/**
+	 * @dataProvider message_filters
+	 */
+	public function testOldMessageFiltersStillWork( string $old, string $new ): void {
+		$this->setExpectedDeprecated( $old );
+		$this->assertStringContainsString( 'Changed 2', $this->message_with( $old ) );
 	}
 
 	// -- Scripts ------------------------------------------------------------

@@ -215,6 +215,11 @@ For support, visit our [support page](https://pluginever.com/support/) or use th
 12. Product > Categories (Pro)
 
 == Changelog ==
+= 3.0.0 =
+* Enhance: Checked decimal quantities against the limits in stores that sell them, the way WooCommerce does. A step of 1 no longer accepts 1.5; set the step to 0.5 to sell it.
+* Enhance: Moved the quantity box by the step at all times. A minimum or maximum off the step now shows as the nearest quantity the cart accepts.
+* Fix: Kept the maximum quantity in the block cart and for variations within the stock.
+
 = 2.4.6 ( 14th December 2026 ) =
 * Compatibility - Checked compatibility with the latest versions of WordPress and WooCommerce.
 

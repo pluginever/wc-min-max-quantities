@@ -21,7 +21,6 @@ class Installer extends B8\Component {
 	 * @var array<string, string|array<int, string>>
 	 */
 	protected array $updates = array(
-		'1.0.8' => 'update_108',
 		'1.1.0' => array( 'update_110_settings', 'update_110_categories', 'update_110_products' ),
 		'1.1.5' => 'update_115',
 	);
@@ -33,7 +32,8 @@ class Installer extends B8\Component {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'init', array( $this, 'check_update' ), 0 );
+		// The updates read product categories, which WooCommerce registers at priority 5.
+		add_action( 'init', array( $this, 'check_update' ) );
 	}
 
 	/**
@@ -51,12 +51,7 @@ class Installer extends B8\Component {
 
 		$this->install();
 
-		$versions = array_keys( $this->updates );
-		usort( $versions, 'version_compare' );
-
-		if ( version_compare( $db_version, end( $versions ), '<' ) ) {
-			$this->update();
-		} else {
+		if ( $this->update() ) {
 			$this->app->options->update_db_version( $this->app->version, true );
 		}
 	}
@@ -65,9 +60,9 @@ class Installer extends B8\Component {
 	 * Run every update routine newer than the stored version.
 	 *
 	 * @since 1.1.4
-	 * @return void
+	 * @return bool Whether every update finished.
 	 */
-	public function update(): void {
+	public function update(): bool {
 		$db_version = $this->app->options->get_db_version();
 
 		foreach ( $this->updates as $version => $callbacks ) {
@@ -80,23 +75,25 @@ class Installer extends B8\Component {
 
 				// A routine that returns true has more batches to run on a later request.
 				if ( call_user_func( array( $this, $callback ) ) ) {
-					continue;
+					return false;
 				}
-
-				$this->app->options->update_db_version( $version, true );
-				$this->app->notices->add(
-					array(
-						'type'    => 'success',
-						'message' => sprintf(
-							/* translators: 1: plugin name 2: version number */
-							__( '%1$s updated to version %2$s successfully.', 'wc-min-max-quantities' ),
-							'<strong>' . __( 'Min Max Quantities', 'wc-min-max-quantities' ) . '</strong>',
-							'<strong>' . $version . '</strong>'
-						),
-					)
-				);
 			}
+
+			$this->app->options->update_db_version( $version, true );
+			$this->app->notices->add(
+				array(
+					'type'    => 'success',
+					'message' => sprintf(
+						/* translators: 1: plugin name 2: version number */
+						__( '%1$s updated to version %2$s successfully.', 'wc-min-max-quantities' ),
+						'<strong>' . __( 'Min Max Quantities', 'wc-min-max-quantities' ) . '</strong>',
+						'<strong>' . $version . '</strong>'
+					),
+				)
+			);
 		}
+
+		return true;
 	}
 
 	/**
@@ -110,33 +107,12 @@ class Installer extends B8\Component {
 			return;
 		}
 
-		$this->app->options->update_db_version( $this->app->version, true );
+		// Releases before 1.1.0 saved no version, only these settings.
+		$is_legacy = get_option( 'wc_minmax_quantity_general_settings' ) || get_option( 'wc_minmax_quantity_advanced_settings' );
+
+		$this->app->options->update_db_version( $is_legacy ? '1.0.0' : $this->app->version );
 		add_option( 'wc_min_max_quantities_install_date', current_time( 'mysql' ) );
-		set_transient( 'wc_min_max_quantities_activated', true, 30 );
-		set_transient( 'wc_min_max_quantities_activation_redirect', true, 30 );
 		add_option( 'wc_min_max_quantities_installed', wp_date( 'U' ) );
-	}
-
-	/**
-	 * Update to 1.0.8: flatten the old settings arrays into options.
-	 *
-	 * @since 1.0.8
-	 * @return void
-	 */
-	public static function update_108(): void {
-		$general_settings  = get_option( 'wc_minmax_quantity_general_settings' );
-		$advanced_settings = get_option( 'wc_minmax_quantity_advanced_settings' );
-
-		update_option( 'wc_minmax_quantities_min_product_quantity', isset( $general_settings['min_product_quantity'] ) ? $general_settings['min_product_quantity'] : false );
-		update_option( 'wc_minmax_quantities_max_product_quantity', isset( $general_settings['max_product_quantity'] ) ? $general_settings['max_product_quantity'] : false );
-		update_option( 'wc_minmax_quantities_min_product_price', isset( $general_settings['min_cart_price'] ) ? $general_settings['min_cart_price'] : false );
-		update_option( 'wc_minmax_quantities_max_product_price', isset( $general_settings['max_cart_price'] ) ? $general_settings['max_cart_price'] : false );
-
-		$hide_checkout = isset( $general_settings['hide_checkout'] ) ? $general_settings['hide_checkout'] : false;
-		update_option( 'wc_minmax_quantities_hide_checkout', 'on' === $hide_checkout ? 'yes' : $hide_checkout );
-
-		update_option( 'wc_minmax_quantities_min_cart_total_price', isset( $advanced_settings['min_cart_total_price'] ) ? $advanced_settings['min_cart_total_price'] : false );
-		update_option( 'wc_minmax_quantities_max_cart_total_price', isset( $advanced_settings['max_cart_total_price'] ) ? $advanced_settings['max_cart_total_price'] : false );
 	}
 
 	/**
@@ -145,7 +121,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return void
 	 */
-	public static function update_110_settings(): void {
+	public function update_110_settings(): void {
 		$updated_settings  = array();
 		$general_settings  = get_option( 'wc_minmax_quantity_general_settings', array() );
 		$advanced_settings = get_option( 'wc_minmax_quantity_advanced_settings', array() );
@@ -153,8 +129,8 @@ class Installer extends B8\Component {
 		$general_keys = array(
 			'min_product_quantity' => 'general_min_product_quantity',
 			'max_product_quantity' => 'general_max_product_quantity',
-			'min_cart_price'       => 'general_min_order_quantity',
-			'max_cart_price'       => 'general_max_order_quantity',
+			'min_cart_price'       => 'general_min_product_total',
+			'max_cart_price'       => 'general_max_product_total',
 			'min_cart_total_price' => 'general_min_order_amount',
 			'max_cart_total_price' => 'general_max_order_amount',
 		);
@@ -165,12 +141,11 @@ class Installer extends B8\Component {
 			}
 		}
 
-		// Known defect, repaired by T004: the two quantity keys land on the maximum order amount.
 		$advanced_keys = array(
 			'min_cart_total_price'    => 'general_min_order_amount',
 			'max_cart_total_price'    => 'general_max_order_amount',
-			'min_cart_total_quantity' => 'general_max_order_amount',
-			'max_cart_total_quantity' => 'general_max_order_amount',
+			'min_cart_total_quantity' => 'general_min_order_quantity',
+			'max_cart_total_quantity' => 'general_max_order_quantity',
 		);
 
 		foreach ( $advanced_keys as $old_key => $new_key ) {
@@ -179,8 +154,8 @@ class Installer extends B8\Component {
 			}
 		}
 
-		foreach ( $updated_settings as $key => $value ) {
-			update_option( $key, $value );
+		if ( $updated_settings ) {
+			update_option( 'wc_min_max_quantities_settings', array_merge( (array) get_option( 'wc_min_max_quantities_settings', array() ), $updated_settings ) );
 		}
 	}
 
@@ -190,7 +165,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return void
 	 */
-	public static function update_110_categories(): void {
+	public function update_110_categories(): void {
 		$categories = get_categories(
 			array(
 				'taxonomy'   => 'product_cat',
@@ -223,12 +198,13 @@ class Installer extends B8\Component {
 	 * @since 1.1.0
 	 * @return bool True while products remain.
 	 */
-	public static function update_110_products(): bool {
+	public function update_110_products(): bool {
 		$migrated = get_option( 'wc_minmax_quantities_migrated_products', array() );
 		$products = get_posts(
 			array(
 				'post_type'   => array( 'product', 'product_variation' ),
 				'post_status' => 'any',
+				'numberposts' => 100,
 				'exclude'     => wp_parse_id_list( $migrated ),
 				'fields'      => 'ids',
 			)
@@ -282,7 +258,7 @@ class Installer extends B8\Component {
 	 * @since 1.1.5
 	 * @return void
 	 */
-	public static function update_115(): void {
+	public function update_115(): void {
 		global $wpdb;
 
 		$settings = get_option( 'wc_min_max_quantities_settings', array() );
@@ -313,5 +289,7 @@ class Installer extends B8\Component {
 		foreach ( $post_meta as $old_key => $new_key ) {
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_key = %s WHERE meta_key = %s", $new_key, $old_key ) );
 		}
+
+		wp_cache_flush();
 	}
 }

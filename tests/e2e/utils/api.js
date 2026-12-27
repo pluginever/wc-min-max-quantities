@@ -25,7 +25,7 @@ const writeSite = ( site ) => {
 /**
  * Seeds the catalogue, sets the site's state and cleans up after a test.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class Api {
 	created = [];
@@ -35,7 +35,7 @@ class Api {
 	/**
 	 * Creates the client.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} requestUtils The requestUtils fixture.
 	 */
 	constructor( requestUtils ) {
@@ -45,7 +45,7 @@ class Api {
 	/**
 	 * Calls the REST API as the admin.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} request The request, as requestUtils.rest takes it.
 	 * @return {Promise<Object>} The response.
 	 */
@@ -56,7 +56,7 @@ class Api {
 	/**
 	 * Creates a record over a WooCommerce route that cleanup removes.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} route The collection, as /wc/v3/products.
 	 * @param {Object} data  The record.
 	 * @return {Promise<Object>} The saved record.
@@ -72,7 +72,7 @@ class Api {
 	/**
 	 * Hands a record made on screen to cleanup.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} route The collection, as /wc/v3/orders.
 	 * @param {number} id    The record's id.
 	 */
@@ -83,7 +83,7 @@ class Api {
 	/**
 	 * Hands a WordPress user made on screen to cleanup.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} id The user's id.
 	 */
 	adoptUser( id ) {
@@ -93,7 +93,7 @@ class Api {
 	/**
 	 * Marks options the test changes on screen, for cleanup to put back.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string[]} keys The options.
 	 */
 	keepOptions( keys ) {
@@ -117,7 +117,7 @@ class Api {
 	 * Sets options as the store owner would on the settings screen, for a journey that is not about that screen;
 	 * cleanup puts each back.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} values The values by option name.
 	 */
 	setOptions( values ) {
@@ -138,7 +138,7 @@ class Api {
 	/**
 	 * Sets a category's limits as Pro's category form stores them; they go when cleanup deletes the category.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} id     The category's id.
 	 * @param {Object} values The values by meta key.
 	 */
@@ -151,7 +151,7 @@ class Api {
 	/**
 	 * Puts back the kept options, removes the seeded records, newest first, and fails at the end with all that stayed.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	async cleanup() {
 		const failures = new Map();
@@ -204,7 +204,7 @@ class Api {
 	/**
 	 * Lists the installed plugins.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Promise<Object[]>} The plugins.
 	 */
 	plugins() {
@@ -214,7 +214,7 @@ class Api {
 	/**
 	 * Turns an installed plugin on or off.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string}  plugin The plugin, as folder/main-file without .php.
 	 * @param {boolean} active Whether it should be active.
 	 */
@@ -229,7 +229,7 @@ class Api {
 	/**
 	 * Whether Min Max Quantities Pro is active.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Promise<boolean>} Whether Pro is active.
 	 */
 	async isProActive() {
@@ -243,7 +243,7 @@ class Api {
 	/**
 	 * Turns Min Max Quantities Pro on or off.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {boolean} active Whether Pro should be active.
 	 */
 	async setPro( active ) {
@@ -255,7 +255,7 @@ class Api {
 	/**
 	 * The ids of the store's cart and checkout pages.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Object} The page ids.
 	 */
 	storePages() {
@@ -269,7 +269,7 @@ class Api {
 	 * Gives the store one storefront: classic is Storefront with the shortcode cart and checkout, blocks is Twenty
 	 * Twenty-Five with the block cart and checkout.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} storefront classic or blocks.
 	 */
 	setStorefront( storefront ) {
@@ -297,7 +297,7 @@ class Api {
 	/**
 	 * Saves the site's Pro, theme and store pages, unless an interrupted run already did.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	async rememberSite() {
 		if ( readSite() ) {
@@ -321,7 +321,7 @@ class Api {
 	/**
 	 * Claims the run for one state; a second state in the same run fails.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} state The setup project's name.
 	 */
 	enterState( state ) {
@@ -339,7 +339,7 @@ class Api {
 	/**
 	 * Turns on the plugins only one area needs, which the run turns off again at the end.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string[]} plugins The plugins, as folder/main-file without .php.
 	 */
 	async activateAreaPlugins( plugins ) {
@@ -358,7 +358,7 @@ class Api {
 	/**
 	 * Puts the Redis object cache drop-in in place, which the run takes out again at the end.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	async useRedis() {
 		writeSite( { ...readSite(), redis: true } );
@@ -381,7 +381,7 @@ class Api {
 	/**
 	 * Takes out a Redis drop-in and container an interrupted run left, before they skew this run.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	clearStaleRedis() {
 		// Only redis-cache's own drop-in, so a site's real object cache is never touched.
@@ -401,7 +401,7 @@ class Api {
 	/**
 	 * Puts Pro, the theme and the store pages back as rememberSite found them.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	async restoreSite() {
 		const site = readSite();

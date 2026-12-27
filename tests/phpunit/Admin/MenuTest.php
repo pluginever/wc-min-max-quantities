@@ -4,7 +4,6 @@
 namespace PluginEver\MinMaxQuantities\Tests\Admin;
 
 use PluginEver\MinMaxQuantities\Admin\Menu;
-use PluginEver\MinMaxQuantities\Admin\Settings;
 use PluginEver\MinMaxQuantities\Tests\TestCase;
 
 /**
@@ -13,7 +12,7 @@ use PluginEver\MinMaxQuantities\Tests\TestCase;
 class MenuTest extends TestCase {
 
 	/**
-	 * Register the menu and settings page as the admin boot does.
+	 * Register the menu as the admin boot does.
 	 *
 	 * @return void
 	 */
@@ -24,7 +23,6 @@ class MenuTest extends TestCase {
 		// WooCommerce's own admin_menu callbacks need a full admin request; only ours runs here.
 		remove_all_actions( 'admin_menu' );
 		$this->boot_component( Menu::class );
-		$this->boot_component( Settings::class );
 	}
 
 	/**
@@ -47,13 +45,14 @@ class MenuTest extends TestCase {
 		$this->assertContains( 'wc-min-max-quantities', $this->slugs() );
 	}
 
-	// Tests: a user without manage_options gets no menu entry.
-	// Breaks: the capability dropped.
-	// Why: shop managers must not reach store-wide limits.
-	public function testAShopManagerGetsNoEntry(): void {
+	// Tests: a shop manager gets the menu entry and a customer does not.
+	// Breaks: the capability changed or dropped.
+	// Why: shop managers run the store's limits; customers must not reach them.
+	public function testAShopManagerGetsTheEntryAndACustomerDoesNot(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$this->assertContains( 'wc-min-max-quantities', $this->slugs() );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
 		$this->assertNotContains( 'wc-min-max-quantities', $this->slugs() );
 	}
 

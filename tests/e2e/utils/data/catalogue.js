@@ -14,7 +14,7 @@ const unique = ( name ) => `${ name } ${ Date.now() }-${ ++count }`;
 /**
  * Turns a map of meta keys into WooCommerce meta_data.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} values The values by meta key.
  * @return {Object[]} The meta_data list.
  */
@@ -24,7 +24,7 @@ const meta = ( values ) =>
 /**
  * Adds a simple, virtual, in-stock product.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} api          The api fixture.
  * @param {Object} values       What differs from the default.
  * @param {string} values.name  The name; a unique suffix is added.
@@ -47,7 +47,7 @@ const addSimpleProduct = (
 /**
  * Adds a variable product with two variations, Small and Large, of the attribute Size.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object}   api           The api fixture.
  * @param {Object}   values        What differs from the default.
  * @param {string}   values.name   The name; a unique suffix is added.
@@ -92,7 +92,7 @@ const addVariableProduct = async (
 /**
  * Adds a grouped product of the given children.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object}   api         The api fixture.
  * @param {Object[]} children    The child products.
  * @param {Object}   values      What differs from the default.
@@ -109,7 +109,7 @@ const addGroupedProduct = ( api, children, { name = 'Set' } = {} ) =>
 /**
  * Adds a product category.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} api         The api fixture.
  * @param {Object} values      What differs from the default.
  * @param {string} values.name The name; a unique suffix is added.
@@ -121,7 +121,7 @@ const addCategory = ( api, { name = 'Drinks' } = {} ) =>
 /**
  * Adds a customer with a role and a password, so a test can sign in as them.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} api         The api fixture.
  * @param {Object} values      What differs from the default.
  * @param {string} values.role The WordPress role.
@@ -152,7 +152,7 @@ const addCustomer = async ( api, { role = 'customer' } = {} ) => {
 /**
  * Adds a fixed-cart coupon.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} api           The api fixture.
  * @param {Object} values        What differs from the default.
  * @param {string} values.amount The discount.
@@ -168,7 +168,7 @@ const addCoupon = ( api, { amount = '5.00' } = {} ) =>
 /**
  * How many orders the store holds, of any status.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @param {Object} api The api fixture.
  * @return {Promise<number>} The count.
  */

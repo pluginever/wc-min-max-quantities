@@ -1,13 +1,13 @@
 /**
  * One page of the storefront, in either the classic or the block storefront.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class StorePage {
 	/**
 	 * Creates the page.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} fixtures      The fixtures.
 	 * @param {Object} fixtures.page The shopper's page.
 	 */
@@ -30,7 +30,7 @@ class StorePage {
 	/**
 	 * Signs the shopper in on My account.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} customer          The customer.
 	 * @param {string} customer.username Their username.
 	 * @param {string} customer.password Their password.

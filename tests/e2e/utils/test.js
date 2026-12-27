@@ -56,7 +56,7 @@ const pageOf = ( request ) =>
 /**
  * Collects what goes wrong on the site during one test, across all its pages.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class SiteWatch {
 	problems = [];
@@ -67,7 +67,7 @@ class SiteWatch {
 	/**
 	 * Watches every page of a browser context.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} context The browser context.
 	 */
 	watch = ( context ) => {
@@ -114,7 +114,7 @@ class SiteWatch {
 	/**
 	 * Declares one refused response the test expects.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} status The status of the response.
 	 * @param {string} url    Part of its address.
 	 */
@@ -125,7 +125,7 @@ class SiteWatch {
 	/**
 	 * Whether a response is a declared refusal, which it uses up.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} response The response.
 	 * @return {boolean} Whether the test expected it.
 	 */
@@ -147,7 +147,7 @@ class SiteWatch {
 	/**
 	 * Records a problem unless the ignore list covers it.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} kind    What went wrong.
 	 * @param {string} page    The page it happened on.
 	 * @param {string} message The message.
@@ -163,7 +163,7 @@ class SiteWatch {
 	/**
 	 * Takes every problem seen since the last look.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {string[]} The problems.
 	 */
 	collect() {
@@ -184,7 +184,7 @@ class SiteWatch {
 	/**
 	 * Steps past the log's current end, after a line the test wrote on purpose.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	skipLog() {
 		this.logOffset = readPhpLog().length;
@@ -193,7 +193,7 @@ class SiteWatch {
 	/**
 	 * Fails with every problem seen since the last look.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} where How far the test got.
 	 * @param {Error}  cause What the step threw, if it threw.
 	 */
@@ -211,7 +211,7 @@ class SiteWatch {
 	/**
 	 * Fails on anything left at the end of the test, a declared refusal that never came included.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 */
 	finish() {
 		this.refusals.forEach( ( { status, url } ) =>

@@ -3,6 +3,8 @@
 
 namespace PluginEver\MinMaxQuantities\Tests\Premium;
 
+use PluginEver\MinMaxQuantities\B8\Addons\Addons;
+
 /**
  * Tests for Pro's boot and its plugins screen links.
  *
@@ -16,24 +18,40 @@ class PluginTest extends TestCase {
 	// Why: Pro depends on free's classes and hooks by name, so the suite must prove the load order.
 	public function testFreeLoadedBeforePro(): void {
 		$this->assertGreaterThan( 0, did_action( 'wc_min_max_quantities_loaded' ) );
-		$this->assertSame( '1.3.2', $this->plugin_version() );
+		$this->assertSame( '1.4.0', $this->plugin_version() );
 		$this->assertTrue( defined( 'WCMMQ_PRO_VERSION' ) );
 	}
 
 	// -- Boot ---------------------------------------------------------------
 
-	// Tests: free's loaded action boots Pro's cart rules: a role limit applies only once the action has fired.
-	// Breaks: on_init no longer hooked to wc_min_max_quantities_loaded, or Cart left out of its boot list.
+	// Tests: booting Pro's components turns its cart rules on: a role limit applies only once they have booted.
+	// Breaks: Cart left out of Plugin::$components.
 	// Why: Pro's limits would not apply on the storefront.
-	public function testLoadedActionBootsCartRules(): void {
+	public function testComponentsBootCartRules(): void {
 		$product = $this->factories->simple_product();
 		$this->factories->role_limits( 'customer', array( 'min_qty' => '12' ) );
 		$this->factories->sign_in( 'customer' );
 		remove_all_filters( 'wc_min_max_quantities_product_limits' );
 		$this->assertEquals( 0, $this->limits( $product->get_id() )['min_qty'] );
 
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 		$this->assertEquals( 12, $this->limits( $product->get_id() )['min_qty'] );
+	}
+
+	// Tests: Pro adds itself to free's registry only once WooCommerce has loaded.
+	// Breaks: the did_action( 'woocommerce_loaded' ) check in wc-min-max-quantities-pro.php.
+	// Why: without WooCommerce, is_product() does not exist and every front-end page is a fatal error.
+	public function testProStaysOutWithoutWooCommerce(): void {
+		global $wp_actions;
+		$addons = $this->createMock( Addons::class );
+		$addons->expects( $this->once() )->method( 'add' );
+		$loaded = $wp_actions['woocommerce_loaded'];
+
+		unset( $wp_actions['woocommerce_loaded'] );
+		do_action( 'wc_min_max_quantities_register_addons', $addons );
+
+		$wp_actions['woocommerce_loaded'] = $loaded;
+		do_action( 'wc_min_max_quantities_register_addons', $addons );
 	}
 
 	/**
@@ -42,38 +60,38 @@ class PluginTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	protected function admin_hooks(): array {
-		return array( 'admin_post_wcmmq_save_role', 'wp_ajax_wcmmq_pro_search_products', 'wp_ajax_wcmmq_pro_search_categories', 'wc_min_max_quantities_settings_tabs', 'wc_min_max_quantities_general_settings', 'wc_min_max_quantities_advanced_settings', 'wc_min_max_quantities_translations_settings', 'wc_min_max_quantities_settings_roles', 'product_cat_add_form_fields', 'product_cat_edit_form_fields', 'woocommerce_product_after_variable_attributes' );
+		return array( 'admin_post_wcmmq_save_role', 'wp_ajax_wcmmq_pro_search_products', 'wp_ajax_wcmmq_pro_search_categories', 'wc_min_max_quantities_settings_roles', 'woocommerce_product_after_variable_attributes' );
 	}
 
-	// Tests: outside wp-admin the loaded action boots no admin component; in wp-admin it boots Actions, Settings and MetaBoxes.
-	// Breaks: the is_admin() branch of on_init, or a component dropped from Admin's boot list.
+	// Tests: outside wp-admin no admin component boots; in wp-admin it boots Actions, Settings and MetaBoxes.
+	// Breaks: Admin::autoload, or a component dropped from Admin's boot list.
 	// Why: store owners would lose role, category and variation limits screens, or admin code would load on the storefront.
-	public function testLoadedActionBootsAdminOnlyInAdmin(): void {
-		do_action( 'wc_min_max_quantities_loaded' );
+	public function testComponentsBootAdminOnlyInAdmin(): void {
+		$this->boot_pro();
 		foreach ( $this->admin_hooks() as $hook ) {
 			$this->assertFalse( has_action( $hook ), $hook );
 		}
 
 		set_current_screen( 'dashboard' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 		foreach ( $this->admin_hooks() as $hook ) {
 			$this->assertTrue( has_action( $hook ), $hook );
 		}
 	}
 
-	// Tests: the loaded action boots both vendor integrations when multi vendor support is on, and neither when off.
-	// Breaks: the wcmmq_enable_multivendor check in on_init, or an integration left out of its boot list.
+	// Tests: both vendor integrations register when multi vendor support is on, and neither when off.
+	// Breaks: is_enabled() not reading wcmmq_enable_multivendor, or an integration left out of register_integrations.
 	// Why: vendors could not set limits, or vendor code would load on stores that turned it off.
-	public function testLoadedActionBootsIntegrationsBySwitch(): void {
+	public function testIntegrationsRegisterBySwitch(): void {
 		$hooks = array( 'wcfm_product_manage_fields_pricing', 'after_wcfm_products_manage_meta_save', 'mvx_frontend_dashboard_product_options_pricing', 'mvx_process_product_object' );
 		update_option( 'wcmmq_enable_multivendor', 'no' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 		foreach ( $hooks as $hook ) {
 			$this->assertFalse( has_action( $hook ), $hook );
 		}
 
 		update_option( 'wcmmq_enable_multivendor', 'yes' );
-		do_action( 'wc_min_max_quantities_loaded' );
+		$this->boot_pro();
 		foreach ( $hooks as $hook ) {
 			$this->assertTrue( has_action( $hook ), $hook );
 		}
@@ -93,8 +111,8 @@ class PluginTest extends TestCase {
 		$this->assertStringContainsString( "on( 'show_variation'", implode( '', wp_scripts()->get_data( 'wcmmq-pro-variation', 'after' ) ) );
 	}
 
-	// Tests: the main file declares HPOS and cart and checkout blocks compatibility on before_woocommerce_init.
-	// Breaks: the before_woocommerce_init callback in wc-min-max-quantities-pro.php or its feature ids.
+	// Tests: Pro declares HPOS and cart and checkout blocks compatibility on before_woocommerce_init.
+	// Breaks: Plugin::before_woocommerce_init or its feature ids.
 	// Why: WooCommerce would flag Pro as incompatible and warn store owners who use HPOS or the block checkout.
 	public function testDeclaresWooCommerceFeatureCompatibility(): void {
 		// The test site loads Pro from outside its plugins folder, so WooCommerce logs each declaration as an unknown plugin instead of storing it.

@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles the integrations.
  *
- * @since   2.5.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities\Integrations
  *
  * @extends Component<Plugin>
@@ -20,7 +20,7 @@ class Integrations extends Component {
 	/**
 	 * Integrations keyed by id.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @var array<string, Integration>
 	 */
 	protected array $integrations = array();
@@ -28,7 +28,7 @@ class Integrations extends Component {
 	/**
 	 * Register hooks.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function register(): void {
@@ -38,14 +38,14 @@ class Integrations extends Component {
 	/**
 	 * Register the integrations.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function register_integrations(): void {
 		/**
 		 * Filters the registered integration classes.
 		 *
-		 * @since 2.5.0
+		 * @since 3.0.0
 		 *
 		 * @param array<int, class-string<Integration>> $integrations Fully-qualified Integration subclass names.
 		 */
@@ -73,7 +73,7 @@ class Integrations extends Component {
 	/**
 	 * Get the integrations.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return array<string, Integration> Integrations keyed by id.
 	 */
 	public function get_integrations(): array {
@@ -83,7 +83,7 @@ class Integrations extends Component {
 	/**
 	 * Get an integration.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param string $id Integration id.
 	 * @return Integration|null Integration, or null when not registered.
 	 */

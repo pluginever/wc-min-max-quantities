@@ -34,7 +34,7 @@ test.describe( 'Cart page', () => {
 		// Then the line quantity input has min 3 and max 5
 	} );
 
-	test.fixme( 'customer is held to the order amount including cents (T004)', async () => {
+	test.fixme( 'customer is held to the order amount including cents', async () => {
 		// Given a maximum order total of 49.99 and 49.50 worth of products in the cart
 		// When I open the cart page
 		// Then I see no maximum order total notice
@@ -53,7 +53,7 @@ test.describe( 'Cart page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro:' ),
-			'T005, with Pro on: the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
+			'With Pro on:the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
 		);
 
 		const product = await addSimpleProduct( api );
@@ -98,7 +98,7 @@ test.describe( 'Cart page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro:' ),
-			'T005, with Pro on: the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
+			'With Pro on:the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
 		);
 
 		const product = await addSimpleProduct( api );
@@ -152,7 +152,7 @@ test.describe( 'Cart page', () => {
 		// And there is no Proceed to checkout button
 	} );
 
-	test.fixme( 'customer sees one notice per violation in the cart (T004)', async () => {
+	test.fixme( 'customer sees one notice per violation in the cart', async () => {
 		// Given a minimum of 3 and a line of 1
 		// When I open the cart page
 		// Then the minimum notice appears exactly once
@@ -164,7 +164,7 @@ test.describe( 'Cart page', () => {
 		// Then the limit notice and the coupon message both show
 	} );
 
-	test( 'customer sees two variations of one product count together toward the parent minimum (T004)', async ( {
+	test( 'customer sees two variations of one product count together toward the parent minimum', async ( {
 		api,
 		productPage,
 		cart,
@@ -175,11 +175,11 @@ test.describe( 'Cart page', () => {
 
 		test.fixme(
 			! testInfo.project.name.startsWith( 'pro' ),
-			'T004: the first 2 Small is refused with the minimum notice (Cart.php:348 counts only the add, not a sibling variation).'
+			'The first 2 Small is refused with the minimum notice (Cart.php:348 counts only the add, not a sibling variation).'
 		);
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro' ),
-			'T005, with Pro on: this passes but proves nothing until J4 and J9 are repaired, as Pro checks no minimum at add to cart and shows no notice on the cart page.'
+			'With Pro on:this passes but proves nothing until J4 and J9 are repaired, as Pro checks no minimum at add to cart and shows no notice on the cart page.'
 		);
 		const product = await addVariableProduct( api );
 
@@ -213,7 +213,7 @@ test.describe( 'Cart page', () => {
 		// Then I see no notice and Proceed to checkout is available
 	} );
 
-	test.fixme( 'customer with only excluded products is held to the order limits (T004)', async () => {
+	test.fixme( 'customer with only excluded products is held to the order limits', async () => {
 		// Given a minimum order quantity of 4 and 2 of an excluded product
 		// When I open the cart page
 		// Then I see the minimum order quantity notice naming 4
@@ -232,11 +232,11 @@ test.describe( 'Cart page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro:' ),
-			'T005, with Pro on: the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
+			'With Pro on:the cart page shows no notice and still offers Proceed to checkout; the notice first shows on the checkout page.'
 		);
 		test.fixme(
 			testInfo.project.name.includes( '-blocks' ),
-			'T004, blocks: the block cart silently raises the line to the new minimum and shows no notice on the cart or checkout (Cart.php:33 only filters the Store API limits).'
+			'With blocks:the block cart silently raises the line to the new minimum and shows no notice on the cart or checkout (Cart.php:33 only filters the Store API limits).'
 		);
 
 		const product = await addSimpleProduct( api );

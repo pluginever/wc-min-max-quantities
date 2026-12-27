@@ -70,82 +70,128 @@ test.describe( 'Block cart, mini-cart and express checkout', () => {
 		// Then the line moves between 3 and 6 by 3
 	} );
 
-	test.fixme( 'customer is told when a block cart line is under its minimum (T004)', async () => {
+	test.fixme( 'customer is told when a block cart line is under its minimum', async () => {
 		// Given a global minimum of 3 and a line of 1 added before the limit was set
 		// When I open the block cart page
 		// Then I see "The minimum required quantity for the product is 3."
 		// And the block cart does not silently raise the line
 	} );
 
-	test.fixme( 'customer cannot check out from the mini-cart while a limit is broken (T004)', async ( {
+	// The checkout names the limit, offers no way to pay, and the store refuses the order it prepares on load.
+	const expectRefusedCheckout = async (
+		{ checkout, siteWatch },
+		notice,
+		openCheckout
+	) => {
+		siteWatch.expectRefusal( 409, '/wc/store/v1/checkout' );
+		const refused = checkout.page.waitForResponse(
+			( response ) =>
+				409 === response.status() &&
+				response.url().includes( '/wc/store/v1/checkout' )
+		);
+
+		await openCheckout();
+		await refused;
+		await expect(
+			checkout.errors().filter( { hasText: notice } )
+		).toHaveCount( 1 );
+		await expect( checkout.page.getByRole( 'radio' ) ).toHaveCount( 0 );
+	};
+
+	test( 'customer cannot check out from the mini-cart while a limit is broken', async ( {
 		api,
 		productPage,
 		shopPage,
 		miniCart,
+		checkout,
+		siteWatch,
 	} ) => {
-		// Given a global minimum of 3 and a line of 1
-		// When I open the mini-cart drawer
-		// Then I see the minimum notice or no usable Checkout button
-
-		// T004: the drawer offers a usable Checkout button and no notice (no Store API cart hook in Cart.php:33-35).
 		const product = await addSimpleProduct( api );
+		const notice = /minimum allowed order total value is .*50/i;
 
-		await test.step( 'The shopper holds 3 and the minimum rises to 4', async () => {
-			api.setOptions( { wcmmq_min_qty: 3 } );
+		await test.step( 'The shopper holds 2 for 20 and an order must be worth 50', async () => {
 			await productPage.open( product );
-			await productPage.addToCart( 3 );
-			api.setOptions( { wcmmq_min_qty: 4 } );
+			await productPage.addToCart( 2 );
+			api.setOptions( { wcmmq_min_cart_total: 50 } );
 		} );
 
-		await test.step( 'The mini-cart shows the notice or no usable checkout button', async () => {
+		await test.step( 'The mini-cart shows the notice once', async () => {
 			await shopPage.open();
 			await miniCart.open();
+			await expect( miniCart.errors() ).toHaveCount( 1 );
+			await expect( miniCart.errors() ).toContainText( notice );
+		} );
 
-			if ( ( await miniCart.checkoutButton().count() ) > 0 ) {
-				await expect( miniCart.drawer() ).toContainText(
-					/minimum required quantity.*\b4\b/i
-				);
-			}
+		await test.step( 'Its Checkout button leads to the same refusal', async () => {
+			await expectRefusedCheckout( { checkout, siteWatch }, notice, () =>
+				miniCart.checkoutButton().click()
+			);
 		} );
 	} );
 
-	test.fixme( 'customer cannot start an express payment while a limit is broken', async ( {
+	test( 'customer cannot start an express payment while a limit is broken', async ( {
 		api,
 		productPage,
 		cart,
 		checkout,
+		siteWatch,
 	} ) => {
-		// Given a global minimum of 3 and a line of 1
-		// When I look at the express payment buttons
-		// Then none of them can start a payment
-
-		// Harness gap: the site has only Check payments (setup.js:58), so no express button can render and this cannot fail.
 		const product = await addSimpleProduct( api );
+		const notice = /minimum allowed order total value is .*50/i;
 
-		await test.step( 'The shopper holds 3 and the minimum rises to 4', async () => {
-			api.setOptions( { wcmmq_min_qty: 3 } );
+		await test.step( 'With every limit met the cart offers an express button', async () => {
+			api.setOptions( { wcmmq_e2e_express: 1 } );
 			await productPage.open( product );
-			await productPage.addToCart( 3 );
-			api.setOptions( { wcmmq_min_qty: 4 } );
+			await productPage.addToCart( 2 );
+			await cart.open();
+			await expect( cart.expressButtons().first() ).toBeVisible();
 		} );
 
-		await test.step( 'No express payment button is on the cart', async () => {
+		await test.step( 'Under the minimum order amount the cart names it and offers none', async () => {
+			api.setOptions( { wcmmq_min_cart_total: 50 } );
 			await cart.open();
-			await expect( cart.line( product.name ) ).toBeVisible();
+			await expect( cart.errors() ).toHaveCount( 1 );
+			await expect( cart.errors() ).toContainText( notice );
 			await expect( cart.expressButtons() ).toHaveCount( 0 );
 		} );
 
-		await test.step( 'No express payment button is on checkout', async () => {
-			await checkout.open();
-			await expect( checkout.placeOrderButton() ).toBeVisible();
+		await test.step( 'The express button is back once the cart meets it', async () => {
+			await cart.setQuantity( product.name, 5 );
+			await expect( cart.expressButtons().first() ).toBeVisible();
+			await cart.setQuantity( product.name, 2 );
+			await expect( cart.expressButtons() ).toHaveCount( 0 );
+		} );
+
+		await test.step( 'Checkout names it and offers no way to pay', async () => {
+			await expectRefusedCheckout( { checkout, siteWatch }, notice, () =>
+				checkout.open()
+			);
 			await expect( checkout.expressButtons() ).toHaveCount( 0 );
 		} );
 	} );
 
-	test.fixme( 'customer cannot place an order from the block cart above the maximum order amount', async () => {
-		// Given a maximum order total of 50 and 60 worth of products in the block cart
-		// When I press Proceed to checkout
-		// Then I see the maximum order total notice naming 50
-		// And I stay out of the order-received page
+	test( 'customer cannot place an order from the block cart above the maximum order amount', async ( {
+		api,
+		productPage,
+		cart,
+		checkout,
+		siteWatch,
+	} ) => {
+		const product = await addSimpleProduct( api );
+		const notice = /maximum allowed order total value is .*50/i;
+
+		await test.step( 'The shopper holds 6 for 60 and an order may be worth 50', async () => {
+			await productPage.open( product );
+			await productPage.addToCart( 6 );
+			api.setOptions( { wcmmq_max_cart_total: 50 } );
+		} );
+
+		await test.step( 'Proceed to checkout leads to the refusal', async () => {
+			await cart.open();
+			await expect( cart.errors() ).toContainText( notice );
+			await expectRefusedCheckout( { checkout, siteWatch }, notice, () =>
+				cart.proceedButton().click()
+			);
+		} );
 	} );
 } );

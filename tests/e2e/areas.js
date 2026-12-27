@@ -18,17 +18,16 @@ const BOTH = [ 'free', 'pro' ];
 const STOREFRONTS = [ 'free', 'pro', 'free-blocks', 'pro-blocks' ];
 
 const AREAS = {
-	'01-storefront': STOREFRONTS,
-	'02-admin': BOTH,
-	'03-pro': [ 'pro' ],
-	'07-redis': [ 'redis' ],
-	'08-upgrades': BOTH,
+	frontend: STOREFRONTS,
+	admin: BOTH,
+	premium: [ 'pro' ],
+	redis: [ 'redis' ],
 };
 
 /**
  * Builds the Playwright projects from the state and area tables.
  *
- * @since 2.5.0
+ * @since 3.0.0
  * @return {Object[]} The projects.
  */
 const buildProjects = () => [
@@ -49,8 +48,9 @@ const buildProjects = () => [
 	} ) ),
 	...Object.entries( AREAS ).flatMap( ( [ folder, states ] ) =>
 		states.map( ( state ) => ( {
-			name: `${ state }:${ folder.replace( /^\d+-/, '' ) }`,
-			testMatch: `**/${ folder }/*.spec.js`,
+			name: `${ state }:${ folder }`,
+			testDir: `./specs/${ folder }`,
+			testMatch: '**/*.spec.{js,ts}',
 			grepInvert: STATES[ state ].skip,
 			dependencies: [ `setup:${ state }` ],
 		} ) )

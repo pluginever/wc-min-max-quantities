@@ -6,7 +6,7 @@ const { StorePage } = require( './store-page' );
 /**
  * The cart page, shortcode or block.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class Cart extends StorePage {
 	line = ( name ) =>
@@ -26,7 +26,7 @@ class Cart extends StorePage {
 	/**
 	 * Changes a line's quantity: the shortcode cart updates on Update cart, the block cart by itself.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name     The product's name.
 	 * @param {number} quantity The quantity.
 	 */
@@ -56,7 +56,7 @@ class Cart extends StorePage {
 	/**
 	 * Presses the block cart's plus or minus once and waits for the store to answer.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} name      The product's name.
 	 * @param {string} direction up or down.
 	 */
@@ -71,7 +71,7 @@ class Cart extends StorePage {
 	/**
 	 * Applies a coupon on the shortcode cart.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} code The coupon's code.
 	 */
 	applyCoupon = async ( code ) => {

@@ -123,7 +123,7 @@ test.describe( 'Product page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro' ),
-			"T005, with Pro on: adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
+			"With Pro on:adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
 		);
 
 		const product = await addSimpleProduct( api );
@@ -220,11 +220,33 @@ test.describe( 'Product page', () => {
 		// Then both adds succeed with no notice
 	} );
 
-	test.fixme( 'customer cannot add past the maximum when the cart already holds some', async () => {
-		// Given a maximum of 5 and 4 of the product in the cart
-		// When I add 2 more
-		// Then I see the maximum notice naming 5
-		// And the cart keeps 4
+	test( 'customer cannot add past the maximum when the cart already holds some', async ( {
+		api,
+		productPage,
+		cart,
+	} ) => {
+		const product = await addSimpleProduct( api );
+
+		await test.step( 'The shopper holds 3 of at most 5', async () => {
+			api.setOptions( { wcmmq_max_qty: 5 } );
+			await productPage.open( product );
+			await productPage.addToCart( 3 );
+		} );
+
+		await test.step( 'Adding 3 more is refused, naming 5', async () => {
+			await productPage.open( product );
+			await productPage.submitPastBrowser( 3 );
+			await expect( productPage.errors().first() ).toContainText(
+				/maximum allowed quantity.*\b5\b/i
+			);
+		} );
+
+		await test.step( 'The cart still holds 3', async () => {
+			await cart.open();
+			await expect( cart.lineQuantity( product.name ) ).toHaveValue(
+				'3'
+			);
+		} );
 	} );
 
 	test.fixme( 'customer cannot add past the maximum order quantity', async () => {
@@ -234,7 +256,7 @@ test.describe( 'Product page', () => {
 		// And the cart keeps 4 items
 	} );
 
-	test.fixme( 'customer cannot add past the maximum order amount (T004)', async () => {
+	test.fixme( 'customer cannot add past the maximum order amount', async () => {
 		// Given a maximum order total of 50 and 40 worth of products in the cart
 		// When I add a product that costs 20
 		// Then I see "The maximum allowed order total is" followed by 50
@@ -252,7 +274,7 @@ test.describe( 'Product page', () => {
 
 		test.fixme(
 			testInfo.project.name.startsWith( 'pro' ),
-			"T005, with Pro on: adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
+			"With Pro on:adding fewer than the minimum is accepted with no notice; Pro replaces free's add-to-cart check with one that has no minimum (Pro Cart.php:32-34, add_to_cart_validation)."
 		);
 
 		const product = await addSimpleProduct( api, {
@@ -313,13 +335,13 @@ test.describe( 'Product page', () => {
 		} );
 	} );
 
-	test.fixme( 'customer sees only one notice for one violation (T004)', async () => {
+	test.fixme( 'customer sees only one notice for one violation', async () => {
 		// Given a global minimum of 3
 		// When I add 1 of a product to the cart
 		// Then the minimum notice appears exactly once
 	} );
 
-	test.fixme( 'customer adding with AJAX and a quantity of 0 does not break the cart (T004)', async () => {
+	test.fixme( 'customer adding with AJAX and a quantity of 0 does not break the cart', async () => {
 		// Given a global minimum of 3
 		// When the product page sends an AJAX add to cart with a quantity of 0
 		// Then the cart does not receive a product whose id is 0 or the quantity
@@ -415,14 +437,14 @@ test.describe( 'Product page', () => {
 		// Then the quantity input reads 3
 	} );
 
-	test.fixme( 'customer can add two variations that together reach the parent minimum (T004)', async () => {
+	test.fixme( 'customer can add two variations that together reach the parent minimum', async () => {
 		// Given a variable product whose parent has a minimum of 4
 		// When I add 2 of the Small variation
 		// And I add 2 of the Large variation
 		// Then both adds succeed with no notice and the cart holds 4
 	} );
 
-	test( 'customer sees each child of a grouped product use its own limits (T004)', async ( {
+	test( 'customer sees each child of a grouped product use its own limits', async ( {
 		api,
 		productPage,
 	} ) => {
@@ -462,6 +484,82 @@ test.describe( 'Product page', () => {
 				await expect( input ).toHaveAttribute( 'max', max );
 				await expect( input ).toHaveAttribute( 'step', step );
 			}
+		} );
+	} );
+
+	test( 'customer of a store that sells decimals buys 0.75 and is refused 2.75', async ( {
+		api,
+		productPage,
+		cart,
+	} ) => {
+		// Given WooCommerce sells decimal quantities, with a minimum of 0.5, a maximum of 2.5 and a step of 0.25
+		// When I open the product page
+		// Then the quantity input carries 0.5, 2.5 and 0.25
+		// And 2.75 is refused, while 0.75 reaches the cart unchanged
+
+		const product = await addSimpleProduct( api );
+
+		await test.step( 'The store owner sets decimal limits', async () => {
+			api.setOptions( {
+				wcmmq_e2e_decimals: 1,
+				wcmmq_min_qty: 0.5,
+				wcmmq_max_qty: 2.5,
+				wcmmq_step: 0.25,
+			} );
+		} );
+
+		await test.step( 'The input carries them', async () => {
+			await productPage.open( product );
+			const input = productPage.quantity();
+			await expect( input ).toHaveAttribute( 'min', '0.5' );
+			await expect( input ).toHaveAttribute( 'max', '2.5' );
+			await expect( input ).toHaveAttribute( 'step', '0.25' );
+		} );
+
+		await test.step( 'A quantity over the maximum is refused by name', async () => {
+			await productPage.submitPastBrowser( 2.75 );
+			await expect( productPage.errors().first() ).toContainText( '2.5' );
+		} );
+
+		await test.step( '0.75 reaches the cart', async () => {
+			await productPage.open( product );
+			await productPage.addToCart( 0.75 );
+			await cart.open();
+			await expect( cart.lineQuantity( product.name ) ).toHaveValue(
+				'0.75'
+			);
+		} );
+	} );
+
+	test( 'customer of a store that sells decimals buys the quantity the page opens with, though the minimum is off the step', async ( {
+		api,
+		productPage,
+		cart,
+	} ) => {
+		// Given WooCommerce sells decimal quantities, with a minimum of 0.5 and a step of 0.3
+		// When I open the product page and press Add to cart
+		// Then the cart holds 0.6, the first step that meets the minimum
+
+		const product = await addSimpleProduct( api );
+
+		await test.step( 'The store owner sets a minimum off the step', async () => {
+			api.setOptions( {
+				wcmmq_e2e_decimals: 1,
+				wcmmq_min_qty: 0.5,
+				wcmmq_step: 0.3,
+			} );
+		} );
+
+		await test.step( 'The shopper adds the quantity on offer', async () => {
+			await productPage.open( product );
+			await productPage.addToCart();
+		} );
+
+		await test.step( 'The cart holds 0.6', async () => {
+			await cart.open();
+			await expect( cart.lineQuantity( product.name ) ).toHaveValue(
+				'0.6'
+			);
 		} );
 	} );
 } );

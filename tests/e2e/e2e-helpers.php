@@ -26,6 +26,51 @@ add_filter(
 	}
 );
 
+// WooCommerce sells whole quantities unless a store changes this filter; a test that needs such a store sets this option.
+add_action(
+	'woocommerce_init',
+	function () {
+		if ( get_option( 'wcmmq_e2e_decimals' ) ) {
+			remove_filter( 'woocommerce_stock_amount', 'intval' );
+			add_filter( 'woocommerce_stock_amount', 'floatval' );
+		}
+	}
+);
+
+// No express gateway works without an account, so a test that needs an express button sets this option.
+add_action(
+	'woocommerce_blocks_payment_method_type_registration',
+	function ( $registry ) {
+		if ( ! get_option( 'wcmmq_e2e_express' ) ) {
+			return;
+		}
+
+		$registry->register(
+			new class() extends Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType {
+				protected $name = 'wcmmq_e2e_express';
+
+				public function initialize() {}
+
+				public function is_active() {
+					return true;
+				}
+
+				public function get_payment_method_script_handles() {
+					wp_register_script(
+						'wcmmq-e2e-express',
+						content_url( 'plugins/wc-min-max-quantities/tests/e2e/express-payment.js' ),
+						array( 'wc-blocks-registry', 'wp-element' ),
+						'1',
+						true
+					);
+
+					return array( 'wcmmq-e2e-express' );
+				}
+			}
+		);
+	}
+);
+
 // Tells a test whether a web request, not only the command line, runs on the Redis object cache.
 add_action(
 	'rest_api_init',

@@ -6,7 +6,7 @@ const { StorePage } = require( './store-page' );
 /**
  * A single product page: its quantity input, add to cart, variation choice and Pro's limits list.
  *
- * @since 2.5.0
+ * @since 3.0.0
  */
 class ProductPage extends StorePage {
 	form = () => this.page.locator( 'form.cart' );
@@ -21,7 +21,7 @@ class ProductPage extends StorePage {
 	/**
 	 * Where the limits list sits against the add to cart form.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Promise<string>} before or after.
 	 */
 	limitsListIs = () =>
@@ -48,7 +48,7 @@ class ProductPage extends StorePage {
 	/**
 	 * Opens a product's page from its link.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {Object} product The product, with its permalink.
 	 */
 	open = async ( product ) => {
@@ -58,7 +58,7 @@ class ProductPage extends StorePage {
 	/**
 	 * Sets the quantity and presses Add to cart.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} quantity The quantity typed in.
 	 */
 	addToCart = async ( quantity ) => {
@@ -73,7 +73,7 @@ class ProductPage extends StorePage {
 	/**
 	 * Sends a quantity the browser would stop, as an old browser or a crafted request does, so the store itself decides.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {number} quantity The quantity sent.
 	 */
 	submitPastBrowser = async ( quantity ) => {
@@ -84,7 +84,7 @@ class ProductPage extends StorePage {
 	/**
 	 * The browser's own message on the quantity field, before the form is sent.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Promise<string>} The message, empty when the browser lets it through.
 	 */
 	browserRefusal = () =>
@@ -93,7 +93,7 @@ class ProductPage extends StorePage {
 	/**
 	 * What the shopper is told when the quantity is refused: the store's notice, or the browser's message on the field.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return {Promise<string>} The message.
 	 */
 	refusal = async () => {
@@ -111,7 +111,7 @@ class ProductPage extends StorePage {
 	/**
 	 * Chooses a variation by its attribute.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param {string} attribute The attribute's label.
 	 * @param {string} value     The option.
 	 */

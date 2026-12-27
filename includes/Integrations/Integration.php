@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Base integration with another plugin.
  *
- * @since   2.5.0
+ * @since   3.0.0
  * @package PluginEver\MinMaxQuantities\Integrations
  */
 abstract class Integration {
@@ -17,7 +17,7 @@ abstract class Integration {
 	/**
 	 * Plugin instance.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @var Plugin
 	 */
 	protected Plugin $app;
@@ -25,7 +25,7 @@ abstract class Integration {
 	/**
 	 * Integration id.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @var string
 	 */
 	public string $id = '';
@@ -33,7 +33,7 @@ abstract class Integration {
 	/**
 	 * Class, function or constant names that must exist for the integration to be available.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @var array<int, string>
 	 */
 	public array $requires = array();
@@ -41,7 +41,7 @@ abstract class Integration {
 	/**
 	 * Whether the integration takes effect until the user switches it.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @var bool
 	 */
 	public bool $enabled = false;
@@ -49,7 +49,7 @@ abstract class Integration {
 	/**
 	 * Constructor.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param Plugin $app Plugin instance.
 	 */
 	public function __construct( Plugin $app ) {
@@ -59,7 +59,7 @@ abstract class Integration {
 	/**
 	 * Register hooks.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return void
 	 */
 	public function register(): void {}
@@ -67,7 +67,7 @@ abstract class Integration {
 	/**
 	 * Whether the integration takes effect.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
@@ -77,7 +77,7 @@ abstract class Integration {
 	/**
 	 * Whether the integration is available on this site.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return bool
 	 */
 	public function is_available(): bool {
@@ -93,7 +93,7 @@ abstract class Integration {
 	/**
 	 * Get the settings fields.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @return array<string, array<string, mixed>> Fields keyed by setting key.
 	 */
 	public function get_settings_fields(): array {
@@ -103,7 +103,7 @@ abstract class Integration {
 	/**
 	 * Get a setting.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param string $key      Setting key.
 	 * @param mixed  $fallback Value when the setting is unset and its field has no default.
 	 * @return mixed
@@ -121,7 +121,7 @@ abstract class Integration {
 	/**
 	 * Update a setting.
 	 *
-	 * @since 2.5.0
+	 * @since 3.0.0
 	 * @param string $key   Setting key.
 	 * @param mixed  $value Value to save.
 	 * @return bool Whether the value changed.
